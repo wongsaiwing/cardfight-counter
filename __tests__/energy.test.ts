@@ -1,19 +1,16 @@
 import {
   CREST_DRAW_COST,
   MAX_ENERGY,
-  RIDE_PHASE_GAIN,
   SECOND_PLAYER_BONUS,
   clampEnergy,
   energyReducer,
   initialEnergyState,
-  type EnergyState,
 } from '../src/domain/energy';
 
 describe('initialEnergyState', () => {
-  test('先攻開局：0 能量、第 1 回合', () => {
+  test('先攻開局：0 能量', () => {
     const s = initialEnergyState(false);
     expect(s.energy).toBe(0);
-    expect(s.turn).toBe(1);
     expect(s.isSecond).toBe(false);
     expect(s.drawUsedThisTurn).toBe(false);
   });
@@ -22,36 +19,6 @@ describe('initialEnergyState', () => {
     const s = initialEnergyState(true);
     expect(s.energy).toBe(SECOND_PLAYER_BONUS);
     expect(s.isSecond).toBe(true);
-  });
-});
-
-describe('energyReducer / start-turn', () => {
-  test('先攻：第 2 回合開始 +3', () => {
-    const s = energyReducer(initialEnergyState(false), { type: 'start-turn' });
-    expect(s.turn).toBe(2);
-    expect(s.energy).toBe(RIDE_PHASE_GAIN);
-  });
-
-  test('後攻：第 1 回合 3 能量，第 2 回合累積到 6', () => {
-    const s = energyReducer(initialEnergyState(true), { type: 'start-turn' });
-    expect(s.turn).toBe(2);
-    expect(s.energy).toBe(SECOND_PLAYER_BONUS + RIDE_PHASE_GAIN);
-  });
-
-  test('每次回合開始都會重置「每回合抽牌」限制', () => {
-    let s = energyReducer(initialEnergyState(false), { type: 'start-turn' }); // 3 能量
-    s = energyReducer(s, { type: 'charge', amount: 4 }); // 7 能量
-    s = energyReducer(s, { type: 'crest-draw' }); // 抽牌，能量歸 0
-    expect(s.drawUsedThisTurn).toBe(true);
-
-    const t = energyReducer(s, { type: 'start-turn' });
-    expect(t.drawUsedThisTurn).toBe(false);
-  });
-
-  test('回合加成亦受 10 點上限約束', () => {
-    let s: EnergyState = { ...initialEnergyState(false), energy: 8 };
-    s = energyReducer(s, { type: 'start-turn' });
-    expect(s.energy).toBe(MAX_ENERGY);
   });
 });
 
@@ -121,7 +88,7 @@ describe('energyReducer / reset-match', () => {
   });
 
   test('重置為後攻開局狀態', () => {
-    let s = energyReducer(initialEnergyState(false), { type: 'start-turn' });
+    let s = energyReducer(initialEnergyState(false), { type: 'charge', amount: 4 });
     s = energyReducer(s, { type: 'reset-match', goingSecond: true });
     expect(s).toEqual(initialEnergyState(true));
   });

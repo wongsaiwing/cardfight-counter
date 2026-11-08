@@ -45,12 +45,10 @@ export function sanitizePersisted(raw: unknown): PersistedState {
 
   const energyRaw = obj.energy as Partial<EnergyState> | undefined;
   const rawEnergy = energyRaw?.energy;
-  const rawTurn = energyRaw?.turn;
   const energy: EnergyState = {
     energy: clampEnergy(
       typeof rawEnergy === 'number' && Number.isFinite(rawEnergy) ? rawEnergy : 0,
     ),
-    turn: Math.max(1, typeof rawTurn === 'number' && Number.isInteger(rawTurn) ? rawTurn : 1),
     isSecond: energyRaw?.isSecond === true,
     drawUsedThisTurn: energyRaw?.drawUsedThisTurn === true,
   };

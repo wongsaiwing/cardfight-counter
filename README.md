@@ -33,8 +33,8 @@
 | 卡效加減 | 右欄 `＋` / `−` 大掣 | 所有 Energy Charge / Energy Blast |
 | 出錯復原 | `↺ 撤銷` | 保留最近 50 步狀態，可逐步還原 |
 
-能量規則（上限 10）：後攻開局 +3；第 2 回合起每回合 Ride Phase 開始自己撳「＋」三下；
-支付 7 能量抽 1（每回合一次）就撳「−」七下。
+能量規則（上限 10）：後攻開局 +3；其餘加減用右邊「＋」／「−」。
+支付 7 能量抽 1 就撳「−」七下。App 不計算回合。
 
 ### Token 計數
 
@@ -93,7 +93,7 @@ pnpm web        # 或者 pnpm start 之後撳 w
 ## 測試同檢查
 
 ```bash
-pnpm test        # Jest 單元測試（49 個測試）
+pnpm test        # Jest 單元測試（46 個測試）
 pnpm typecheck   # TypeScript 嚴格模式檢查
 pnpm lint        # ESLint（expo 設定）
 npx expo-doctor  # 依賴/設定健康檢查

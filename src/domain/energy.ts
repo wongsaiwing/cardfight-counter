@@ -4,21 +4,18 @@
  * 規則根據：
  * - 上限 10 點能量（Speed：最多持有 10 能量）
  * - 後攻：第一次 Ride 時 Crest 進入 Crest Zone，即時 +3
- * - 由第 2 回合起，每回合 Ride Phase 開始時 +3（第 1 回合冇呢個加成）
  * - 支付 7 能量抽 1 張牌（每回合一次）
+ *
+ * 每回合 Ride Phase 的 +3 由玩家手動 charge／blast，這裡不追蹤回合數。
  */
 
 export const MAX_ENERGY = 10;
-export const RIDE_PHASE_GAIN = 3;
 export const SECOND_PLAYER_BONUS = 3;
 export const CREST_DRAW_COST = 7;
-export const FIRST_TURN = 1;
 
 export interface EnergyState {
   /** 目前能量（0–MAX_ENERGY） */
   energy: number;
-  /** 目前回合數（由 1 開始） */
-  turn: number;
   /** 是否後攻（後攻開局 +3，於第一次 Ride 時獲得） */
   isSecond: boolean;
   /** 今回合是否已使用 Crest 嘅抽牌效果（每回合一次） */
@@ -26,7 +23,6 @@ export interface EnergyState {
 }
 
 export type EnergyAction =
-  | { type: 'start-turn' }
   | { type: 'charge'; amount: number }
   | { type: 'blast'; amount: number }
   | { type: 'crest-draw' }
@@ -40,7 +36,6 @@ export function clampEnergy(value: number): number {
 export function initialEnergyState(goingSecond: boolean): EnergyState {
   return {
     energy: goingSecond ? SECOND_PLAYER_BONUS : 0,
-    turn: FIRST_TURN,
     isSecond: goingSecond,
     drawUsedThisTurn: false,
   };
@@ -48,17 +43,6 @@ export function initialEnergyState(goingSecond: boolean): EnergyState {
 
 export function energyReducer(state: EnergyState, action: EnergyAction): EnergyState {
   switch (action.type) {
-    case 'start-turn': {
-      // 由第 2 回合起，Ride Phase 開始時 +3（第 1 回合冇呢個加成）。
-      const turn = state.turn + 1;
-      const gain = turn >= 2 ? RIDE_PHASE_GAIN : 0;
-      return {
-        ...state,
-        turn,
-        energy: clampEnergy(state.energy + gain),
-        drawUsedThisTurn: false,
-      };
-    }
     case 'charge': {
       if (!Number.isFinite(action.amount) || action.amount <= 0) {
         return state;
