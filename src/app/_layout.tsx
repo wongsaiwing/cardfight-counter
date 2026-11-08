@@ -33,7 +33,7 @@ function WebAspectLayout({ children }: { children: ReactNode }) {
   const box = useWebAspectBox();
 
   if (box === null) {
-    return <>{children}</>;
+    return <View style={styles.nativeRoot}>{children}</View>;
   }
 
   return (
@@ -50,19 +50,21 @@ export default function RootLayout() {
         <CountersProvider>
           <View style={styles.appRoot}>
             <StatusBar style="light" />
-            <WebAspectLayout>
-              <UiScaleProvider>
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: styles.stackContent,
-                    animation: 'none',
-                  }}
-                >
-                  <Stack.Screen name="index" />
-                </Stack>
-              </UiScaleProvider>
-            </WebAspectLayout>
+            <View style={styles.appMain}>
+              <WebAspectLayout>
+                <UiScaleProvider>
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: styles.stackContent,
+                      animation: 'none',
+                    }}
+                  >
+                    <Stack.Screen name="index" />
+                  </Stack>
+                </UiScaleProvider>
+              </WebAspectLayout>
+            </View>
           </View>
         </CountersProvider>
       </I18nProvider>
@@ -80,6 +82,21 @@ const styles = StyleSheet.create({
   stackContent: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  appMain: {
+    flex: 1,
+    minHeight: 0,
+    minWidth: 0,
+    alignSelf: 'stretch',
+    width: '100%',
+  },
+  nativeRoot: {
+    flex: 1,
+    minHeight: 0,
+    minWidth: 0,
+    alignSelf: 'stretch',
+    width: '100%',
+    height: '100%',
   },
   webRoot: {
     flex: 1,

@@ -26,6 +26,9 @@ export function EnergyScreen() {
       StyleSheet.create({
         safe: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
+          height: '100%',
           minHeight: 0,
           minWidth: 0,
           backgroundColor: colors.bg,
@@ -62,17 +65,23 @@ export function EnergyScreen() {
         },
         body: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
           minHeight: 0,
           paddingHorizontal: s(spacing.md),
         },
         mainRow: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: 'stretch',
+          justifyContent: 'space-between',
           minHeight: 0,
         },
         center: {
           flex: 1,
+          alignSelf: 'stretch',
           alignItems: 'center',
           justifyContent: 'center',
           minWidth: 0,
@@ -114,9 +123,11 @@ export function EnergyScreen() {
           backgroundColor: colors.accent,
         },
         stepperCol: {
-          width: '18%',
-          maxWidth: s(96),
+          flexShrink: 0,
+          width: touch(80),
+          maxWidth: '22%',
           minWidth: touch(56),
+          alignSelf: 'stretch',
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.md),

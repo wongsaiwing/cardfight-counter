@@ -40,6 +40,9 @@ export function TokensPanel() {
       StyleSheet.create({
         safe: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
+          height: '100%',
           minHeight: 0,
           minWidth: 0,
           backgroundColor: colors.bg,
@@ -106,6 +109,8 @@ export function TokensPanel() {
         },
         body: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
           minHeight: 0,
           paddingHorizontal: s(spacing.md),
           overflow: 'hidden',
