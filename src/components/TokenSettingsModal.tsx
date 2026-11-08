@@ -52,33 +52,35 @@ export function TokenSettingsModal({
 
             <Text style={styles.section}>新增</Text>
             <Text style={styles.label}>名稱</Text>
-            <TextInput
-              testID="token-name-input"
-              value={draftName}
-              onChangeText={setDraftName}
-              style={styles.input}
-              placeholder="輸入名稱"
-              placeholderTextColor={colors.textDim}
-              maxLength={40}
-              returnKeyType="done"
-              onSubmitEditing={handleAdd}
-            />
-            <Pressable
-              testID="submit-token"
-              accessibilityRole="button"
-              accessibilityLabel="加入 Token"
-              disabled={draftName.trim() === ''}
-              onPress={handleAdd}
-              style={({ pressed }) => [
-                styles.btn,
-                styles.btnPrimary,
-                styles.addBtn,
-                draftName.trim() === '' && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.btnPrimaryText}>加入</Text>
-            </Pressable>
+            <View style={styles.addRow}>
+              <TextInput
+                testID="token-name-input"
+                value={draftName}
+                onChangeText={setDraftName}
+                style={[styles.input, styles.addInput]}
+                placeholder="輸入名稱"
+                placeholderTextColor={colors.textDim}
+                maxLength={40}
+                returnKeyType="done"
+                onSubmitEditing={handleAdd}
+              />
+              <Pressable
+                testID="submit-token"
+                accessibilityRole="button"
+                accessibilityLabel="加入 Token"
+                disabled={draftName.trim() === ''}
+                onPress={handleAdd}
+                style={({ pressed }) => [
+                  styles.btn,
+                  styles.btnPrimary,
+                  styles.addBtn,
+                  draftName.trim() === '' && styles.disabled,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.btnPrimaryText}>加入</Text>
+              </Pressable>
+            </View>
 
             <Text style={[styles.section, styles.sectionSpaced]}>已加入</Text>
             {tokens.length === 0 ? (
@@ -136,11 +138,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.72)',
     justifyContent: 'center',
-    padding: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
   },
   avoid: {
-    width: '100%',
-    maxWidth: 400,
+    width: '72%',
+    maxWidth: 640,
+    minWidth: 300,
     alignSelf: 'center',
   },
   card: {
@@ -172,6 +176,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
+  addRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: spacing.sm,
+  },
   input: {
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
@@ -183,8 +192,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     minHeight: 48,
   },
+  addInput: {
+    flex: 1,
+    minWidth: 0,
+  },
   addBtn: {
-    alignSelf: 'flex-start',
+    minWidth: 88,
     paddingHorizontal: spacing.lg,
   },
   empty: {
@@ -193,7 +206,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   listScroll: {
-    maxHeight: 200,
+    maxHeight: 240,
   },
   listContent: {
     gap: spacing.sm,
@@ -217,6 +230,7 @@ const styles = StyleSheet.create({
   },
   removeBtn: {
     minHeight: 44,
+    minWidth: 72,
     paddingHorizontal: spacing.md,
   },
   removeText: {
