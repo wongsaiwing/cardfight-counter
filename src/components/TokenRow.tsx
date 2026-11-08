@@ -10,7 +10,7 @@ interface TokenRowProps {
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onRename: (id: string, name: string) => void;
-  /** 雙欄列表用：直向堆疊名稱與加減。 */
+  /** 雙欄列表用：名稱置中，右欄 −／數字／＋ 直排。 */
   layout?: 'full' | 'grid';
 }
 
@@ -31,9 +31,9 @@ function TokenRowComponent({
     () =>
       StyleSheet.create({
         row: {
-          flexDirection: isGrid ? 'column' : 'row',
-          alignItems: isGrid ? 'stretch' : 'center',
-          justifyContent: isGrid ? 'flex-start' : 'space-between',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
           backgroundColor: colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -46,19 +46,23 @@ function TokenRowComponent({
           flex: isGrid ? 1 : undefined,
         },
         nameWrap: {
-          flex: isGrid ? 0 : 1,
+          flex: 1,
           minWidth: 0,
-          width: '100%',
+          justifyContent: 'center',
+          alignItems: isGrid ? 'center' : 'flex-start',
+          paddingRight: s(isGrid ? spacing.xs : 0),
         },
         name: {
           color: colors.text,
           fontSize: s(isGrid ? 16 : 20),
           fontWeight: '600',
+          textAlign: isGrid ? 'center' : 'left',
         },
         nameInput: {
           color: colors.text,
           fontSize: s(isGrid ? 15 : 18),
           fontWeight: '600',
+          textAlign: isGrid ? 'center' : 'left',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -66,14 +70,14 @@ function TokenRowComponent({
           paddingHorizontal: s(spacing.sm),
           paddingVertical: s(spacing.xs),
           minHeight: touch(40),
+          width: isGrid ? '100%' : undefined,
         },
         controls: {
-          flexDirection: 'row',
+          flexDirection: isGrid ? 'column' : 'row',
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(isGrid ? spacing.xs : spacing.sm),
           flexShrink: 0,
-          alignSelf: isGrid ? 'center' : undefined,
         },
         stepBtn: {
           width: touch(isGrid ? 44 : 52),
@@ -92,10 +96,10 @@ function TokenRowComponent({
         },
         count: {
           color: colors.text,
-          fontSize: s(isGrid ? 22 : 28),
+          fontSize: s(isGrid ? 20 : 28),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
-          minWidth: s(isGrid ? 32 : 40),
+          minWidth: touch(isGrid ? 44 : 40),
           textAlign: 'center',
         },
         pressed: {
@@ -138,7 +142,10 @@ function TokenRowComponent({
               setDraft(token.name);
               setEditing(true);
             }}
-            style={({ pressed }) => [pressed && styles.pressed]}
+            style={({ pressed }) => [
+              isGrid && { width: '100%', alignItems: 'center' },
+              pressed && styles.pressed,
+            ]}
           >
             <Text style={styles.name} numberOfLines={isGrid ? 1 : 2}>
               {token.name}
