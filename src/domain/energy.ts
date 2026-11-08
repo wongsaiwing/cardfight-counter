@@ -26,6 +26,7 @@ export type EnergyAction =
   | { type: 'charge'; amount: number }
   | { type: 'blast'; amount: number }
   | { type: 'crest-draw' }
+  | { type: 'reset-energy' }
   | { type: 'reset-match'; goingSecond: boolean };
 
 /** 將數值截斷為整數並限制喺 [0, maxEnergy] 範圍。 */
@@ -76,6 +77,8 @@ export function energyReducer(
         drawUsedThisTurn: true,
       };
     }
+    case 'reset-energy':
+      return state.energy === 0 ? state : { ...state, energy: 0 };
     case 'reset-match':
       return initialEnergyState(action.goingSecond);
     default:

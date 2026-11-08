@@ -80,6 +80,19 @@ describe('energyReducer / crest-draw', () => {
   });
 });
 
+describe('energyReducer / reset-energy', () => {
+  test('能量歸零', () => {
+    let s = energyReducer(initialEnergyState(false), { type: 'charge', amount: 5 });
+    s = energyReducer(s, { type: 'reset-energy' });
+    expect(s.energy).toBe(0);
+  });
+
+  test('已經係 0 就 no-op', () => {
+    const base = initialEnergyState(false);
+    expect(energyReducer(base, { type: 'reset-energy' })).toBe(base);
+  });
+});
+
 describe('energyReducer / reset-match', () => {
   test('重置為先攻開局狀態', () => {
     let s = energyReducer(initialEnergyState(true), { type: 'charge', amount: 5 });

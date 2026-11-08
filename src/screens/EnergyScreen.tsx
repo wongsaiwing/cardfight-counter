@@ -10,10 +10,10 @@ import { colors, radius, spacing } from '../theme';
  * 能量頁（Tab 1）：
  * - 中間：能量數字
  * - 右邊：上（＋）下（−）大掣調整能量
- * - 頂部：撤銷、設定
+ * - 頂部：重置能量、設定
  */
 export function EnergyScreen() {
-  const { energy, settings, updateSettings, canUndo, energyDispatch, undo } = useCounters();
+  const { energy, settings, updateSettings, resetEnergy, energyDispatch } = useCounters();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -28,9 +28,10 @@ export function EnergyScreen() {
         <CounterButton
           label="↺"
           variant="ghost"
-          testID="undo"
-          disabled={!canUndo}
-          onPress={undo}
+          testID="energy-reset"
+          accessibilityLabel="重置能量"
+          disabled={energy.energy === 0}
+          onPress={resetEnergy}
           style={styles.smallBtn}
         />
         <CounterButton

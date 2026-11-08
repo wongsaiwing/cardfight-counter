@@ -76,6 +76,7 @@ interface CountersContextValue {
   updateSettings: (next: AppSettings) => void;
   canUndo: boolean;
   energyDispatch: (action: EnergyAction) => void;
+  resetEnergy: () => void;
   undo: () => void;
   tokens: Token[];
   addTokenByName: (name: string) => void;
@@ -145,6 +146,11 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       canUndo: history.past.length > 0,
       energyDispatch: (action) => {
         setHistory((prev) => historyReducer(prev, action, settings.maxEnergy));
+      },
+      resetEnergy: () => {
+        setHistory((prev) =>
+          historyReducer(prev, { type: 'reset-energy' }, settings.maxEnergy),
+        );
       },
       undo: () => {
         setHistory((prev) => historyReducer(prev, { type: 'undo' }, settings.maxEnergy));
