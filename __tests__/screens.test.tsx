@@ -1,4 +1,4 @@
-import { fireEvent, render, userEvent } from '@testing-library/react-native';
+import { render, userEvent } from '@testing-library/react-native';
 
 import { EnergyScreen } from '../src/screens/EnergyScreen';
 import { TokensPanel } from '../src/screens/TokensPanel';
