@@ -8,6 +8,7 @@ import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
+import { displayPresetName } from '../i18n/preset-display-name';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
@@ -154,12 +155,14 @@ export function TokensPanel() {
           <Pressable
             testID="token-preset-chip"
             accessibilityRole="button"
-            accessibilityLabel={t('token.presetChipA11y', { name: activePreset?.name ?? '' })}
+            accessibilityLabel={t('token.presetChipA11y', {
+              name: activePreset ? displayPresetName(activePreset.name, t) : '',
+            })}
             onPress={() => setPresetMenuOpen(true)}
             style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
           >
             <Text style={styles.presetName} numberOfLines={1}>
-              {activePreset?.name ?? '—'}
+              {activePreset ? displayPresetName(activePreset.name, t) : '—'}
             </Text>
             <Text style={styles.presetCaret}>▼</Text>
           </Pressable>

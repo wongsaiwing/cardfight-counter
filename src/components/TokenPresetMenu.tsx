@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import type { TokenPreset } from '../domain/token-presets';
 import { useI18n } from '../i18n';
+import { displayPresetName } from '../i18n/preset-display-name';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
@@ -141,7 +142,7 @@ export function TokenPresetMenu({
                 ]}
               >
                 <Text style={styles.optionText}>
-                  {preset.name}
+                  {displayPresetName(preset.name, t)}
                   {selected ? ' ✓' : ''}
                 </Text>
               </Pressable>
