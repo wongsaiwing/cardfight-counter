@@ -11,7 +11,7 @@ interface TokenRowProps {
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onRename: (id: string, name: string) => void;
-  /** 雙欄列表用：左側名稱＋數字，右側整塊上下 ＋／−。 */
+  /** 雙欄列表：左側名稱；加減區左邊靠右顯示數量；右側 ＋／−。 */
   layout?: 'full' | 'grid';
 }
 
@@ -56,7 +56,13 @@ function TokenRowComponent({
           justifyContent: 'center',
           paddingVertical: s(spacing.sm),
           paddingRight: s(spacing.sm),
-          gap: s(spacing.xs),
+        },
+        countCol: {
+          justifyContent: 'center',
+          alignItems: 'flex-end',
+          paddingRight: s(spacing.sm),
+          minWidth: s(44),
+          flexShrink: 0,
         },
         nameWrap: {
           flex: isGrid ? undefined : 1,
@@ -85,11 +91,13 @@ function TokenRowComponent({
           minHeight: touch(40),
           width: isGrid ? '100%' : undefined,
         },
-        countLeft: {
+        countBesideStepper: {
           color: colors.text,
-          fontSize: s(24),
+          fontSize: s(32),
+          lineHeight: s(36),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
+          textAlign: 'right',
         },
         vDivider: {
           width: StyleSheet.hairlineWidth,
@@ -201,7 +209,9 @@ function TokenRowComponent({
         <>
           <View style={styles.leftCol}>
             <View style={styles.nameWrap}>{nameBlock}</View>
-            <Text style={styles.countLeft}>{token.count}</Text>
+          </View>
+          <View style={styles.countCol}>
+            <Text style={styles.countBesideStepper}>{token.count}</Text>
           </View>
           <View style={styles.vDivider} />
           <View style={styles.stepperPanel}>
