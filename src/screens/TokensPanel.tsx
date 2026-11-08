@@ -9,21 +9,8 @@ import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
-import type { Token } from '../domain/tokens';
 import { colors, radius, spacing } from '../theme';
-
-type GridCell = Token | 'add';
-
-function pairGridCells(tokens: Token[], editMode: boolean): GridCell[][] {
-  const rows: GridCell[][] = [];
-  for (let i = 0; i < tokens.length; i += 2) {
-    rows.push(tokens.slice(i, i + 2));
-  }
-  if (editMode) {
-    rows.push(['add']);
-  }
-  return rows;
-}
+import { buildTokenGridRows } from './token-grid';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
@@ -132,14 +119,16 @@ export function TokensPanel() {
         },
         gridRow: {
           flexDirection: 'row',
-          alignItems: 'flex-start',
+          alignItems: 'stretch',
+          width: '100%',
           gap: s(spacing.sm),
           marginBottom: s(spacing.sm),
         },
         gridCell: {
           flex: 1,
-          maxWidth: '50%',
+          flexBasis: 0,
           minWidth: 0,
+          minHeight: touch(88),
         },
         pressed: {
           opacity: 0.65,
@@ -148,7 +137,7 @@ export function TokensPanel() {
     [s, touch],
   );
 
-  const gridRows = useMemo(() => pairGridCells(tokens, editMode), [tokens, editMode]);
+  const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);
 
   const toggleEditMode = () => {
     setEditMode((on) => !on);
@@ -201,22 +190,30 @@ export function TokensPanel() {
         <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
           {gridRows.map((row, rowIndex) => (
             <View key={rowIndex} style={styles.gridRow}>
-              {row.map((cell, cellIndex) => (
-                <View key={cell === 'add' ? `add-${rowIndex}-${cellIndex}` : cell.id} style={styles.gridCell}>
-                  {cell === 'add' ? (
-                    <TokenAddSlot onAdd={addTokenByName} />
-                  ) : (
-                    <TokenRow
-                      layout="grid"
-                      token={cell}
-                      onIncrement={incrementToken}
-                      onDecrement={decrementToken}
-                      onRename={renameTokenById}
-                      onRemove={removeTokenById}
-                    />
-                  )}
-                </View>
-              ))}
+              {row.map((cell, cellIndex) => {
+                const key =
+                  cell === null
+                    ? `empty-${rowIndex}-${cellIndex}`
+                    : cell === 'add'
+                      ? `add-${rowIndex}-${cellIndex}`
+                      : cell.id;
+                return (
+                  <View key={key} style={styles.gridCell}>
+                    {cell === null ? null : cell === 'add' ? (
+                      <TokenAddSlot onAdd={addTokenByName} />
+                    ) : (
+                      <TokenRow
+                        layout="grid"
+                        token={cell}
+                        onIncrement={incrementToken}
+                        onDecrement={decrementToken}
+                        onRename={renameTokenById}
+                        onRemove={removeTokenById}
+                      />
+                    )}
+                  </View>
+                );
+              })}
             </View>
           ))}
         </HiddenScrollView>
