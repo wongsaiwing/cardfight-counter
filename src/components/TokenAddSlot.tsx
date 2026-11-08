@@ -35,7 +35,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
         },
         cellEditing: {
           alignItems: 'stretch',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
           borderStyle: 'solid',
         },
         plus: {
@@ -45,6 +45,8 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           lineHeight: s(36),
         },
         editRow: {
+          flex: 1,
+          alignSelf: 'stretch',
           flexDirection: 'row',
           alignItems: 'stretch',
           gap: s(spacing.xs),
@@ -52,6 +54,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
         input: {
           flex: 1,
           minWidth: 0,
+          alignSelf: 'stretch',
           color: colors.text,
           fontSize: s(16),
           fontWeight: '600',
@@ -60,11 +63,10 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           borderColor: colors.border,
           borderRadius: s(radius.sm),
           paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.xs),
-          minHeight: touch(44),
+          paddingVertical: s(spacing.sm),
         },
         btn: {
-          minHeight: touch(44),
+          alignSelf: 'stretch',
           paddingHorizontal: s(spacing.sm),
           borderRadius: s(radius.sm),
           alignItems: 'center',
