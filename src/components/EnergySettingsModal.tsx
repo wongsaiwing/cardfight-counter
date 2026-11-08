@@ -33,7 +33,7 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
     const maxEnergy = Number.isFinite(parsed)
       ? Math.min(MAX_CUSTOM_MAX_ENERGY, Math.max(MIN_CUSTOM_MAX_ENERGY, parsed))
       : settings.maxEnergy;
-    onSave({ energyPageLabel: trimmed, maxEnergy });
+    onSave({ ...settings, energyPageLabel: trimmed, maxEnergy });
     onClose();
   };
 

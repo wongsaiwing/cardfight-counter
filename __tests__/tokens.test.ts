@@ -7,6 +7,7 @@ import {
   normalizeName,
   removeToken,
   renameToken,
+  resetTokenCounts,
   resetTokens,
   setTokenCount,
   type Token,
@@ -99,6 +100,20 @@ describe('changeTokenCount / setTokenCount', () => {
 describe('resetTokens', () => {
   test('清空所有 token', () => {
     expect(resetTokens()).toEqual([]);
+  });
+});
+
+describe('resetTokenCounts', () => {
+  test('保留名稱，數量全歸零', () => {
+    expect(resetTokenCounts(seed)).toEqual([
+      { id: 'a', name: '愚者', count: 0 },
+      { id: 'b', name: '死神', count: 0 },
+    ]);
+  });
+
+  test('已全部為 0 則 no-op', () => {
+    const zeroed = seed.map((t) => ({ ...t, count: 0 }));
+    expect(resetTokenCounts(zeroed)).toBe(zeroed);
   });
 });
 

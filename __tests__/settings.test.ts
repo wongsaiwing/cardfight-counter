@@ -5,6 +5,7 @@ describe('sanitizeAppSettings', () => {
   test('預設值', () => {
     expect(defaultAppSettings()).toEqual({
       energyPageLabel: '計數',
+      tokenPageLabel: 'Token',
       maxEnergy: MAX_ENERGY,
     });
   });
@@ -14,6 +15,7 @@ describe('sanitizeAppSettings', () => {
       sanitizeAppSettings({ energyPageLabel: '  ENERGY  ', maxEnergy: 15 }),
     ).toEqual({
       energyPageLabel: 'ENERGY',
+      tokenPageLabel: 'Token',
       maxEnergy: 15,
     });
   });

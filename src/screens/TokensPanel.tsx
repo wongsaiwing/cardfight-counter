@@ -8,7 +8,9 @@ import {
   View,
 } from 'react-native';
 
+import { CounterButton } from '../components/CounterButton';
 import { TokenRow } from '../components/TokenRow';
+import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { MAJOR_ARCANA } from '../domain/arcana';
 import { useUiScale } from '../layout/ui-scale';
 import { useCounters } from '../state/counters';
@@ -22,6 +24,9 @@ interface TokensPanelProps {
 export function TokensPanel({ scrollable }: TokensPanelProps) {
   const {
     tokens,
+    settings,
+    updateSettings,
+    resetTokenCounts,
     addTokenByName,
     renameTokenById,
     removeTokenById,
@@ -31,6 +36,9 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
   const { s } = useUiScale();
   const [draftName, setDraftName] = useState('');
   const [showPresets, setShowPresets] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const countsAllZero = tokens.length === 0 || tokens.every((t) => t.count === 0);
 
   const existingNames = useMemo(
     () => new Set(tokens.map((t) => t.name.toLowerCase())),
@@ -40,29 +48,38 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        container: {
+        safe: {
           flex: 1,
           minHeight: 0,
           minWidth: 0,
-          backgroundColor: colors.surface,
-          borderRadius: s(radius.lg),
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          padding: s(spacing.md),
+          backgroundColor: colors.bg,
         },
-        header: {
-          marginBottom: s(spacing.sm),
+        topBar: {
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
         },
-        title: {
+        smallBtn: {
+          minHeight: s(52),
+          paddingVertical: s(spacing.sm),
+          paddingHorizontal: s(spacing.lg),
+          borderRadius: s(radius.md),
+        },
+        body: {
+          flex: 1,
+          minHeight: 0,
+          paddingHorizontal: s(spacing.md),
+        },
+        pageTitle: {
           color: colors.textDim,
           fontSize: s(14),
           fontWeight: '800',
-          letterSpacing: s(4),
-        },
-        subtitle: {
-          color: colors.textDim,
-          fontSize: s(12),
-          marginTop: 2,
+          letterSpacing: s(6),
+          textAlign: 'center',
+          marginBottom: s(spacing.sm),
         },
         composer: {
           flexDirection: 'row',
@@ -228,11 +245,33 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
   ) : null;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>TOKENS</Text>
-        <Text style={styles.subtitle}>自訂名稱為主 · 塔羅預設可選</Text>
+    <View style={styles.safe}>
+      <View style={styles.topBar}>
+        <CounterButton
+          label="↺"
+          variant="ghost"
+          testID="token-reset"
+          accessibilityLabel="重置 Token 數量"
+          disabled={countsAllZero}
+          onPress={resetTokenCounts}
+          style={styles.smallBtn}
+          compact
+        />
+        <CounterButton
+          label="⚙"
+          variant="ghost"
+          testID="token-settings"
+          accessibilityLabel="設定"
+          onPress={() => setSettingsOpen(true)}
+          style={styles.smallBtn}
+          compact
+        />
       </View>
+
+      <View style={styles.body}>
+        <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>
+          {settings.tokenPageLabel}
+        </Text>
 
       <View style={styles.composer}>
         <TextInput
@@ -281,6 +320,16 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
         </Text>
       </Pressable>
       {presetSection}
+      </View>
+
+      {settingsOpen ? (
+        <TokenSettingsModal
+          visible
+          settings={settings}
+          onClose={() => setSettingsOpen(false)}
+          onSave={updateSettings}
+        />
+      ) : null}
     </View>
   );
 }

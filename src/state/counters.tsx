@@ -20,7 +20,7 @@ import {
   changeTokenCount,
   removeToken,
   renameToken,
-  resetTokens,
+  resetTokenCounts,
   type Token,
 } from '../domain/tokens';
 import {
@@ -84,7 +84,7 @@ interface CountersContextValue {
   removeTokenById: (id: string) => void;
   incrementToken: (id: string) => void;
   decrementToken: (id: string) => void;
-  resetAllTokens: () => void;
+  resetTokenCounts: () => void;
 }
 
 const CountersContext = createContext<CountersContextValue | null>(null);
@@ -161,7 +161,7 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       removeTokenById: (id) => setTokens((prev) => removeToken(prev, id)),
       incrementToken: (id) => setTokens((prev) => changeTokenCount(prev, id, 1)),
       decrementToken: (id) => setTokens((prev) => changeTokenCount(prev, id, -1)),
-      resetAllTokens: () => setTokens(resetTokens()),
+      resetTokenCounts: () => setTokens((prev) => resetTokenCounts(prev)),
     }),
     [history, settings, tokens],
   );

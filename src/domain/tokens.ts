@@ -78,3 +78,11 @@ export function setTokenCount(tokens: Token[], id: string, value: number): Token
 export function resetTokens(): Token[] {
   return [];
 }
+
+/** 保留名稱，全部數量歸零。 */
+export function resetTokenCounts(tokens: Token[]): Token[] {
+  if (tokens.every((t) => t.count === 0)) {
+    return tokens;
+  }
+  return tokens.map((t) => (t.count === 0 ? t : { ...t, count: 0 }));
+}

@@ -41,7 +41,9 @@ describe('<TokensPanel />', () => {
       </UiScaleProvider>,
     );
 
-    screen.getByText('TOKENS');
+    screen.getByText('Token');
+    screen.getByTestId('token-reset');
+    screen.getByTestId('token-settings');
     screen.getByTestId('token-name-input');
     screen.getByTestId('submit-token');
     screen.getByText('加入');
