@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing } from '../theme';
+import { colors, spacing } from '../theme';
 
 export interface LeftTabItem {
   key: string;
@@ -15,13 +15,14 @@ interface LeftTabBarProps {
 }
 
 /**
- * 左側兩個獨立分頁掣：高度只包住項目，選中白底黑字。
+ * 左欄上下各半：上為能量、下為 Token，整塊可點。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   return (
-    <View style={styles.stack} accessibilityRole="tablist">
-      {items.map((item) => {
+    <View style={styles.rail} accessibilityRole="tablist">
+      {items.map((item, index) => {
         const isActive = item.key === activeKey;
+        const isLast = index === items.length - 1;
         return (
           <Pressable
             key={item.key}
@@ -30,15 +31,16 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
             accessibilityLabel={item.label}
             onPress={() => onChange(item.key)}
             style={({ pressed }) => [
-              styles.tab,
-              isActive ? styles.tabActive : styles.tabIdle,
+              styles.half,
+              !isLast && styles.halfDivider,
+              isActive ? styles.halfActive : styles.halfIdle,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.emoji, isActive && styles.emojiOnActive]}>{item.emoji}</Text>
+            <Text style={[styles.emoji, isActive && styles.onActive]}>{item.emoji}</Text>
             <Text
               style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {item.label}
             </Text>
@@ -50,42 +52,39 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  stack: {
-    alignSelf: 'flex-start',
-    paddingTop: spacing.sm,
-    paddingLeft: spacing.sm,
-    gap: spacing.sm,
+  rail: {
+    width: 120,
+    alignSelf: 'stretch',
+    flexDirection: 'column',
+    backgroundColor: colors.surface,
   },
-  tab: {
-    flexDirection: 'row',
+  half: {
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    justifyContent: 'center',
     gap: spacing.sm,
-    minHeight: 52,
-    minWidth: 128,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.sm,
   },
-  tabIdle: {
+  halfDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  halfIdle: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
   },
-  tabActive: {
+  halfActive: {
     backgroundColor: colors.accent,
-    borderColor: colors.accent,
   },
   emoji: {
-    fontSize: 22,
+    fontSize: 32,
   },
-  emojiOnActive: {
+  onActive: {
     opacity: 1,
   },
   label: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '800',
-    flexShrink: 1,
+    textAlign: 'center',
   },
   labelIdle: {
     color: colors.textDim,
@@ -94,6 +93,6 @@ const styles = StyleSheet.create({
     color: colors.bg,
   },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.85,
   },
 });

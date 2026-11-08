@@ -11,7 +11,7 @@ import { colors, spacing } from '../theme';
 type TabKey = 'energy' | 'tokens';
 
 /**
- * 主畫面：左上兩個分頁掣 ＋ 右側內容區（flex 橫排）。
+ * 主畫面：左欄上下各半分頁 ＋ 右側內容區。
  */
 export default function HomeShell() {
   const [tab, setTab] = useState<TabKey>('energy');

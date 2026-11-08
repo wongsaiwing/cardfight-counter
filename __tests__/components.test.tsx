@@ -1,3 +1,4 @@
+import { StyleSheet, View } from 'react-native';
 import { render, userEvent } from '@testing-library/react-native';
 
 import { CounterButton } from '../src/components/CounterButton';
@@ -14,7 +15,9 @@ describe('<LeftTabBar />', () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
     const screen = await render(
-      <LeftTabBar items={items} activeKey="energy" onChange={onChange} />,
+      <View style={testStyles.tabHost}>
+        <LeftTabBar items={items} activeKey="energy" onChange={onChange} />
+      </View>,
     );
 
     screen.getByText('能量');
@@ -25,6 +28,13 @@ describe('<LeftTabBar />', () => {
     await user.press(screen.getByLabelText('Token'));
     expect(onChange).toHaveBeenCalledWith('tokens');
   });
+});
+
+const testStyles = StyleSheet.create({
+  tabHost: {
+    height: 400,
+    width: 120,
+  },
 });
 
 describe('<CounterButton />', () => {
