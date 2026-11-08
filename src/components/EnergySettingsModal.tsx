@@ -127,12 +127,19 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <View style={styles.backdrop}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessibilityRole="button"
+          accessibilityLabel={t('energySettings.cancelA11y')}
+          onPress={onClose}
+        />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.avoid}
+          pointerEvents="box-none"
         >
-          <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.card}>
             <Text style={styles.title}>{t('energySettings.title')}</Text>
             <Text style={styles.label}>{t('energySettings.pageName')}</Text>
             <TextInput
@@ -175,9 +182,9 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
                 <Text style={styles.btnPrimaryText}>{t('energySettings.save')}</Text>
               </Pressable>
             </View>
-          </Pressable>
+          </View>
         </KeyboardAvoidingView>
-      </Pressable>
+      </View>
     </Modal>
   );
 }

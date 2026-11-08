@@ -353,12 +353,18 @@ export function TokenSettingsModal({
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
-      <Pressable style={styles.backdrop} onPress={handleClose}>
+      <View style={styles.backdrop}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessibilityRole="button"
+          onPress={handleClose}
+        />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.avoid}
+          pointerEvents="box-none"
         >
-          <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.card}>
               <View style={styles.titleRow}>
                 <Text style={styles.title}>{t('token.settingsTitle')}</Text>
                 <View style={styles.dropdownWrap}>
@@ -558,9 +564,9 @@ export function TokenSettingsModal({
                   </Pressable>
                 </View>
               </HiddenScrollView>
-          </Pressable>
+          </View>
         </KeyboardAvoidingView>
-      </Pressable>
+      </View>
     </Modal>
   );
 }

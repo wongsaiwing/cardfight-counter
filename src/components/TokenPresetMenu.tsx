@@ -122,8 +122,13 @@ export function TokenPresetMenu({
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+      <View style={styles.backdrop}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessibilityRole="button"
+          onPress={onClose}
+        />
+        <View style={styles.card}>
           <Text style={styles.title}>{t('token.choosePreset')}</Text>
           {presets.map((preset) => {
             const selected = preset.id === activePresetId;
@@ -172,8 +177,8 @@ export function TokenPresetMenu({
               <Text style={styles.addBtnText}>{t('token.addPreset')}</Text>
             </Pressable>
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

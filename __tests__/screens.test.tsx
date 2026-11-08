@@ -22,6 +22,14 @@ describe('<EnergyScreen />', () => {
     expect(screen.queryByText(/開局/)).toBeNull();
     expect(screen.queryByText(/回合/)).toBeNull();
   });
+
+  test('設定掣打開計數頁設定視窗', async () => {
+    const user = userEvent.setup();
+    const screen = await render(withAppProviders(<EnergyScreen />));
+
+    await user.press(screen.getByTestId('energy-settings'));
+    screen.getByText('Counter page settings');
+  });
 });
 
 describe('<TokensPanel />', () => {

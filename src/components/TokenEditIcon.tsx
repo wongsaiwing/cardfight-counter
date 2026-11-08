@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -11,7 +11,7 @@ interface TokenEditIconProps {
   onPrimary?: boolean;
 }
 
-/** 編輯／完成：iOS 用 SF Symbol，其他平台用 Material 對應線條圖示。 */
+/** 編輯／完成圖示（Ionicons，免依賴 expo-symbols 原生模組）。 */
 export function TokenEditIcon({ done, onPrimary = false }: TokenEditIconProps) {
   const { s } = useUiScale();
   const size = s(22);
@@ -21,7 +21,7 @@ export function TokenEditIcon({ done, onPrimary = false }: TokenEditIconProps) {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        symbol: {
+        icon: {
           width: size,
           height: size,
         },
@@ -29,18 +29,7 @@ export function TokenEditIcon({ done, onPrimary = false }: TokenEditIconProps) {
     [size],
   );
 
-  const name = done
-    ? ({ ios: 'checkmark', android: 'check', web: 'check' } as const)
-    : ({ ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' } as const);
+  const name = done ? 'checkmark' : 'create-outline';
 
-  return (
-    <SymbolView
-      name={name}
-      tintColor={tintColor}
-      size={size}
-      weight="medium"
-      resizeMode="scaleAspectFit"
-      style={styles.symbol}
-    />
-  );
+  return <Ionicons name={name} size={size} color={tintColor} style={styles.icon} />;
 }
