@@ -5,7 +5,7 @@ import { TokensPanel } from '../src/screens/TokensPanel';
 import { CountersProvider } from '../src/state/counters';
 
 describe('<EnergyScreen />', () => {
-  test('顯示能量卡（數字置中）＋右邊 ＋/− 掣＋主操作', async () => {
+  test('顯示能量數字、＋/− 同撤銷，冇新對局或先後攻', async () => {
     const screen = await render(
       <CountersProvider>
         <EnergyScreen />
@@ -15,10 +15,14 @@ describe('<EnergyScreen />', () => {
     screen.getByText('ENERGY');
     screen.getByText('0');
     screen.getByText('/ 10');
-    screen.getByText('先攻');
     screen.getByLabelText('能量加一');
     screen.getByLabelText('能量減一');
-    screen.getByText('新對局');
+    screen.getByTestId('undo');
+    expect(screen.queryByText('新對局')).toBeNull();
+    expect(screen.queryByText('先攻')).toBeNull();
+    expect(screen.queryByText('後攻')).toBeNull();
+    expect(screen.queryByText(/開局/)).toBeNull();
+    expect(screen.queryByText(/回合/)).toBeNull();
   });
 });
 

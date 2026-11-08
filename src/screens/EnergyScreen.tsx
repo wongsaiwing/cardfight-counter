@@ -1,4 +1,4 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { MAX_ENERGY } from '../domain/energy';
@@ -9,52 +9,23 @@ import { colors, radius, spacing } from '../theme';
  * 能量頁（Tab 1）：
  * - 中間：能量數字
  * - 右邊：上（＋）下（−）大掣調整能量
- * - 頂部：先後攻徽章 ＋ 撤銷／新對局
+ * - 頂部：撤銷
  */
 export function EnergyScreen() {
   const { energy, canUndo, energyDispatch, undo } = useCounters();
   const ratio = Math.min(1, Math.max(0, energy.energy / MAX_ENERGY));
 
-  const confirmNewMatch = () => {
-    Alert.alert('開始新對局？', '選擇你先攻定後攻（後攻開局 +3 能量）', [
-      {
-        text: '先攻',
-        onPress: () => energyDispatch({ type: 'reset-match', goingSecond: false }),
-      },
-      {
-        text: '後攻',
-        onPress: () => energyDispatch({ type: 'reset-match', goingSecond: true }),
-      },
-      { text: '取消', style: 'cancel' },
-    ]);
-  };
-
   return (
     <View style={styles.safe}>
-      {/* 頂部：狀態 ＋ 次要操作 */}
       <View style={styles.topBar}>
-        <View style={styles.badges}>
-          <Text style={[styles.badge, energy.isSecond && styles.badgeSecond]}>
-            {energy.isSecond ? '後攻' : '先攻'}
-          </Text>
-        </View>
-        <View style={styles.topActions}>
-          <CounterButton
-            label="↺"
-            variant="ghost"
-            testID="undo"
-            disabled={!canUndo}
-            onPress={undo}
-            style={styles.smallBtn}
-          />
-          <CounterButton
-            label="新對局"
-            variant="danger"
-            testID="new-match"
-            onPress={confirmNewMatch}
-            style={styles.smallBtn}
-          />
-        </View>
+        <CounterButton
+          label="↺"
+          variant="ghost"
+          testID="undo"
+          disabled={!canUndo}
+          onPress={undo}
+          style={styles.smallBtn}
+        />
       </View>
 
       {/* 中間：能量數字（畫面正中央） */}
@@ -96,7 +67,7 @@ export function EnergyScreen() {
       </View>
 
       <Text style={styles.note} numberOfLines={1}>
-        能量上限 {MAX_ENERGY} 點。後攻開局 +3。
+        能量上限 {MAX_ENERGY} 點。
       </Text>
     </View>
   );
@@ -109,34 +80,11 @@ const styles = StyleSheet.create({
   },
   topBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: spacing.sm,
-  },
-  badges: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  badge: {
-    color: colors.text,
-    fontSize: 13,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    overflow: 'hidden',
-  },
-  badgeSecond: {
-    color: colors.gold,
-    borderColor: colors.gold,
-  },
-  topActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
   },
   smallBtn: {
     minHeight: 52,
