@@ -7,11 +7,9 @@ import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { I18nProvider } from '../i18n';
+import { LANDSCAPE_ASPECT_RATIO } from '../layout/landscape-aspect';
 import { CountersProvider } from '../state/counters';
 import { colors } from '../theme';
-
-/** iPhone 17 Pro 橫向比例（2556×1179）——僅 web 預覽置中框；原生全螢幕。 */
-const LANDSCAPE_ASPECT = 2556 / 1179;
 
 function useWebAspectBox(): { width: number; height: number } | null {
   const { width, height } = useWindowDimensions();
@@ -19,10 +17,10 @@ function useWebAspectBox(): { width: number; height: number } | null {
     return null;
   }
   let boxW = width;
-  let boxH = boxW / LANDSCAPE_ASPECT;
+  let boxH = boxW / LANDSCAPE_ASPECT_RATIO;
   if (boxH > height) {
     boxH = height;
-    boxW = boxH * LANDSCAPE_ASPECT;
+    boxW = boxH * LANDSCAPE_ASPECT_RATIO;
   }
   return { width: boxW, height: boxH };
 }
@@ -32,7 +30,7 @@ function NativeShell({ children }: { children: ReactNode }) {
   return <View style={styles.nativeRoot}>{children}</View>;
 }
 
-/** 網頁：固定比例預覽框（會產生四周黑邊，僅 web）。 */
+/** 網頁：依橫向比例塞入可用視窗（非固定 pt 框）。 */
 function WebShell({ children }: { children: ReactNode }) {
   const box = useWebAspectBox();
   if (box === null) {

@@ -8,9 +8,7 @@ import {
 } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 
-/** 橫向比例基準（pt）；只供縮放字級／間距，唔做固定視窗框。 */
-export const DESIGN_WIDTH = 874;
-export const DESIGN_HEIGHT = 402;
+import { LANDSCAPE_ASPECT_RATIO } from './landscape-aspect';
 
 /** HIG 建議最小點按區（pt）；縮放後唔會細過呢個數。 */
 export const MIN_TOUCH_TARGET = 44;
@@ -35,28 +33,36 @@ export function landscapeContentSize(
 }
 
 /**
- * 依可用寬度縮放設計稿數值；唔用 min(寬/874, 高/402) 把成頁鎖細喺 402pt 框內。
+ * 字級／間距比例：依實際安全區寬度相對於「高度 × 橫向比例」；唔鎖固定設計框。
+ * 版面 flex 用 onLayout 量到嘅實際寬高，唔縮放視窗。
  */
 export function computeUiScale(contentWidth: number, contentHeight: number): number {
-  const { width } = landscapeContentSize(contentWidth, contentHeight);
-  if (width <= 0) {
+  const { width, height } = landscapeContentSize(contentWidth, contentHeight);
+  if (width <= 0 || height <= 0) {
     return 1;
   }
-  return width / DESIGN_WIDTH;
+  const widthAtAspect = height * LANDSCAPE_ASPECT_RATIO;
+  if (widthAtAspect <= 0) {
+    return 1;
+  }
+  return width / widthAtAspect;
 }
 
 interface UiScaleContextValue {
   scale: number;
-  /** 依目前畫面縮放設計稿上的數值（pt）。 */
+  /** 依目前安全區實測尺寸縮放 pt 數值（只影響字級／間距，唔改視窗大小）。 */
   s: (value: number) => number;
   /** 縮放後仍至少 {@link MIN_TOUCH_TARGET} pt，用於按鈕等點按區。 */
   touch: (value: number) => number;
+  /** 目前量到嘅安全區內容寬高（pt）。 */
+  layout: { width: number; height: number };
 }
 
 const defaultValue: UiScaleContextValue = {
   scale: 1,
   s: (value) => value,
   touch: (value) => Math.max(MIN_TOUCH_TARGET, value),
+  layout: { width: 0, height: 0 },
 };
 
 const UiScaleContext = createContext<UiScaleContextValue>(defaultValue);
@@ -81,6 +87,7 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
       scale,
       s: (n: number) => scaleValue(n, scale),
       touch: (n: number) => touchTarget(n, scale),
+      layout: { width: size.width, height: size.height },
     };
   }, [size.height, size.width]);
 
@@ -96,7 +103,7 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
 
   return (
     <UiScaleContext.Provider value={value}>
-      <View style={hostStyle} onLayout={onLayout}>
+      <View style={hostStyle} onLayout={onLayout} collapsable={false}>
         {children}
       </View>
     </UiScaleContext.Provider>
@@ -106,3 +113,5 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
 export function useUiScale(): UiScaleContextValue {
   return useContext(UiScaleContext);
 }
+
+export { LANDSCAPE_ASPECT_RATIO };

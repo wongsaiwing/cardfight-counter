@@ -1,6 +1,5 @@
 import {
-  DESIGN_HEIGHT,
-  DESIGN_WIDTH,
+  LANDSCAPE_ASPECT_RATIO,
   MIN_TOUCH_TARGET,
   computeUiScale,
   landscapeContentSize,
@@ -8,10 +7,9 @@ import {
   touchTarget,
 } from '../src/layout/ui-scale';
 
-describe('ui scale design baseline', () => {
-  test('橫向比例同 2556/1179 一致', () => {
-    const aspect = 2556 / 1179;
-    expect(DESIGN_WIDTH / DESIGN_HEIGHT).toBeCloseTo(aspect, 1);
+describe('ui scale', () => {
+  test('橫向比例常數同 2556/1179 一致', () => {
+    expect(LANDSCAPE_ASPECT_RATIO).toBeCloseTo(2556 / 1179, 5);
   });
 
   test('縮放細過 1 時點按區唔細過 44 pt', () => {
@@ -21,15 +19,17 @@ describe('ui scale design baseline', () => {
   });
 
   test('landscapeContentSize 會把短邊當高', () => {
-    expect(landscapeContentSize(402, 874)).toEqual({ width: 874, height: 402 });
-    expect(landscapeContentSize(874, 402)).toEqual({ width: 874, height: 402 });
+    expect(landscapeContentSize(400, 900)).toEqual({ width: 900, height: 400 });
+    expect(landscapeContentSize(900, 400)).toEqual({ width: 900, height: 400 });
   });
 
-  test('computeUiScale 只跟寬度走，唔用高度鎖細成頁', () => {
-    expect(computeUiScale(874, 402)).toBeCloseTo(1, 5);
-    expect(computeUiScale(402, 874)).toBeCloseTo(1, 5);
-    expect(computeUiScale(874, 200)).toBeCloseTo(1, 5);
-    const oldMinHeightScale = Math.min(874 / DESIGN_WIDTH, 200 / DESIGN_HEIGHT);
-    expect(computeUiScale(874, 200)).toBeGreaterThan(oldMinHeightScale);
+  test('computeUiScale 依實測寬同高度×比例，唔用固定設計框', () => {
+    const height = 400;
+    const fullWidth = height * LANDSCAPE_ASPECT_RATIO;
+    expect(computeUiScale(fullWidth, height)).toBeCloseTo(1, 5);
+    expect(computeUiScale(height, fullWidth)).toBeCloseTo(1, 5);
+
+    const narrowWidth = fullWidth * 0.85;
+    expect(computeUiScale(narrowWidth, height)).toBeCloseTo(0.85, 2);
   });
 });
