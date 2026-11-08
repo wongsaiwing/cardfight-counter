@@ -26,7 +26,9 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
     () =>
       StyleSheet.create({
         rail: {
-          flex: 0.14,
+          flexGrow: 0,
+          flexShrink: 0,
+          flexBasis: '14%',
           minWidth: s(72),
           maxWidth: '22%',
           alignSelf: 'stretch',

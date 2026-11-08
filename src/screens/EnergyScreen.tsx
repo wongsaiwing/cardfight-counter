@@ -8,9 +8,7 @@ import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
-/**
- * 自訂計數頁：排版隨畫面縮放（基準 874×402），無固定 px 定位。
- */
+/** 自訂計數頁：字級／間距隨安全區寬度縮放，版面 flex 貼滿右欄。 */
 export function EnergyScreen() {
   const energy = useEnergy();
   const settings = useSettings();
@@ -39,9 +37,13 @@ export function EnergyScreen() {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: s(spacing.sm),
-          paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.sm),
+          paddingLeft: s(spacing.sm),
+          paddingRight: s(spacing.xs),
+          paddingTop: 0,
+          paddingBottom: s(spacing.xs),
           minHeight: touch(52),
+          alignSelf: 'stretch',
+          width: '100%',
         },
         headerActions: {
           flexDirection: 'row',
@@ -68,7 +70,6 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           width: '100%',
           minHeight: 0,
-          paddingHorizontal: s(spacing.md),
         },
         mainRow: {
           flex: 1,
@@ -131,7 +132,8 @@ export function EnergyScreen() {
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.md),
-          paddingRight: s(spacing.xs),
+          paddingRight: 0,
+          marginRight: 0,
         },
         stepBtn: {
           width: '100%',

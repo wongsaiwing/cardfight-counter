@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 
-/** iPhone 17 Pro 橫向邏輯尺寸（比例基準，唔鎖視窗像素）。 */
+/** 橫向比例基準（pt）；只供縮放字級／間距，唔做固定視窗框。 */
 export const DESIGN_WIDTH = 874;
 export const DESIGN_HEIGHT = 402;
 
@@ -21,6 +21,28 @@ export function scaleValue(value: number, scale: number): number {
 
 export function touchTarget(value: number, scale: number): number {
   return Math.max(MIN_TOUCH_TARGET, scaleValue(value, scale));
+}
+
+/** 以較長邊為寬，處理橫向 app 仍收到 portrait dimensions 的情況。 */
+export function landscapeContentSize(
+  width: number,
+  height: number,
+): { width: number; height: number } {
+  if (width >= height) {
+    return { width, height };
+  }
+  return { width: height, height: width };
+}
+
+/**
+ * 依可用寬度縮放設計稿數值；唔用 min(寬/874, 高/402) 把成頁鎖細喺 402pt 框內。
+ */
+export function computeUiScale(contentWidth: number, contentHeight: number): number {
+  const { width } = landscapeContentSize(contentWidth, contentHeight);
+  if (width <= 0) {
+    return 1;
+  }
+  return width / DESIGN_WIDTH;
 }
 
 interface UiScaleContextValue {
@@ -50,10 +72,11 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const size = layoutSize ?? { width: window.width, height: window.height };
+  const fallback = landscapeContentSize(window.width, window.height);
+  const size = layoutSize ?? fallback;
 
   const value = useMemo<UiScaleContextValue>(() => {
-    const scale = Math.min(size.width / DESIGN_WIDTH, size.height / DESIGN_HEIGHT);
+    const scale = computeUiScale(size.width, size.height);
     return {
       scale,
       s: (n: number) => scaleValue(n, scale),

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
+import { UiScaleProvider } from '../layout/ui-scale';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useI18n } from '../i18n';
@@ -29,16 +30,14 @@ export default function HomeShell() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
-      <View style={styles.row}>
-        <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
-        <View style={styles.content}>
-          {tab === 'energy' ? (
-            <EnergyScreen />
-          ) : (
-            <TokensPanel />
-          )}
+      <UiScaleProvider>
+        <View style={styles.row}>
+          <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
+          <View style={styles.content}>
+            {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
+          </View>
         </View>
-      </View>
+      </UiScaleProvider>
     </SafeAreaView>
   );
 }
