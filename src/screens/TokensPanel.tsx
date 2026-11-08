@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { HiddenScrollView } from '../components/HiddenScrollView';
+import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
 import { useUiScale } from '../layout/ui-scale';
@@ -10,10 +11,13 @@ import { useCountersActions, useTokenPresets, useTokens } from '../state/counter
 import type { Token } from '../domain/tokens';
 import { colors, radius, spacing } from '../theme';
 
-function pairTokens(tokens: Token[]): Token[][] {
-  const rows: Token[][] = [];
-  for (let i = 0; i < tokens.length; i += 2) {
-    rows.push(tokens.slice(i, i + 2));
+type GridCell = Token | 'add';
+
+function pairGridCells(tokens: Token[]): GridCell[][] {
+  const cells: GridCell[] = [...tokens, 'add'];
+  const rows: GridCell[][] = [];
+  for (let i = 0; i < cells.length; i += 2) {
+    rows.push(cells.slice(i, i + 2));
   }
   return rows;
 }
@@ -103,17 +107,11 @@ export function TokensPanel() {
           maxWidth: '50%',
           minWidth: 0,
         },
-        empty: {
-          color: colors.textDim,
-          fontSize: s(15),
-          textAlign: 'center',
-          marginTop: s(spacing.lg),
-          paddingHorizontal: s(spacing.sm),
-          lineHeight: s(20),
-        },
       }),
     [s, touch],
   );
+
+  const gridRows = useMemo(() => pairGridCells(tokens), [tokens]);
 
   return (
     <View style={styles.safe}>
@@ -145,27 +143,27 @@ export function TokensPanel() {
       </View>
 
       <View style={styles.body}>
-        {tokens.length === 0 ? (
-          <Text style={styles.empty}>按右上角 ⚙ 在設定中新增或移除 Token。點列表名稱可改名。</Text>
-        ) : (
-          <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
-            {pairTokens(tokens).map((pair, rowIndex) => (
-              <View key={rowIndex} style={styles.gridRow}>
-                {pair.map((token) => (
-                  <View key={token.id} style={styles.gridCell}>
+        <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
+          {gridRows.map((row, rowIndex) => (
+            <View key={rowIndex} style={styles.gridRow}>
+              {row.map((cell, cellIndex) => (
+                <View key={cell === 'add' ? `add-${rowIndex}-${cellIndex}` : cell.id} style={styles.gridCell}>
+                  {cell === 'add' ? (
+                    <TokenAddSlot onAdd={addTokenByName} />
+                  ) : (
                     <TokenRow
                       layout="grid"
-                      token={token}
+                      token={cell}
                       onIncrement={incrementToken}
                       onDecrement={decrementToken}
                       onRename={renameTokenById}
                     />
-                  </View>
-                ))}
-              </View>
-            ))}
-          </HiddenScrollView>
-        )}
+                  )}
+                </View>
+              ))}
+            </View>
+          ))}
+        </HiddenScrollView>
       </View>
 
       {settingsOpen ? (
@@ -179,7 +177,6 @@ export function TokensPanel() {
           onCreatePreset={createTokenPresetByName}
           onRenamePreset={renameTokenPresetById}
           onDeletePreset={deleteTokenPresetById}
-          onAddToken={addTokenByName}
           onRemoveToken={removeTokenById}
         />
       ) : null}

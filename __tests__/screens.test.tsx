@@ -1,4 +1,4 @@
-import { render, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, userEvent } from '@testing-library/react-native';
 
 import { UiScaleProvider } from '../src/layout/ui-scale';
 import { EnergyScreen } from '../src/screens/EnergyScreen';
@@ -32,7 +32,7 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
-  test('主畫面只有列表；新增與移除喺 ⚙ 設定', async () => {
+  test('主畫面 ＋ 格新增 Token；設定只管理組合', async () => {
     const user = userEvent.setup();
     const screen = await render(
       <UiScaleProvider>
@@ -45,16 +45,21 @@ describe('<TokensPanel />', () => {
     screen.getByText('Token');
     screen.getByTestId('token-reset');
     screen.getByTestId('token-settings');
+    screen.getByTestId('token-add-slot');
     expect(screen.queryByTestId('token-name-input')).toBeNull();
-    expect(screen.queryByText(/塔羅/)).toBeNull();
+
+    await user.press(screen.getByTestId('token-add-slot'));
+    const nameInput = screen.getByTestId('token-name-input');
+    await user.type(nameInput, '愚者');
+    fireEvent(nameInput, 'submitEditing');
+    screen.getByText('愚者');
 
     await user.press(screen.getByTestId('token-settings'));
     screen.getByText('Token 設定');
     screen.getByTestId('preset-dropdown');
     screen.getByText('管理組合');
     screen.getByTestId('preset-name-input');
-    screen.getByTestId('token-name-input');
-    screen.getByTestId('submit-token');
-    screen.getByText('尚無 Token');
+    expect(screen.queryByTestId('token-name-input')).toBeNull();
+    expect(screen.queryByTestId('submit-token')).toBeNull();
   });
 });

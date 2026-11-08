@@ -28,7 +28,6 @@ interface TokenSettingsModalProps {
   onCreatePreset: (name: string) => void;
   onRenamePreset: (id: string, name: string) => void;
   onDeletePreset: (id: string) => void;
-  onAddToken: (name: string) => void;
   onRemoveToken: (id: string) => void;
 }
 
@@ -42,12 +41,10 @@ export function TokenSettingsModal({
   onCreatePreset,
   onRenamePreset,
   onDeletePreset,
-  onAddToken,
   onRemoveToken,
 }: TokenSettingsModalProps) {
   const { s, touch } = useUiScale();
   const [presetDraft, setPresetDraft] = useState('');
-  const [tokenDraft, setTokenDraft] = useState('');
   const [renamingPresetId, setRenamingPresetId] = useState<string | null>(null);
   const [presetRenameDraft, setPresetRenameDraft] = useState('');
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
@@ -74,11 +71,7 @@ export function TokenSettingsModal({
   const bodyMaxHeight = useMemo(() => {
     const cardPadding = s(spacing.lg) * 2;
     const titleRow = touch(48) + s(spacing.xs);
-    const tokenAddBar = s(14) + s(spacing.xs) + touch(48) + s(spacing.sm);
-    return Math.max(
-      touch(100),
-      modalMaxHeight - cardPadding - titleRow - tokenAddBar - s(spacing.sm),
-    );
+    return Math.max(touch(100), modalMaxHeight - cardPadding - titleRow - s(spacing.sm));
   }, [modalMaxHeight, s, touch]);
 
   const styles = useMemo(
@@ -123,11 +116,6 @@ export function TokenSettingsModal({
           justifyContent: 'space-between',
           gap: s(spacing.sm),
           zIndex: 2,
-        },
-        tokenAddBar: {
-          marginTop: s(spacing.sm),
-          gap: s(spacing.xs),
-          zIndex: 1,
         },
         title: {
           flex: 1,
@@ -350,15 +338,6 @@ export function TokenSettingsModal({
     setPresetDraft('');
   };
 
-  const handleAddToken = () => {
-    const trimmed = tokenDraft.trim();
-    if (trimmed === '') {
-      return;
-    }
-    onAddToken(trimmed);
-    setTokenDraft('');
-  };
-
   const selectPreset = (id: string) => {
     onSwitchPreset(id);
     setPresetMenuOpen(false);
@@ -417,48 +396,13 @@ export function TokenSettingsModal({
                 </View>
               </View>
 
-              <View style={styles.tokenAddBar}>
-                <Text style={styles.label}>
-                  新增 Token{activePreset ? `（${activePreset.name}）` : ''}
-                </Text>
-                <View style={styles.addRow}>
-                  <TextInput
-                    testID="token-name-input"
-                    value={tokenDraft}
-                    onChangeText={setTokenDraft}
-                    style={[styles.input, styles.addInput]}
-                    placeholder="輸入名稱"
-                    placeholderTextColor={colors.textDim}
-                    maxLength={40}
-                    returnKeyType="done"
-                    onSubmitEditing={handleAddToken}
-                  />
-                  <Pressable
-                    testID="submit-token"
-                    accessibilityRole="button"
-                    accessibilityLabel="加入 Token"
-                    disabled={tokenDraft.trim() === ''}
-                    onPress={handleAddToken}
-                    style={({ pressed }) => [
-                      styles.btn,
-                      styles.btnPrimary,
-                      styles.addBtn,
-                      tokenDraft.trim() === '' && styles.disabled,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Text style={styles.btnPrimaryText}>加入</Text>
-                  </Pressable>
-                </View>
-              </View>
-
               <HiddenScrollView
                 style={styles.bodyScroll}
                 contentContainerStyle={styles.bodyContent}
                 keyboardShouldPersistTaps="handled"
               >
                 <Text style={styles.label}>管理組合</Text>
-                <Text style={styles.hint}>切換組合用標題列選單；只會換 Token 列表與數量。</Text>
+                <Text style={styles.hint}>切換組合用標題列下拉；只會換 Token 列表與數量。</Text>
                 <View style={styles.addRow}>
                   <TextInput
                     testID="preset-name-input"
