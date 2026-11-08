@@ -1,0 +1,5 @@
+# pnpm 12 設定（build script 審批用新格式 allowBuilds）
+allowBuilds:
+  '@parcel/watcher': true
+# 跳過跑 script 前嘅依賴檢查（加快 pnpm run / pnpm exec）
+verifyDepsBeforeRun: false

@@ -1,0 +1,76 @@
+import { render, userEvent } from '@testing-library/react-native';
+
+import { CounterButton } from '../src/components/CounterButton';
+import { LeftTabBar } from '../src/components/LeftTabBar';
+import { TokenRow } from '../src/components/TokenRow';
+
+describe('<LeftTabBar />', () => {
+  const items = [
+    { key: 'energy', label: '能量', emoji: '⚡' },
+    { key: 'tokens', label: 'Token', emoji: '🃏' },
+  ];
+
+  test('顯示所有項目，撳選會回傳 key', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const screen = await render(
+      <LeftTabBar items={items} activeKey="energy" onChange={onChange} />,
+    );
+
+    screen.getByText('能量');
+    screen.getByText('Token');
+
+    await user.press(screen.getByLabelText('Token'));
+    expect(onChange).toHaveBeenCalledWith('tokens');
+  });
+});
+
+describe('<CounterButton />', () => {
+  test('按下會觸發 onPress', async () => {
+    const user = userEvent.setup();
+    const onPress = jest.fn();
+    const screen = await render(<CounterButton label="測試" onPress={onPress} />);
+    await user.press(screen.getByLabelText('測試'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  test('disabled 時唔會觸發 onPress', async () => {
+    const user = userEvent.setup();
+    const onPress = jest.fn();
+    const screen = await render(<CounterButton label="測試" disabled onPress={onPress} />);
+    await user.press(screen.getByLabelText('測試'));
+    expect(onPress).not.toHaveBeenCalled();
+  });
+});
+
+describe('<TokenRow />', () => {
+  const token = { id: 't1', name: '愚者', count: 4 };
+
+  test('顯示名稱同數量，加減都會回傳正確 id', async () => {
+    const user = userEvent.setup();
+    const onIncrement = jest.fn();
+    const onDecrement = jest.fn();
+    const onRemove = jest.fn();
+
+    const screen = await render(
+      <TokenRow
+        token={token}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+        onRemove={onRemove}
+      />,
+    );
+
+    screen.getByText('愚者');
+    screen.getByText('4');
+
+    await user.press(screen.getByLabelText('愚者 加一'));
+    expect(onIncrement).toHaveBeenCalledWith('t1');
+
+    await user.press(screen.getByLabelText('愚者 減一'));
+    expect(onDecrement).toHaveBeenCalledWith('t1');
+
+    await user.press(screen.getByLabelText('移除 愚者'));
+    expect(onRemove).toHaveBeenCalledWith('t1');
+  });
+});

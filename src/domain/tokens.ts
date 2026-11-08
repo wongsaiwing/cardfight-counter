@@ -1,0 +1,80 @@
+/**
+ * Token 計數器管理（純邏輯、無副作用）。
+ * 用嚟追蹤 DZ-TBP02「Persona 30th Anniversary」嘅 Tarot Token
+ * 同其他自訂 counter。
+ */
+
+export const MAX_TOKEN_COUNT = 999;
+export const MIN_TOKEN_COUNT = 0;
+export const MAX_NAME_LENGTH = 40;
+
+export interface Token {
+  id: string;
+  name: string;
+  count: number;
+}
+
+/** 產生一個足以喺本機清單內唯一嘅 id（非安全用途）。 */
+export function makeId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function clampCount(value: number): number {
+  return Math.min(MAX_TOKEN_COUNT, Math.max(MIN_TOKEN_COUNT, Math.trunc(value)));
+}
+
+export function normalizeName(name: string): string {
+  return name.trim().slice(0, MAX_NAME_LENGTH);
+}
+
+/** 加入新 token；空名或重複名（不分大小寫）會被忽略。 */
+export function addToken(tokens: Token[], name: string, id: string = makeId()): Token[] {
+  const cleaned = normalizeName(name);
+  if (cleaned === '') {
+    return tokens;
+  }
+  const isDuplicate = tokens.some((t) => t.name.toLowerCase() === cleaned.toLowerCase());
+  if (isDuplicate) {
+    return tokens;
+  }
+  return [...tokens, { id, name: cleaned, count: 0 }];
+}
+
+export function removeToken(tokens: Token[], id: string): Token[] {
+  return tokens.filter((t) => t.id !== id);
+}
+
+/** 改名；空名或撞名會被忽略。 */
+export function renameToken(tokens: Token[], id: string, name: string): Token[] {
+  const cleaned = normalizeName(name);
+  if (cleaned === '') {
+    return tokens;
+  }
+  const isDuplicate = tokens.some(
+    (t) => t.id !== id && t.name.toLowerCase() === cleaned.toLowerCase(),
+  );
+  if (isDuplicate) {
+    return tokens;
+  }
+  return tokens.map((t) => (t.id === id ? { ...t, name: cleaned } : t));
+}
+
+export function changeTokenCount(tokens: Token[], id: string, delta: number): Token[] {
+  if (!Number.isFinite(delta)) {
+    return tokens;
+  }
+  return tokens.map((t) =>
+    t.id === id ? { ...t, count: clampCount(t.count + Math.trunc(delta)) } : t,
+  );
+}
+
+export function setTokenCount(tokens: Token[], id: string, value: number): Token[] {
+  if (!Number.isFinite(value)) {
+    return tokens;
+  }
+  return tokens.map((t) => (t.id === id ? { ...t, count: clampCount(value) } : t));
+}
+
+export function resetTokens(): Token[] {
+  return [];
+}
