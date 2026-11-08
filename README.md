@@ -14,7 +14,7 @@
 - 🃏 **Token Tab**：塔羅 Token 列表（22 張大阿爾克那預設＋自訂），＋／− ／移除
 - **手機友好按鈕**：所有觸控目標 ≥ 48pt（能量 ＋/− 72pt、主操作 68pt 高、Token 行 52pt 掣）
 - **iPhone 上鎖定橫向**（`app.json` orientation: landscape）——打牌時手機平放喺枱面
-- **瀏覽器預覽**：依 **iPhone 17 Pro 橫向比例（2622 × 1206 實體像素比）** 塞入可用視窗——唔鎖固定 pt 寬高，視窗太細就按比例縮細
+- **瀏覽器預覽**：`pnpm web` 或 `npx expo start --web`，版面橫向鋪滿視窗（比例 2622/1206 只用於字級縮放，唔置中小框）
 - 自動避開 Dynamic Island 安全區；**黑白單色主題**（純黑底、白字、灰色層次，重點按鈕白底黑字），大字體、大按鈕
 
 實測截圖：[能量 Tab](screenshots/energy-tab.png) ｜ [Token Tab](screenshots/tokens-tab.png)
