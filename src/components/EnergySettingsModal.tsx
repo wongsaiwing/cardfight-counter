@@ -1,0 +1,170 @@
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import { MAX_CUSTOM_MAX_ENERGY, MIN_CUSTOM_MAX_ENERGY, type AppSettings } from '../domain/settings';
+import { colors, radius, spacing } from '../theme';
+
+interface EnergySettingsModalProps {
+  visible: boolean;
+  settings: AppSettings;
+  onClose: () => void;
+  onSave: (next: AppSettings) => void;
+}
+
+export function EnergySettingsModal({ visible, settings, onClose, onSave }: EnergySettingsModalProps) {
+  const [labelDraft, setLabelDraft] = useState(settings.energyPageLabel);
+  const [maxDraft, setMaxDraft] = useState(String(settings.maxEnergy));
+
+  const handleSave = () => {
+    const trimmed = labelDraft.trim();
+    if (trimmed === '') {
+      return;
+    }
+    const parsed = Number.parseInt(maxDraft, 10);
+    const maxEnergy = Number.isFinite(parsed)
+      ? Math.min(MAX_CUSTOM_MAX_ENERGY, Math.max(MIN_CUSTOM_MAX_ENERGY, parsed))
+      : settings.maxEnergy;
+    onSave({ energyPageLabel: trimmed, maxEnergy });
+    onClose();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.avoid}
+        >
+          <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+            <Text style={styles.title}>能量頁設定</Text>
+            <Text style={styles.label}>頁面文字</Text>
+            <TextInput
+              value={labelDraft}
+              onChangeText={setLabelDraft}
+              style={styles.input}
+              placeholder="能量"
+              placeholderTextColor={colors.textDim}
+              maxLength={24}
+            />
+            <Text style={styles.label}>能量上限</Text>
+            <TextInput
+              value={maxDraft}
+              onChangeText={setMaxDraft}
+              style={styles.input}
+              keyboardType="number-pad"
+              maxLength={2}
+            />
+            <Text style={styles.hint}>
+              上限 {MIN_CUSTOM_MAX_ENERGY}–{MAX_CUSTOM_MAX_ENERGY} 點
+            </Text>
+            <View style={styles.actions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="取消"
+                onPress={onClose}
+                style={({ pressed }) => [styles.btn, styles.btnGhost, pressed && styles.pressed]}
+              >
+                <Text style={styles.btnGhostText}>取消</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="儲存設定"
+                onPress={handleSave}
+                style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
+              >
+                <Text style={styles.btnPrimaryText}>儲存</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.72)',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  avoid: {
+    width: '100%',
+    maxWidth: 400,
+    alignSelf: 'center',
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  title: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '800',
+    marginBottom: spacing.xs,
+  },
+  label: {
+    color: colors.textDim,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  input: {
+    color: colors.text,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontSize: 16,
+    minHeight: 48,
+  },
+  hint: {
+    color: colors.textDim,
+    fontSize: 12,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  btn: {
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  btnGhost: {
+    backgroundColor: colors.surfaceAlt,
+  },
+  btnPrimary: {
+    backgroundColor: colors.accent,
+  },
+  btnGhostText: {
+    color: colors.text,
+    fontWeight: '700',
+  },
+  btnPrimaryText: {
+    color: colors.bg,
+    fontWeight: '800',
+  },
+  pressed: {
+    opacity: 0.65,
+  },
+});

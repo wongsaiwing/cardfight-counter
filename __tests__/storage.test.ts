@@ -1,4 +1,5 @@
 import { MAX_ENERGY, SECOND_PLAYER_BONUS } from '../src/domain/energy';
+import { defaultAppSettings } from '../src/domain/settings';
 import {
   SCHEMA_VERSION,
   defaultPersistedState,
@@ -7,11 +8,12 @@ import {
 } from '../src/state/storage';
 
 describe('defaultPersistedState', () => {
-  test('預設為先攻、0 能量、冇 token', () => {
+  test('預設為先攻、0 能量、冇 token、預設設定', () => {
     expect(defaultPersistedState()).toEqual({
       version: SCHEMA_VERSION,
       energy: { energy: 0, isSecond: false, drawUsedThisTurn: false },
       tokens: [],
+      settings: defaultAppSettings(),
     });
   });
 });
@@ -34,8 +36,20 @@ describe('sanitizePersisted', () => {
       version: SCHEMA_VERSION,
       energy: { energy: 6, isSecond: true, drawUsedThisTurn: true },
       tokens: [{ id: 'a', name: '愚者', count: 2 }],
+      settings: defaultAppSettings(),
     };
     expect(sanitizePersisted(state)).toEqual(state);
+  });
+
+  test('v1 存檔會升級並補預設設定', () => {
+    const sanitized = sanitizePersisted({
+      version: 1,
+      energy: { energy: 3, isSecond: false, drawUsedThisTurn: false },
+      tokens: [],
+    });
+    expect(sanitized.version).toBe(SCHEMA_VERSION);
+    expect(sanitized.settings).toEqual(defaultAppSettings());
+    expect(sanitized.energy.energy).toBe(3);
   });
 
   test('能量超出範圍會被 clamp', () => {

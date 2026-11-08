@@ -4,21 +4,19 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {
-  EnergyState,
-  clampEnergy,
-  initialEnergyState,
-} from '../domain/energy';
+import { EnergyState, clampEnergy, initialEnergyState } from '../domain/energy';
+import { type AppSettings, defaultAppSettings, sanitizeAppSettings } from '../domain/settings';
 import { Token, clampCount } from '../domain/tokens';
 
 export const STORAGE_KEY = 'cardfight-counter/v1';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 const MAX_NAME_LENGTH = 40;
 
 export interface PersistedState {
   version: number;
   energy: EnergyState;
   tokens: Token[];
+  settings: AppSettings;
 }
 
 export function defaultPersistedState(): PersistedState {
@@ -26,6 +24,7 @@ export function defaultPersistedState(): PersistedState {
     version: SCHEMA_VERSION,
     energy: initialEnergyState(false),
     tokens: [],
+    settings: defaultAppSettings(),
   };
 }
 
@@ -39,15 +38,22 @@ export function sanitizePersisted(raw: unknown): PersistedState {
     return fallback;
   }
   const obj = raw as Record<string, unknown>;
-  if (obj.version !== SCHEMA_VERSION) {
+  const version = obj.version;
+  if (version !== SCHEMA_VERSION && version !== 1) {
     return fallback;
   }
+
+  const settings =
+    version === SCHEMA_VERSION
+      ? sanitizeAppSettings(obj.settings)
+      : defaultAppSettings();
 
   const energyRaw = obj.energy as Partial<EnergyState> | undefined;
   const rawEnergy = energyRaw?.energy;
   const energy: EnergyState = {
     energy: clampEnergy(
       typeof rawEnergy === 'number' && Number.isFinite(rawEnergy) ? rawEnergy : 0,
+      settings.maxEnergy,
     ),
     isSecond: energyRaw?.isSecond === true,
     drawUsedThisTurn: energyRaw?.drawUsedThisTurn === true,
@@ -76,7 +82,7 @@ export function sanitizePersisted(raw: unknown): PersistedState {
       })
     : [];
 
-  return { version: SCHEMA_VERSION, energy, tokens };
+  return { version: SCHEMA_VERSION, energy, tokens, settings };
 }
 
 export async function loadPersistedState(): Promise<PersistedState> {

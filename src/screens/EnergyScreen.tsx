@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
-import { MAX_ENERGY } from '../domain/energy';
+import { EnergySettingsModal } from '../components/EnergySettingsModal';
 import { useCounters } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
@@ -9,11 +10,17 @@ import { colors, radius, spacing } from '../theme';
  * 能量頁（Tab 1）：
  * - 中間：能量數字
  * - 右邊：上（＋）下（−）大掣調整能量
- * - 頂部：撤銷
+ * - 頂部：撤銷、設定
  */
 export function EnergyScreen() {
-  const { energy, canUndo, energyDispatch, undo } = useCounters();
-  const ratio = Math.min(1, Math.max(0, energy.energy / MAX_ENERGY));
+  const { energy, settings, updateSettings, canUndo, energyDispatch, undo } = useCounters();
+  const maxEnergy = settings.maxEnergy;
+  const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const openSettings = () => {
+    setSettingsOpen(true);
+  };
 
   return (
     <View style={styles.safe}>
@@ -26,17 +33,24 @@ export function EnergyScreen() {
           onPress={undo}
           style={styles.smallBtn}
         />
+        <CounterButton
+          label="⚙"
+          variant="ghost"
+          testID="energy-settings"
+          accessibilityLabel="設定"
+          onPress={openSettings}
+          style={styles.smallBtn}
+        />
       </View>
 
-      {/* 中間：能量數字（畫面正中央） */}
       <View style={styles.mainRow}>
         <View style={styles.center}>
-          <Text style={styles.energyLabel}>ENERGY</Text>
+          <Text style={styles.energyLabel}>{settings.energyPageLabel}</Text>
           <View style={styles.numberRow}>
-            <Text style={[styles.number, energy.energy >= MAX_ENERGY && styles.numberFull]}>
+            <Text style={[styles.number, energy.energy >= maxEnergy && styles.numberFull]}>
               {energy.energy}
             </Text>
-            <Text style={styles.cap}>/ {MAX_ENERGY}</Text>
+            <Text style={styles.cap}>/ {maxEnergy}</Text>
           </View>
           <View style={styles.barTrack}>
             <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
@@ -44,7 +58,6 @@ export function EnergyScreen() {
         </View>
       </View>
 
-      {/* 右邊：＋／− 大掣 */}
       <View style={styles.stepper}>
         <Pressable
           testID="energy-plus"
@@ -66,9 +79,14 @@ export function EnergyScreen() {
         </Pressable>
       </View>
 
-      <Text style={styles.note} numberOfLines={1}>
-        能量上限 {MAX_ENERGY} 點。
-      </Text>
+      {settingsOpen ? (
+        <EnergySettingsModal
+          visible
+          settings={settings}
+          onClose={() => setSettingsOpen(false)}
+          onSave={updateSettings}
+        />
+      ) : null}
     </View>
   );
 }
@@ -82,6 +100,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: spacing.sm,
@@ -144,7 +163,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: spacing.md,
     top: '50%',
-    marginTop: -88, // (80*2 + 16) / 2
+    marginTop: -88,
     alignItems: 'center',
     gap: spacing.md,
   },
@@ -165,12 +184,5 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
-  },
-  note: {
-    color: colors.textDim,
-    fontSize: 11,
-    textAlign: 'center',
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
   },
 });

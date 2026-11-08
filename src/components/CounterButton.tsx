@@ -12,6 +12,7 @@ interface CounterButtonProps {
   variant?: ButtonVariant;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  accessibilityLabel?: string;
 }
 
 export function CounterButton({
@@ -22,12 +23,13 @@ export function CounterButton({
   variant = 'secondary',
   style,
   testID,
+  accessibilityLabel,
 }: CounterButtonProps) {
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

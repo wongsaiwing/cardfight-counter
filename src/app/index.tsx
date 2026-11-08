@@ -1,18 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
+import { useCounters } from '../state/counters';
 import { colors, spacing } from '../theme';
 
 type TabKey = 'energy' | 'tokens';
-
-const TABS: (LeftTabItem & { key: TabKey })[] = [
-  { key: 'energy', label: '能量', emoji: '⚡︎' },
-  { key: 'tokens', label: 'Token', emoji: '✚' },
-];
 
 /**
  * 主畫面：左側垂直 Tab 列（96pt 固定寬）＋ 內容區，
@@ -20,11 +16,20 @@ const TABS: (LeftTabItem & { key: TabKey })[] = [
  */
 export default function HomeShell() {
   const [tab, setTab] = useState<TabKey>('energy');
+  const { settings } = useCounters();
+
+  const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
+    () => [
+      { key: 'energy', label: settings.energyPageLabel, emoji: '⚡︎' },
+      { key: 'tokens', label: 'Token', emoji: '✚' },
+    ],
+    [settings.energyPageLabel],
+  );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.row}>
-        <LeftTabBar items={TABS} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
+        <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
         <View style={styles.content}>
           {tab === 'energy' ? (
             <EnergyScreen />

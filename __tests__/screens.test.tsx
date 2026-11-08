@@ -12,12 +12,14 @@ describe('<EnergyScreen />', () => {
       </CountersProvider>,
     );
 
-    screen.getByText('ENERGY');
+    screen.getByText('能量');
     screen.getByText('0');
     screen.getByText('/ 10');
     screen.getByLabelText('能量加一');
     screen.getByLabelText('能量減一');
     screen.getByTestId('undo');
+    screen.getByTestId('energy-settings');
+    expect(screen.queryByText(/能量上限/)).toBeNull();
     expect(screen.queryByText('新對局')).toBeNull();
     expect(screen.queryByText('先攻')).toBeNull();
     expect(screen.queryByText('後攻')).toBeNull();

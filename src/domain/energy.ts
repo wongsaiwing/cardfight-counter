@@ -28,9 +28,10 @@ export type EnergyAction =
   | { type: 'crest-draw' }
   | { type: 'reset-match'; goingSecond: boolean };
 
-/** 將數值截斷為整數並限制喺 [0, MAX_ENERGY] 範圍。 */
-export function clampEnergy(value: number): number {
-  return Math.min(MAX_ENERGY, Math.max(0, Math.trunc(value)));
+/** 將數值截斷為整數並限制喺 [0, maxEnergy] 範圍。 */
+export function clampEnergy(value: number, maxEnergy: number = MAX_ENERGY): number {
+  const max = Number.isFinite(maxEnergy) ? Math.trunc(maxEnergy) : MAX_ENERGY;
+  return Math.min(max, Math.max(0, Math.trunc(value)));
 }
 
 export function initialEnergyState(goingSecond: boolean): EnergyState {
@@ -41,19 +42,29 @@ export function initialEnergyState(goingSecond: boolean): EnergyState {
   };
 }
 
-export function energyReducer(state: EnergyState, action: EnergyAction): EnergyState {
+export function energyReducer(
+  state: EnergyState,
+  action: EnergyAction,
+  maxEnergy: number = MAX_ENERGY,
+): EnergyState {
   switch (action.type) {
     case 'charge': {
       if (!Number.isFinite(action.amount) || action.amount <= 0) {
         return state;
       }
-      return { ...state, energy: clampEnergy(state.energy + Math.trunc(action.amount)) };
+      return {
+        ...state,
+        energy: clampEnergy(state.energy + Math.trunc(action.amount), maxEnergy),
+      };
     }
     case 'blast': {
       if (!Number.isFinite(action.amount) || action.amount <= 0) {
         return state;
       }
-      return { ...state, energy: clampEnergy(state.energy - Math.trunc(action.amount)) };
+      return {
+        ...state,
+        energy: clampEnergy(state.energy - Math.trunc(action.amount), maxEnergy),
+      };
     }
     case 'crest-draw': {
       if (state.drawUsedThisTurn || state.energy < CREST_DRAW_COST) {
@@ -61,7 +72,7 @@ export function energyReducer(state: EnergyState, action: EnergyAction): EnergyS
       }
       return {
         ...state,
-        energy: state.energy - CREST_DRAW_COST,
+        energy: clampEnergy(state.energy - CREST_DRAW_COST, maxEnergy),
         drawUsedThisTurn: true,
       };
     }

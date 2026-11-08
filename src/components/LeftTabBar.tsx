@@ -50,7 +50,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
 const styles = StyleSheet.create({
   rail: {
     width: 104,
-    alignSelf: 'stretch',
+    alignSelf: 'flex-start',
     backgroundColor: colors.surface,
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: colors.border,
