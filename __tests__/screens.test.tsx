@@ -25,15 +25,19 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
-  test('主畫面 ＋ 格新增 Token；設定只管理組合', async () => {
+  test('編輯模式才顯示 ＋；組合晶片切換；唔再開設定視窗', async () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel />));
 
     screen.getByText('Token');
+    screen.getByTestId('token-preset-chip');
     screen.getByTestId('token-reset');
-    screen.getByTestId('token-settings');
+    screen.getByTestId('token-edit');
+    expect(screen.queryByTestId('token-add-slot')).toBeNull();
+    expect(screen.queryByTestId('token-settings')).toBeNull();
+
+    await user.press(screen.getByTestId('token-edit'));
     screen.getByTestId('token-add-slot');
-    expect(screen.queryByTestId('token-name-input')).toBeNull();
 
     await user.press(screen.getByTestId('token-add-slot'));
     const nameInput = screen.getByTestId('token-name-input');
@@ -41,18 +45,8 @@ describe('<TokensPanel />', () => {
     await user.press(screen.getByTestId('submit-token'));
     screen.getByText('Fool');
 
-    await user.press(screen.getByTestId('token-add-slot'));
-    await user.type(screen.getByTestId('token-name-input'), 'X');
-    await user.press(screen.getByTestId('cancel-token-add'));
-    expect(screen.getByTestId('token-add-slot')).toBeTruthy();
-    expect(screen.queryByText('X')).toBeNull();
-
-    await user.press(screen.getByTestId('token-settings'));
-    screen.getByText('Token settings');
-    screen.getByTestId('preset-dropdown');
-    screen.getByText('Manage presets');
+    await user.press(screen.getByTestId('token-preset-chip'));
+    screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
-    expect(screen.queryByTestId('token-name-input')).toBeNull();
-    expect(screen.queryByTestId('submit-token')).toBeNull();
   });
 });

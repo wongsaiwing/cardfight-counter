@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
-import { TokenSettingsModal } from '../components/TokenSettingsModal';
+import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
@@ -14,8 +14,8 @@ import { colors, radius, spacing } from '../theme';
 
 type GridCell = Token | 'add';
 
-function pairGridCells(tokens: Token[]): GridCell[][] {
-  const cells: GridCell[] = [...tokens, 'add'];
+function pairGridCells(tokens: Token[], editMode: boolean): GridCell[][] {
+  const cells: GridCell[] = editMode ? [...tokens, 'add'] : [...tokens];
   const rows: GridCell[][] = [];
   for (let i = 0; i < cells.length; i += 2) {
     rows.push(cells.slice(i, i + 2));
@@ -27,6 +27,7 @@ function pairGridCells(tokens: Token[]): GridCell[][] {
 export function TokensPanel() {
   const tokens = useTokens();
   const { tokenPresets, activeTokenPresetId } = useTokenPresets();
+  const activePreset = tokenPresets.find((p) => p.id === activeTokenPresetId);
   const {
     resetTokenCounts,
     addTokenByName,
@@ -35,15 +36,14 @@ export function TokensPanel() {
     incrementToken,
     decrementToken,
     createTokenPresetByName,
-    renameTokenPresetById,
-    deleteTokenPresetById,
     switchTokenPresetById,
   } = useCountersActions();
   const { t } = useI18n();
   const { s, touch } = useUiScale();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
 
-  const countsAllZero = tokens.length === 0 || tokens.every((t) => t.count === 0);
+  const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
 
   const styles = useMemo(
     () =>
@@ -64,19 +64,49 @@ export function TokensPanel() {
           paddingVertical: s(spacing.sm),
           minHeight: touch(52),
         },
+        titleRow: {
+          flex: 1,
+          minWidth: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+        },
+        pageTitle: {
+          color: colors.textDim,
+          fontSize: s(14),
+          fontWeight: '800',
+          letterSpacing: s(6),
+          flexShrink: 0,
+        },
+        presetChip: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(4),
+          flexShrink: 1,
+          maxWidth: '55%',
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.sm),
+          paddingVertical: s(spacing.xs),
+          minHeight: touch(36),
+        },
+        presetName: {
+          color: colors.text,
+          fontSize: s(14),
+          fontWeight: '700',
+          flexShrink: 1,
+        },
+        presetCaret: {
+          color: colors.textDim,
+          fontSize: s(10),
+        },
         headerActions: {
           flexDirection: 'row',
           alignItems: 'center',
           gap: s(spacing.sm),
           flexShrink: 0,
-        },
-        pageTitle: {
-          flex: 1,
-          minWidth: 0,
-          color: colors.textDim,
-          fontSize: s(14),
-          fontWeight: '800',
-          letterSpacing: s(6),
         },
         smallBtn: {
           minHeight: touch(52),
@@ -109,18 +139,39 @@ export function TokensPanel() {
           maxWidth: '50%',
           minWidth: 0,
         },
+        pressed: {
+          opacity: 0.65,
+        },
       }),
     [s, touch],
   );
 
-  const gridRows = useMemo(() => pairGridCells(tokens), [tokens]);
+  const gridRows = useMemo(() => pairGridCells(tokens, editMode), [tokens, editMode]);
+
+  const toggleEditMode = () => {
+    setEditMode((on) => !on);
+  };
 
   return (
     <View style={styles.safe}>
       <View style={styles.header}>
-        <Text style={styles.pageTitle} numberOfLines={1}>
-          {t('tab.tokens')}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.pageTitle} numberOfLines={1}>
+            {t('tab.tokens')}
+          </Text>
+          <Pressable
+            testID="token-preset-chip"
+            accessibilityRole="button"
+            accessibilityLabel={t('token.presetChipA11y', { name: activePreset?.name ?? '' })}
+            onPress={() => setPresetMenuOpen(true)}
+            style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
+          >
+            <Text style={styles.presetName} numberOfLines={1}>
+              {activePreset?.name ?? '—'}
+            </Text>
+            <Text style={styles.presetCaret}>▼</Text>
+          </Pressable>
+        </View>
         <View style={styles.headerActions}>
           <CounterButton
             label="↺"
@@ -133,11 +184,11 @@ export function TokensPanel() {
             compact
           />
           <CounterButton
-            label="⚙"
-            variant="ghost"
-            testID="token-settings"
-            accessibilityLabel={t('token.settingsA11y')}
-            onPress={() => setSettingsOpen(true)}
+            label={editMode ? '✓' : '⚙'}
+            variant={editMode ? 'primary' : 'ghost'}
+            testID="token-edit"
+            accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}
+            onPress={toggleEditMode}
             style={styles.smallBtn}
             compact
           />
@@ -159,6 +210,7 @@ export function TokensPanel() {
                       onIncrement={incrementToken}
                       onDecrement={decrementToken}
                       onRename={renameTokenById}
+                      onRemove={removeTokenById}
                     />
                   )}
                 </View>
@@ -168,18 +220,14 @@ export function TokensPanel() {
         </HiddenScrollView>
       </View>
 
-      {settingsOpen ? (
-        <TokenSettingsModal
+      {presetMenuOpen ? (
+        <TokenPresetMenu
           visible
           presets={tokenPresets}
           activePresetId={activeTokenPresetId}
-          tokens={tokens}
-          onClose={() => setSettingsOpen(false)}
-          onSwitchPreset={switchTokenPresetById}
+          onClose={() => setPresetMenuOpen(false)}
+          onSelect={switchTokenPresetById}
           onCreatePreset={createTokenPresetByName}
-          onRenamePreset={renameTokenPresetById}
-          onDeletePreset={deleteTokenPresetById}
-          onRemoveToken={removeTokenById}
         />
       ) : null}
     </View>

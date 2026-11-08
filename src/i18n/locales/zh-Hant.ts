@@ -27,7 +27,12 @@ export const zhHant: {
   },
   token: {
     resetA11y: '重置 Token 數量',
-    settingsA11y: 'Token 設定',
+    editA11y: '編輯 Token',
+    doneEditA11y: '完成編輯',
+    choosePreset: '選擇組合',
+    presetChipA11y: '目前組合 {{name}}，點擊切換',
+    deleteTokenTitle: '刪除 Token？',
+    deleteTokenMessage: '確定從此組合移除「{{name}}」？',
     addA11y: '新增 Token',
     addPlaceholder: '輸入名稱',
     addSubmit: '加入',
@@ -62,6 +67,7 @@ export const zhHant: {
     cancel: '取消',
   },
   tokenRow: {
+    actionsA11y: 'Token {{name}} 選項',
     editNameA11y: '編輯 {{name}} 名稱',
     incrementA11y: '{{name}} 加一',
     decrementA11y: '{{name}} 減一',

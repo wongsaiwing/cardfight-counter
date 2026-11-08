@@ -1,5 +1,5 @@
-import { memo, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { memo, useCallback, useMemo, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Token } from '../domain/tokens';
 import { useI18n } from '../i18n';
@@ -11,6 +11,7 @@ interface TokenRowProps {
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onRename: (id: string, name: string) => void;
+  onRemove?: (id: string) => void;
   /** 雙欄列表：左側名稱；加減區左邊靠右顯示數量；右側 ＋／−。 */
   layout?: 'full' | 'grid';
 }
@@ -20,6 +21,7 @@ function TokenRowComponent({
   onIncrement,
   onDecrement,
   onRename,
+  onRemove,
   layout = 'full',
 }: TokenRowProps) {
   const { t } = useI18n();
@@ -175,6 +177,42 @@ function TokenRowComponent({
     setEditing(false);
   };
 
+  const confirmRemove = useCallback(() => {
+    if (!onRemove) {
+      return;
+    }
+    Alert.alert(
+      t('token.deleteTokenTitle'),
+      t('token.deleteTokenMessage', { name: token.name }),
+      [
+        { text: t('preset.cancel'), style: 'cancel' },
+        {
+          text: t('preset.delete'),
+          style: 'destructive',
+          onPress: () => onRemove(token.id),
+        },
+      ],
+    );
+  }, [onRemove, t, token.id, token.name]);
+
+  const showGridActions = useCallback(() => {
+    Alert.alert(token.name, undefined, [
+      {
+        text: t('preset.rename'),
+        onPress: () => {
+          setDraft(token.name);
+          setEditing(true);
+        },
+      },
+      {
+        text: t('token.remove'),
+        style: 'destructive',
+        onPress: confirmRemove,
+      },
+      { text: t('preset.cancel'), style: 'cancel' },
+    ]);
+  }, [confirmRemove, t, token.name]);
+
   const nameBlock = editing ? (
     <TextInput
       testID={`rename-${token.id}`}
@@ -187,6 +225,18 @@ function TokenRowComponent({
       onBlur={commitRename}
       maxLength={40}
     />
+  ) : isGrid ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
+      onLongPress={showGridActions}
+      delayLongPress={400}
+      style={({ pressed }) => [{ width: '100%' }, pressed && styles.pressed]}
+    >
+      <Text style={styles.name} numberOfLines={1}>
+        {token.name}
+      </Text>
+    </Pressable>
   ) : (
     <Pressable
       accessibilityRole="button"
@@ -195,9 +245,9 @@ function TokenRowComponent({
         setDraft(token.name);
         setEditing(true);
       }}
-      style={({ pressed }) => [isGrid && { width: '100%' }, pressed && styles.pressed]}
+      style={({ pressed }) => [pressed && styles.pressed]}
     >
-      <Text style={styles.name} numberOfLines={isGrid ? 1 : 2}>
+      <Text style={styles.name} numberOfLines={2}>
         {token.name}
       </Text>
     </Pressable>
@@ -284,6 +334,7 @@ function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
     prev.onIncrement === next.onIncrement &&
     prev.onDecrement === next.onDecrement &&
     prev.onRename === next.onRename &&
+    prev.onRemove === next.onRemove &&
     prev.layout === next.layout
   );
 }

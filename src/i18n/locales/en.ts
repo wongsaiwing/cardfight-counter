@@ -21,7 +21,12 @@ export const en = {
   },
   token: {
     resetA11y: 'Reset token counts',
-    settingsA11y: 'Token settings',
+    editA11y: 'Edit tokens',
+    doneEditA11y: 'Finish editing',
+    choosePreset: 'Choose preset',
+    presetChipA11y: 'Current preset {{name}}, tap to switch',
+    deleteTokenTitle: 'Delete token?',
+    deleteTokenMessage: 'Remove “{{name}}” from this preset?',
     addA11y: 'Add token',
     addPlaceholder: 'Enter name',
     addSubmit: 'Add',
@@ -56,6 +61,7 @@ export const en = {
     cancel: 'Cancel',
   },
   tokenRow: {
+    actionsA11y: 'Token {{name}} options',
     editNameA11y: 'Edit {{name}} name',
     incrementA11y: '{{name}} increase',
     decrementA11y: '{{name}} decrease',
