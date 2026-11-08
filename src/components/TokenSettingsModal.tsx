@@ -49,8 +49,20 @@ export function TokenSettingsModal({
   const [tokenDraft, setTokenDraft] = useState('');
   const [renamingPresetId, setRenamingPresetId] = useState<string | null>(null);
   const [presetRenameDraft, setPresetRenameDraft] = useState('');
+  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
 
   const activePreset = presets.find((p) => p.id === activePresetId);
+
+  const resetTransientUi = () => {
+    setPresetMenuOpen(false);
+    setRenamingPresetId(null);
+    setPresetRenameDraft('');
+  };
+
+  const handleClose = () => {
+    resetTransientUi();
+    onClose();
+  };
 
   const styles = useMemo(
     () =>
@@ -75,11 +87,82 @@ export function TokenSettingsModal({
           gap: s(spacing.sm),
           maxHeight: '85%',
         },
+        titleRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: s(spacing.sm),
+          marginBottom: s(spacing.xs),
+          zIndex: 2,
+        },
         title: {
+          flex: 1,
+          minWidth: 0,
           color: colors.text,
           fontSize: s(18),
           fontWeight: '800',
-          marginBottom: s(spacing.xs),
+        },
+        dropdownWrap: {
+          position: 'relative',
+          flexShrink: 1,
+          maxWidth: '58%',
+        },
+        dropdownTrigger: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: s(spacing.xs),
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
+          minHeight: touch(44),
+        },
+        dropdownValue: {
+          color: colors.text,
+          fontSize: s(15),
+          fontWeight: '700',
+          flexShrink: 1,
+        },
+        dropdownCaret: {
+          color: colors.textDim,
+          fontSize: s(11),
+          marginTop: 1,
+        },
+        dropdownMenu: {
+          position: 'absolute',
+          top: '100%',
+          right: 0,
+          marginTop: s(4),
+          minWidth: s(160),
+          maxWidth: s(280),
+          backgroundColor: colors.surface,
+          borderRadius: s(radius.md),
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          paddingVertical: s(spacing.xs),
+          zIndex: 10,
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOpacity: 0.35,
+          shadowRadius: s(8),
+          shadowOffset: { width: 0, height: s(4) },
+        },
+        dropdownOption: {
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
+          minHeight: touch(44),
+          justifyContent: 'center',
+        },
+        dropdownOptionActive: {
+          backgroundColor: colors.surfaceAlt,
+        },
+        dropdownOptionText: {
+          color: colors.text,
+          fontSize: s(15),
+          fontWeight: '600',
         },
         label: {
           color: colors.textDim,
@@ -115,8 +198,8 @@ export function TokenSettingsModal({
           minWidth: s(88),
           paddingHorizontal: s(spacing.lg),
         },
-        listScroll: {
-          maxHeight: s(160),
+        presetManageScroll: {
+          maxHeight: s(140),
           marginTop: s(spacing.sm),
         },
         tokenScroll: {
@@ -136,11 +219,6 @@ export function TokenSettingsModal({
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
           minHeight: touch(48),
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: 'transparent',
-        },
-        listRowActive: {
-          borderColor: colors.accent,
         },
         listName: {
           flex: 1,
@@ -254,18 +332,66 @@ export function TokenSettingsModal({
     setTokenDraft('');
   };
 
+  const selectPreset = (id: string) => {
+    onSwitchPreset(id);
+    setPresetMenuOpen(false);
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
+      <Pressable style={styles.backdrop} onPress={handleClose}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.avoid}
         >
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.title}>Token 設定</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>Token 設定</Text>
+              <View style={styles.dropdownWrap}>
+                <Pressable
+                  testID="preset-dropdown"
+                  accessibilityRole="button"
+                  accessibilityLabel={`目前組合 ${activePreset?.name ?? ''}，點擊選擇`}
+                  accessibilityState={{ expanded: presetMenuOpen }}
+                  onPress={() => setPresetMenuOpen((open) => !open)}
+                  style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
+                >
+                  <Text style={styles.dropdownValue} numberOfLines={1}>
+                    {activePreset?.name ?? '—'}
+                  </Text>
+                  <Text style={styles.dropdownCaret}>▼</Text>
+                </Pressable>
+                {presetMenuOpen ? (
+                  <View style={styles.dropdownMenu}>
+                    {presets.map((preset) => {
+                      const selected = preset.id === activePresetId;
+                      return (
+                        <Pressable
+                          key={preset.id}
+                          testID={`preset-option-${preset.id}`}
+                          accessibilityRole="menuitem"
+                          accessibilityState={{ selected }}
+                          onPress={() => selectPreset(preset.id)}
+                          style={({ pressed }) => [
+                            styles.dropdownOption,
+                            selected && styles.dropdownOptionActive,
+                            pressed && styles.pressed,
+                          ]}
+                        >
+                          <Text style={styles.dropdownOptionText} numberOfLines={1}>
+                            {preset.name}
+                            {selected ? ' ✓' : ''}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
+              </View>
+            </View>
 
-            <Text style={styles.label}>組合</Text>
-            <Text style={styles.hint}>點選切換；只會換 Token 列表與數量。</Text>
+            <Text style={styles.label}>管理組合</Text>
+            <Text style={styles.hint}>切換組合用右上角選單；只會換 Token 列表與數量。</Text>
             <View style={styles.addRow}>
               <TextInput
                 testID="preset-name-input"
@@ -296,21 +422,16 @@ export function TokenSettingsModal({
               </Pressable>
             </View>
 
-            <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
+            <HiddenScrollView
+              style={styles.presetManageScroll}
+              contentContainerStyle={styles.listContent}
+            >
               {presets.map((preset) => {
-                const isActive = preset.id === activePresetId;
                 const isRenaming = renamingPresetId === preset.id;
+                const isActive = preset.id === activePresetId;
                 return (
-                  <View
-                    key={preset.id}
-                    style={[styles.listRow, isActive && styles.listRowActive]}
-                  >
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`使用組合 ${preset.name}`}
-                      onPress={() => onSwitchPreset(preset.id)}
-                      style={{ flex: 1, minWidth: 0 }}
-                    >
+                  <View key={preset.id} style={styles.listRow}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       {isRenaming ? (
                         <TextInput
                           testID={`rename-preset-${preset.id}`}
@@ -329,11 +450,11 @@ export function TokenSettingsModal({
                             {preset.name}
                           </Text>
                           <Text style={styles.listMeta}>
-                            {isActive ? '使用中' : '點擊切換'} · {preset.tokens.length} 個 Token
+                            {isActive ? `使用中 · ${preset.tokens.length} 個 Token` : `${preset.tokens.length} 個 Token`}
                           </Text>
                         </>
                       )}
-                    </Pressable>
+                    </View>
                     <View style={styles.rowActions}>
                       <Pressable
                         accessibilityRole="button"
@@ -440,7 +561,7 @@ export function TokenSettingsModal({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="完成"
-                onPress={onClose}
+                onPress={handleClose}
                 style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
               >
                 <Text style={styles.btnPrimaryText}>完成</Text>
