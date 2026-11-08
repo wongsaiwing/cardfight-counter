@@ -6,20 +6,20 @@ import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
 import { useUiScale } from '../layout/ui-scale';
-import { useCounters } from '../state/counters';
+import { useCountersActions, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
+  const tokens = useTokens();
   const {
-    tokens,
     resetTokenCounts,
     addTokenByName,
     renameTokenById,
     removeTokenById,
     incrementToken,
     decrementToken,
-  } = useCounters();
+  } = useCountersActions();
   const { s, touch } = useUiScale();
   const [settingsOpen, setSettingsOpen] = useState(false);
 

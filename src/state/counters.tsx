@@ -1,8 +1,10 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -20,65 +22,21 @@ import {
   changeTokenCount,
   removeToken,
   renameToken,
-  resetTokenCounts,
+  resetTokenCounts as resetAllTokenCounts,
   type Token,
 } from '../domain/tokens';
 import {
   SCHEMA_VERSION,
+  flushPersistedSave,
   loadPersistedState,
-  savePersistedState,
+  schedulePersistedSave,
   type PersistedState,
 } from './storage';
 
-/** undo 歷史最多保留嘅步數。 */
-const HISTORY_LIMIT = 50;
-
-interface EnergyHistory {
-  present: EnergyState;
-  past: EnergyState[];
-}
-
-type EnergyHistoryAction = EnergyAction | { type: 'undo' } | { type: 'replace'; state: EnergyState };
-
-function historyReducer(
-  state: EnergyHistory,
-  action: EnergyHistoryAction,
-  maxEnergy: number,
-): EnergyHistory {
-  switch (action.type) {
-    case 'undo': {
-      const previous = state.past[state.past.length - 1];
-      if (previous === undefined) {
-        return state;
-      }
-      return { present: previous, past: state.past.slice(0, -1) };
-    }
-    case 'replace':
-      // 載入持久化狀態時使用；清空 undo 歷史。
-      return { present: action.state, past: [] };
-    default: {
-      const next = energyReducer(state.present, action, maxEnergy);
-      if (next === state.present) {
-        // no-op（例如能量不足抽牌）唔會產生 undo 歷史。
-        return state;
-      }
-      return {
-        present: next,
-        past: [...state.past.slice(-(HISTORY_LIMIT - 1)), state.present],
-      };
-    }
-  }
-}
-
-interface CountersContextValue {
-  energy: EnergyState;
-  settings: AppSettings;
+interface CountersActions {
   updateSettings: (next: AppSettings) => void;
-  canUndo: boolean;
   energyDispatch: (action: EnergyAction) => void;
   resetEnergy: () => void;
-  undo: () => void;
-  tokens: Token[];
   addTokenByName: (name: string) => void;
   renameTokenById: (id: string, name: string) => void;
   removeTokenById: (id: string) => void;
@@ -87,16 +45,74 @@ interface CountersContextValue {
   resetTokenCounts: () => void;
 }
 
-const CountersContext = createContext<CountersContextValue | null>(null);
+const SettingsContext = createContext<AppSettings | null>(null);
+const EnergyContext = createContext<EnergyState | null>(null);
+const TokensContext = createContext<Token[] | null>(null);
+const ActionsContext = createContext<CountersActions | null>(null);
+
+/** 計數頁設定（只喺 settings 變時先 re-render）。 */
+export function useSettings(): AppSettings {
+  const ctx = useContext(SettingsContext);
+  if (ctx === null) {
+    throw new Error('useSettings 必須喺 <CountersProvider> 入面使用');
+  }
+  return ctx;
+}
+
+/** 能量狀態 */
+export function useEnergy(): EnergyState {
+  const ctx = useContext(EnergyContext);
+  if (ctx === null) {
+    throw new Error('useEnergy 必須喺 <CountersProvider> 入面使用');
+  }
+  return ctx;
+}
+
+/** Token 列表 */
+export function useTokens(): Token[] {
+  const ctx = useContext(TokensContext);
+  if (ctx === null) {
+    throw new Error('useTokens 必須喺 <CountersProvider> 入面使用');
+  }
+  return ctx;
+}
+
+/** 穩定嘅操作（唔隨數字變化而改 reference）。 */
+export function useCountersActions(): CountersActions {
+  const ctx = useContext(ActionsContext);
+  if (ctx === null) {
+    throw new Error('useCountersActions 必須喺 <CountersProvider> 入面使用');
+  }
+  return ctx;
+}
+
+/** 舊 API：一次訂閱全部（測試／簡短畫面用）。 */
+export interface CountersContextValue extends CountersActions {
+  energy: EnergyState;
+  settings: AppSettings;
+  tokens: Token[];
+}
+
+export function useCounters(): CountersContextValue {
+  return {
+    energy: useEnergy(),
+    settings: useSettings(),
+    tokens: useTokens(),
+    ...useCountersActions(),
+  };
+}
 
 export function CountersProvider({ children }: { children: ReactNode }) {
-  const [history, setHistory] = useState<EnergyHistory>(() => ({
-    present: initialEnergyState(false),
-    past: [],
-  }));
+  const [energy, setEnergy] = useState<EnergyState>(() => initialEnergyState(false));
   const [settings, setSettings] = useState<AppSettings>(defaultAppSettings);
   const [tokens, setTokens] = useState<Token[]>([]);
   const [hydrated, setHydrated] = useState(false);
+
+  const maxEnergyRef = useRef(settings.maxEnergy);
+
+  useEffect(() => {
+    maxEnergyRef.current = settings.maxEnergy;
+  }, [settings.maxEnergy]);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,7 +121,7 @@ export function CountersProvider({ children }: { children: ReactNode }) {
         return;
       }
       setSettings(loaded.settings);
-      setHistory({ present: loaded.energy, past: [] });
+      setEnergy(loaded.energy);
       setTokens(loaded.tokens);
       setHydrated(true);
     });
@@ -120,59 +136,94 @@ export function CountersProvider({ children }: { children: ReactNode }) {
     }
     const snapshot: PersistedState = {
       version: SCHEMA_VERSION,
-      energy: history.present,
+      energy,
       tokens,
       settings,
     };
-    void savePersistedState(snapshot);
-  }, [hydrated, history.present, tokens, settings]);
+    schedulePersistedSave(snapshot);
+  }, [hydrated, energy, tokens, settings]);
 
-  const updateSettings = (next: AppSettings) => {
+  useEffect(() => {
+    return () => {
+      void flushPersistedSave();
+    };
+  }, []);
+
+  const updateSettings = useCallback((next: AppSettings) => {
     setSettings(next);
-    setHistory((prev) => ({
+    setEnergy((prev) => ({
       ...prev,
-      present: {
-        ...prev.present,
-        energy: clampEnergy(prev.present.energy, next.maxEnergy),
-      },
+      energy: clampEnergy(prev.energy, next.maxEnergy),
     }));
-  };
+  }, []);
 
-  const value = useMemo<CountersContextValue>(
+  const energyDispatch = useCallback((action: EnergyAction) => {
+    setEnergy((prev) => {
+      const next = energyReducer(prev, action, maxEnergyRef.current);
+      return next === prev ? prev : next;
+    });
+  }, []);
+
+  const resetEnergy = useCallback(() => {
+    energyDispatch({ type: 'reset-energy' });
+  }, [energyDispatch]);
+
+  const addTokenByName = useCallback((name: string) => {
+    setTokens((prev) => addToken(prev, name));
+  }, []);
+
+  const renameTokenById = useCallback((id: string, name: string) => {
+    setTokens((prev) => renameToken(prev, id, name));
+  }, []);
+
+  const removeTokenById = useCallback((id: string) => {
+    setTokens((prev) => removeToken(prev, id));
+  }, []);
+
+  const incrementToken = useCallback((id: string) => {
+    setTokens((prev) => changeTokenCount(prev, id, 1));
+  }, []);
+
+  const decrementToken = useCallback((id: string) => {
+    setTokens((prev) => changeTokenCount(prev, id, -1));
+  }, []);
+
+  const resetTokenCounts = useCallback(() => {
+    setTokens((prev) => resetAllTokenCounts(prev));
+  }, []);
+
+  const actions = useMemo<CountersActions>(
     () => ({
-      energy: history.present,
-      settings,
       updateSettings,
-      canUndo: history.past.length > 0,
-      energyDispatch: (action) => {
-        setHistory((prev) => historyReducer(prev, action, settings.maxEnergy));
-      },
-      resetEnergy: () => {
-        setHistory((prev) =>
-          historyReducer(prev, { type: 'reset-energy' }, settings.maxEnergy),
-        );
-      },
-      undo: () => {
-        setHistory((prev) => historyReducer(prev, { type: 'undo' }, settings.maxEnergy));
-      },
-      tokens,
-      addTokenByName: (name) => setTokens((prev) => addToken(prev, name)),
-      renameTokenById: (id, name) => setTokens((prev) => renameToken(prev, id, name)),
-      removeTokenById: (id) => setTokens((prev) => removeToken(prev, id)),
-      incrementToken: (id) => setTokens((prev) => changeTokenCount(prev, id, 1)),
-      decrementToken: (id) => setTokens((prev) => changeTokenCount(prev, id, -1)),
-      resetTokenCounts: () => setTokens((prev) => resetTokenCounts(prev)),
+      energyDispatch,
+      resetEnergy,
+      addTokenByName,
+      renameTokenById,
+      removeTokenById,
+      incrementToken,
+      decrementToken,
+      resetTokenCounts,
     }),
-    [history, settings, tokens],
+    [
+      updateSettings,
+      energyDispatch,
+      resetEnergy,
+      addTokenByName,
+      renameTokenById,
+      removeTokenById,
+      incrementToken,
+      decrementToken,
+      resetTokenCounts,
+    ],
   );
 
-  return <CountersContext.Provider value={value}>{children}</CountersContext.Provider>;
-}
-
-export function useCounters(): CountersContextValue {
-  const ctx = useContext(CountersContext);
-  if (ctx === null) {
-    throw new Error('useCounters 必須喺 <CountersProvider> 入面使用');
-  }
-  return ctx;
+  return (
+    <ActionsContext.Provider value={actions}>
+      <SettingsContext.Provider value={settings}>
+        <EnergyContext.Provider value={energy}>
+          <TokensContext.Provider value={tokens}>{children}</TokensContext.Provider>
+        </EnergyContext.Provider>
+      </SettingsContext.Provider>
+    </ActionsContext.Provider>
+  );
 }

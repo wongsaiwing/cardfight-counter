@@ -12,6 +12,9 @@ export const STORAGE_KEY = 'cardfight-counter/v1';
 export const SCHEMA_VERSION = 2;
 const MAX_NAME_LENGTH = 40;
 
+/** 合併連續寫入，減少 AsyncStorage I/O（打牌時慳電）。 */
+export const PERSIST_DEBOUNCE_MS = 500;
+
 export interface PersistedState {
   version: number;
   energy: EnergyState;
@@ -103,4 +106,45 @@ export async function savePersistedState(state: PersistedState): Promise<void> {
   } catch {
     // 儲存失敗唔應該整冧個 App；下一次成功寫入會覆蓋。
   }
+}
+
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingSnapshot: PersistedState | null = null;
+
+/** 延遲寫入；連續點按只觸發一次磁碟寫入。 */
+export function schedulePersistedSave(snapshot: PersistedState): void {
+  pendingSnapshot = snapshot;
+  if (persistTimer !== null) {
+    clearTimeout(persistTimer);
+  }
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    const toSave = pendingSnapshot;
+    pendingSnapshot = null;
+    if (toSave !== null) {
+      void savePersistedState(toSave);
+    }
+  }, PERSIST_DEBOUNCE_MS);
+}
+
+/** 立即寫入尚未落盤嘅狀態（例如卸載前）。 */
+export async function flushPersistedSave(): Promise<void> {
+  if (persistTimer !== null) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  if (pendingSnapshot !== null) {
+    const toSave = pendingSnapshot;
+    pendingSnapshot = null;
+    await savePersistedState(toSave);
+  }
+}
+
+/** 測試用：清 debounce 狀態 */
+export function resetPersistScheduleForTests(): void {
+  if (persistTimer !== null) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  pendingSnapshot = null;
 }

@@ -1,11 +1,53 @@
 import { MAX_ENERGY, SECOND_PLAYER_BONUS } from '../src/domain/energy';
 import { defaultAppSettings } from '../src/domain/settings';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import {
+  PERSIST_DEBOUNCE_MS,
   SCHEMA_VERSION,
   defaultPersistedState,
+  flushPersistedSave,
+  resetPersistScheduleForTests,
   sanitizePersisted,
+  schedulePersistedSave,
   type PersistedState,
 } from '../src/state/storage';
+
+describe('schedulePersistedSave', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    resetPersistScheduleForTests();
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    resetPersistScheduleForTests();
+  });
+
+  test('連續排程只會寫入一次', async () => {
+    const setItem = jest.spyOn(AsyncStorage, 'setItem').mockResolvedValue();
+    const snapshot = defaultPersistedState();
+
+    schedulePersistedSave(snapshot);
+    schedulePersistedSave({ ...snapshot, energy: { ...snapshot.energy, energy: 5 } });
+
+    expect(setItem).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(PERSIST_DEBOUNCE_MS);
+
+    await Promise.resolve();
+    expect(setItem).toHaveBeenCalledTimes(1);
+    const payload = JSON.parse(String(setItem.mock.calls[0][1]));
+    expect(payload.energy.energy).toBe(5);
+  });
+
+  test('flush 會即刻寫入', async () => {
+    const setItem = jest.spyOn(AsyncStorage, 'setItem').mockResolvedValue();
+    schedulePersistedSave(defaultPersistedState());
+    await flushPersistedSave();
+    expect(setItem).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('defaultPersistedState', () => {
   test('預設為先攻、0 能量、冇 token、預設設定', () => {

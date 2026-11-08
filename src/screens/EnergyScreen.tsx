@@ -4,14 +4,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CounterButton } from '../components/CounterButton';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
 import { useUiScale } from '../layout/ui-scale';
-import { useCounters } from '../state/counters';
+import { useCountersActions, useEnergy, useSettings } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
 /**
  * 自訂計數頁：排版隨畫面縮放（基準 874×402），無固定 px 定位。
  */
 export function EnergyScreen() {
-  const { energy, settings, updateSettings, resetEnergy, energyDispatch } = useCounters();
+  const energy = useEnergy();
+  const settings = useSettings();
+  const { updateSettings, resetEnergy, energyDispatch } = useCountersActions();
   const { s, touch } = useUiScale();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));

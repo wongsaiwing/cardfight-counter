@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Token } from '../domain/tokens';
@@ -12,7 +12,7 @@ interface TokenRowProps {
   onRename: (id: string, name: string) => void;
 }
 
-export function TokenRow({
+function TokenRowComponent({
   token,
   onIncrement,
   onDecrement,
@@ -161,3 +161,16 @@ export function TokenRow({
     </View>
   );
 }
+
+function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
+  return (
+    prev.token.id === next.token.id &&
+    prev.token.name === next.token.name &&
+    prev.token.count === next.token.count &&
+    prev.onIncrement === next.onIncrement &&
+    prev.onDecrement === next.onDecrement &&
+    prev.onRename === next.onRename
+  );
+}
+
+export const TokenRow = memo(TokenRowComponent, tokenRowPropsEqual);
