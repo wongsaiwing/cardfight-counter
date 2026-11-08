@@ -11,8 +11,7 @@ import { colors, spacing } from '../theme';
 type TabKey = 'energy' | 'tokens';
 
 /**
- * 主畫面：左側垂直 Tab 列（96pt 固定寬）＋ 內容區，
- * 兩者用 flex 排開，冇任何絕對定位重疊。
+ * 主畫面：左上兩個分頁掣 ＋ 右側內容區（flex 橫排）。
  */
 export default function HomeShell() {
   const [tab, setTab] = useState<TabKey>('energy');

@@ -15,12 +15,11 @@ interface LeftTabBarProps {
 }
 
 /**
- * 左側垂直 Tab 列（固定 96pt 寬）：
- * 圖示喺上、文字喺下，項目寬度完全受控，唔會同內容區重疊。
+ * 左側兩個獨立分頁掣：高度只包住項目，選中白底黑字。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   return (
-    <View style={styles.rail}>
+    <View style={styles.stack} accessibilityRole="tablist">
       {items.map((item) => {
         const isActive = item.key === activeKey;
         return (
@@ -31,13 +30,16 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
             accessibilityLabel={item.label}
             onPress={() => onChange(item.key)}
             style={({ pressed }) => [
-              styles.item,
-              isActive && styles.itemActive,
+              styles.tab,
+              isActive ? styles.tabActive : styles.tabIdle,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.emoji, isActive && styles.emojiActive]}>{item.emoji}</Text>
-            <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
+            <Text style={[styles.emoji, isActive && styles.emojiOnActive]}>{item.emoji}</Text>
+            <Text
+              style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
+              numberOfLines={1}
+            >
               {item.label}
             </Text>
           </Pressable>
@@ -48,41 +50,50 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  rail: {
-    width: 104,
+  stack: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.surface,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: colors.border,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    gap: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingLeft: spacing.sm,
+    gap: spacing.sm,
   },
-  item: {
+  tab: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.lg,
+    justifyContent: 'flex-start',
+    gap: spacing.sm,
+    minHeight: 52,
+    minWidth: 128,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.md,
-    gap: 4,
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  itemActive: {
-    backgroundColor: colors.accentSoft,
+  tabIdle: {
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.border,
+  },
+  tabActive: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   emoji: {
-    fontSize: 30,
+    fontSize: 22,
   },
-  emojiActive: {
+  emojiOnActive: {
     opacity: 1,
   },
   label: {
+    fontSize: 16,
+    fontWeight: '800',
+    flexShrink: 1,
+  },
+  labelIdle: {
     color: colors.textDim,
-    fontSize: 15,
-    fontWeight: '700',
   },
   labelActive: {
-    color: colors.accent,
+    color: colors.bg,
   },
   pressed: {
-    opacity: 0.6,
+    opacity: 0.75,
   },
 });

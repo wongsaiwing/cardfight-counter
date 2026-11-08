@@ -10,7 +10,7 @@ describe('<LeftTabBar />', () => {
     { key: 'tokens', label: 'Token', emoji: '🃏' },
   ];
 
-  test('顯示所有項目，撳選會回傳 key', async () => {
+  test('顯示兩個分頁掣，選中狀態分明，撳選會回傳 key', async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
     const screen = await render(
@@ -19,6 +19,8 @@ describe('<LeftTabBar />', () => {
 
     screen.getByText('能量');
     screen.getByText('Token');
+    expect(screen.getByLabelText('能量').props.accessibilityState?.selected).toBe(true);
+    expect(screen.getByLabelText('Token').props.accessibilityState?.selected).toBe(false);
 
     await user.press(screen.getByLabelText('Token'));
     expect(onChange).toHaveBeenCalledWith('tokens');
