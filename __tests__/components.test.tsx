@@ -4,6 +4,7 @@ import { render, userEvent } from '@testing-library/react-native';
 import { CounterButton } from '../src/components/CounterButton';
 import { LeftTabBar } from '../src/components/LeftTabBar';
 import { TokenRow } from '../src/components/TokenRow';
+import { UiScaleProvider } from '../src/layout/ui-scale';
 
 describe('<LeftTabBar />', () => {
   const items = [
@@ -16,7 +17,9 @@ describe('<LeftTabBar />', () => {
     const onChange = jest.fn();
     const screen = await render(
       <View style={testStyles.tabHost}>
-        <LeftTabBar items={items} activeKey="energy" onChange={onChange} />
+        <UiScaleProvider>
+          <LeftTabBar items={items} activeKey="energy" onChange={onChange} />
+        </UiScaleProvider>
       </View>,
     );
 
@@ -33,7 +36,7 @@ describe('<LeftTabBar />', () => {
 const testStyles = StyleSheet.create({
   tabHost: {
     height: 400,
-    width: 120,
+    width: 320,
   },
 });
 

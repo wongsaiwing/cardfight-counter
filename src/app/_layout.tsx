@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { UiScaleProvider } from '../layout/ui-scale';
 import { CountersProvider } from '../state/counters';
 
 /** iPhone 17 Pro 橫向比例（2556×1179）——響應式鋪版面，無裝置外框。 */
@@ -42,9 +43,11 @@ export default function RootLayout() {
     <CountersProvider>
       <StatusBar style="light" />
       <WebAspectLayout>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-        </Stack>
+        <UiScaleProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+          </Stack>
+        </UiScaleProvider>
       </WebAspectLayout>
     </CountersProvider>
   );

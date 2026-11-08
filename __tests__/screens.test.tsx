@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react-native';
 
+import { UiScaleProvider } from '../src/layout/ui-scale';
 import { EnergyScreen } from '../src/screens/EnergyScreen';
 import { TokensPanel } from '../src/screens/TokensPanel';
 import { CountersProvider } from '../src/state/counters';
@@ -7,9 +8,11 @@ import { CountersProvider } from '../src/state/counters';
 describe('<EnergyScreen />', () => {
   test('顯示能量數字、＋/− 同重置，冇新對局或先後攻', async () => {
     const screen = await render(
-      <CountersProvider>
-        <EnergyScreen />
-      </CountersProvider>,
+      <UiScaleProvider>
+        <CountersProvider>
+          <EnergyScreen />
+        </CountersProvider>
+      </UiScaleProvider>,
     );
 
     screen.getByText('能量');

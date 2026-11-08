@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
+import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -13,6 +15,8 @@ interface CounterButtonProps {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
+  /** 頂部工具列等小掣：縮小內邊距同字級 */
+  compact?: boolean;
 }
 
 export function CounterButton({
@@ -24,7 +28,66 @@ export function CounterButton({
   style,
   testID,
   accessibilityLabel,
+  compact = false,
 }: CounterButtonProps) {
+  const { s } = useUiScale();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        base: {
+          borderRadius: s(radius.md),
+          paddingVertical: s(compact ? spacing.sm : spacing.lg),
+          paddingHorizontal: s(spacing.md),
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: s(compact ? 52 : 72),
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+        },
+        primary: {
+          backgroundColor: colors.accent,
+          borderColor: colors.accent,
+        },
+        secondary: {
+          backgroundColor: colors.surfaceAlt,
+        },
+        ghost: {
+          backgroundColor: 'transparent',
+        },
+        danger: {
+          backgroundColor: colors.accentSoft,
+          borderColor: colors.danger,
+        },
+        disabled: {
+          opacity: 0.35,
+        },
+        pressed: {
+          opacity: 0.7,
+        },
+        label: {
+          color: colors.text,
+          fontSize: s(compact ? 20 : 20),
+          fontWeight: '700',
+        },
+        labelPrimary: {
+          color: '#000000',
+        },
+        labelDisabled: {
+          color: colors.textDim,
+        },
+        sublabel: {
+          marginTop: 2,
+          color: colors.textDim,
+          fontSize: s(13),
+        },
+        sublabelOnPrimary: {
+          color: '#3f3f3f',
+        },
+      }),
+    [compact, s],
+  );
+
   return (
     <Pressable
       testID={testID}
@@ -64,55 +127,3 @@ export function CounterButton({
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.md,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 72,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  primary: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  secondary: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-  },
-  danger: {
-    backgroundColor: colors.accentSoft,
-    borderColor: colors.danger,
-  },
-  disabled: {
-    opacity: 0.35,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  label: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  labelPrimary: {
-    color: '#000000',
-  },
-  labelDisabled: {
-    color: colors.textDim,
-  },
-  sublabel: {
-    marginTop: 2,
-    color: colors.textDim,
-    fontSize: 13,
-  },
-  sublabelOnPrimary: {
-    color: '#3f3f3f',
-  },
-});

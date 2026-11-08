@@ -51,9 +51,13 @@ const styles = StyleSheet.create({
   row: {
     flex: 1,
     flexDirection: 'row',
+    minHeight: 0,
+    minWidth: 0,
   },
   content: {
     flex: 1,
+    minHeight: 0,
+    minWidth: 0,
   },
   tokensWrap: {
     flex: 1,

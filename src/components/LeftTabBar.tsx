@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
 
 export interface LeftTabItem {
@@ -15,9 +17,61 @@ interface LeftTabBarProps {
 }
 
 /**
- * 左欄上下各半：上為能量、下為 Token，整塊可點。
+ * 左欄上下各半：寬度跟畫面比例，唔用固定 px。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
+  const { s } = useUiScale();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        rail: {
+          flex: 0.14,
+          minWidth: s(72),
+          maxWidth: '22%',
+          alignSelf: 'stretch',
+          flexDirection: 'column',
+          backgroundColor: colors.surface,
+        },
+        half: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: s(spacing.sm),
+          paddingHorizontal: s(spacing.sm),
+          minHeight: 0,
+        },
+        halfDivider: {
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: colors.border,
+        },
+        halfIdle: {
+          backgroundColor: colors.surfaceAlt,
+        },
+        halfActive: {
+          backgroundColor: colors.accent,
+        },
+        emoji: {
+          fontSize: s(32),
+        },
+        label: {
+          fontSize: s(17),
+          fontWeight: '800',
+          textAlign: 'center',
+        },
+        labelIdle: {
+          color: colors.textDim,
+        },
+        labelActive: {
+          color: colors.bg,
+        },
+        pressed: {
+          opacity: 0.85,
+        },
+      }),
+    [s],
+  );
+
   return (
     <View style={styles.rail} accessibilityRole="tablist">
       {items.map((item, index) => {
@@ -37,10 +91,12 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.emoji, isActive && styles.onActive]}>{item.emoji}</Text>
+            <Text style={styles.emoji}>{item.emoji}</Text>
             <Text
               style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
               numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
             >
               {item.label}
             </Text>
@@ -50,49 +106,3 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  rail: {
-    width: 120,
-    alignSelf: 'stretch',
-    flexDirection: 'column',
-    backgroundColor: colors.surface,
-  },
-  half: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
-  },
-  halfDivider: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  halfIdle: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  halfActive: {
-    backgroundColor: colors.accent,
-  },
-  emoji: {
-    fontSize: 32,
-  },
-  onActive: {
-    opacity: 1,
-  },
-  label: {
-    fontSize: 17,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  labelIdle: {
-    color: colors.textDim,
-  },
-  labelActive: {
-    color: colors.bg,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-});

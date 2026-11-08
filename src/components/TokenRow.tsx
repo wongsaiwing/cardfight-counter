@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Token } from '../domain/tokens';
+import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
 interface TokenRowProps {
@@ -11,6 +13,78 @@ interface TokenRowProps {
 }
 
 export function TokenRow({ token, onIncrement, onDecrement, onRemove }: TokenRowProps) {
+  const { s } = useUiScale();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        row: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          backgroundColor: colors.surface,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.md),
+          marginBottom: s(spacing.sm),
+          gap: s(spacing.sm),
+          minWidth: 0,
+        },
+        name: {
+          flex: 1,
+          color: colors.text,
+          fontSize: s(20),
+          fontWeight: '600',
+          minWidth: 0,
+        },
+        controls: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+          flexShrink: 0,
+        },
+        stepBtn: {
+          width: s(52),
+          height: s(52),
+          borderRadius: s(26),
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        stepText: {
+          color: colors.text,
+          fontSize: s(26),
+          fontWeight: '700',
+        },
+        count: {
+          color: colors.text,
+          fontSize: s(28),
+          fontWeight: '800',
+          fontVariant: ['tabular-nums'],
+          minWidth: s(40),
+          textAlign: 'center',
+        },
+        removeBtn: {
+          width: s(44),
+          height: s(52),
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        removeText: {
+          color: colors.textDim,
+          fontSize: s(20),
+        },
+        pressed: {
+          opacity: 0.6,
+        },
+      }),
+    [s],
+  );
+
   return (
     <View style={styles.row}>
       <Text style={styles.name} numberOfLines={1}>
@@ -49,66 +123,3 @@ export function TokenRow({ token, onIncrement, onDecrement, onRemove }: TokenRow
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    marginBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  name: {
-    flex: 1,
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: '600',
-  },
-  controls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  stepBtn: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepText: {
-    color: colors.text,
-    fontSize: 28,
-    fontWeight: '700',
-  },
-  count: {
-    color: colors.text,
-    fontSize: 30,
-    fontWeight: '800',
-    fontVariant: ['tabular-nums'],
-    minWidth: 44,
-    textAlign: 'center',
-  },
-  removeBtn: {
-    width: 48,
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  removeText: {
-    color: colors.textDim,
-    fontSize: 20,
-  },
-  pressed: {
-    opacity: 0.6,
-  },
-});
