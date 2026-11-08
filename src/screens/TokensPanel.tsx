@@ -7,7 +7,16 @@ import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokens } from '../state/counters';
+import type { Token } from '../domain/tokens';
 import { colors, radius, spacing } from '../theme';
+
+function pairTokens(tokens: Token[]): Token[][] {
+  const rows: Token[][] = [];
+  for (let i = 0; i < tokens.length; i += 2) {
+    rows.push(tokens.slice(i, i + 2));
+  }
+  return rows;
+}
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
@@ -78,6 +87,17 @@ export function TokensPanel() {
           flexGrow: 1,
           paddingBottom: s(spacing.sm),
         },
+        gridRow: {
+          flexDirection: 'row',
+          alignItems: 'stretch',
+          gap: s(spacing.sm),
+          marginBottom: s(spacing.sm),
+        },
+        gridCell: {
+          flex: 1,
+          maxWidth: '50%',
+          minWidth: 0,
+        },
         empty: {
           color: colors.textDim,
           fontSize: s(15),
@@ -124,14 +144,20 @@ export function TokensPanel() {
           <Text style={styles.empty}>按右上角 ⚙ 在設定中新增或移除 Token。點列表名稱可改名。</Text>
         ) : (
           <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
-            {tokens.map((token) => (
-              <TokenRow
-                key={token.id}
-                token={token}
-                onIncrement={incrementToken}
-                onDecrement={decrementToken}
-                onRename={renameTokenById}
-              />
+            {pairTokens(tokens).map((pair, rowIndex) => (
+              <View key={rowIndex} style={styles.gridRow}>
+                {pair.map((token) => (
+                  <View key={token.id} style={styles.gridCell}>
+                    <TokenRow
+                      layout="grid"
+                      token={token}
+                      onIncrement={incrementToken}
+                      onDecrement={decrementToken}
+                      onRename={renameTokenById}
+                    />
+                  </View>
+                ))}
+              </View>
             ))}
           </HiddenScrollView>
         )}

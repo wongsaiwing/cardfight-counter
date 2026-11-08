@@ -10,6 +10,8 @@ interface TokenRowProps {
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onRename: (id: string, name: string) => void;
+  /** 雙欄列表用：直向堆疊名稱與加減。 */
+  layout?: 'full' | 'grid';
 }
 
 function TokenRowComponent({
@@ -17,40 +19,45 @@ function TokenRowComponent({
   onIncrement,
   onDecrement,
   onRename,
+  layout = 'full',
 }: TokenRowProps) {
   const { s, touch } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(token.name);
 
+  const isGrid = layout === 'grid';
+
   const styles = useMemo(
     () =>
       StyleSheet.create({
         row: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
+          flexDirection: isGrid ? 'column' : 'row',
+          alignItems: isGrid ? 'stretch' : 'center',
+          justifyContent: isGrid ? 'flex-start' : 'space-between',
           backgroundColor: colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           borderRadius: s(radius.md),
-          paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.md),
-          marginBottom: s(spacing.sm),
+          paddingHorizontal: s(isGrid ? spacing.sm : spacing.md),
+          paddingVertical: s(isGrid ? spacing.sm : spacing.md),
+          marginBottom: isGrid ? 0 : s(spacing.sm),
           gap: s(spacing.sm),
           minWidth: 0,
+          flex: isGrid ? 1 : undefined,
         },
         nameWrap: {
-          flex: 1,
+          flex: isGrid ? 0 : 1,
           minWidth: 0,
+          width: '100%',
         },
         name: {
           color: colors.text,
-          fontSize: s(20),
+          fontSize: s(isGrid ? 16 : 20),
           fontWeight: '600',
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(18),
+          fontSize: s(isGrid ? 15 : 18),
           fontWeight: '600',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
@@ -63,13 +70,15 @@ function TokenRowComponent({
         controls: {
           flexDirection: 'row',
           alignItems: 'center',
-          gap: s(spacing.sm),
+          justifyContent: 'center',
+          gap: s(isGrid ? spacing.xs : spacing.sm),
           flexShrink: 0,
+          alignSelf: isGrid ? 'center' : undefined,
         },
         stepBtn: {
-          width: touch(52),
-          height: touch(52),
-          borderRadius: s(26),
+          width: touch(isGrid ? 44 : 52),
+          height: touch(isGrid ? 44 : 52),
+          borderRadius: touch(isGrid ? 22 : 26),
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -78,22 +87,22 @@ function TokenRowComponent({
         },
         stepText: {
           color: colors.text,
-          fontSize: s(26),
+          fontSize: s(isGrid ? 22 : 26),
           fontWeight: '700',
         },
         count: {
           color: colors.text,
-          fontSize: s(28),
+          fontSize: s(isGrid ? 22 : 28),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
-          minWidth: s(40),
+          minWidth: s(isGrid ? 32 : 40),
           textAlign: 'center',
         },
         pressed: {
           opacity: 0.6,
         },
       }),
-    [s, touch],
+    [isGrid, s, touch],
   );
 
   const commitRename = () => {
@@ -131,7 +140,7 @@ function TokenRowComponent({
             }}
             style={({ pressed }) => [pressed && styles.pressed]}
           >
-            <Text style={styles.name} numberOfLines={2}>
+            <Text style={styles.name} numberOfLines={isGrid ? 1 : 2}>
               {token.name}
             </Text>
           </Pressable>
@@ -169,7 +178,8 @@ function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
     prev.token.count === next.token.count &&
     prev.onIncrement === next.onIncrement &&
     prev.onDecrement === next.onDecrement &&
-    prev.onRename === next.onRename
+    prev.onRename === next.onRename &&
+    prev.layout === next.layout
   );
 }
 
