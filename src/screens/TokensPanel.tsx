@@ -35,13 +35,28 @@ export function TokensPanel() {
           backgroundColor: colors.bg,
           overflow: 'hidden',
         },
-        topBar: {
+        header: {
           flexDirection: 'row',
-          justifyContent: 'flex-end',
           alignItems: 'center',
+          justifyContent: 'space-between',
           gap: s(spacing.sm),
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
+          minHeight: touch(52),
+        },
+        headerActions: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+          flexShrink: 0,
+        },
+        pageTitle: {
+          flex: 1,
+          minWidth: 0,
+          color: colors.textDim,
+          fontSize: s(14),
+          fontWeight: '800',
+          letterSpacing: s(6),
         },
         smallBtn: {
           minHeight: touch(52),
@@ -54,14 +69,6 @@ export function TokensPanel() {
           minHeight: 0,
           paddingHorizontal: s(spacing.md),
           overflow: 'hidden',
-        },
-        pageTitle: {
-          color: colors.textDim,
-          fontSize: s(14),
-          fontWeight: '800',
-          letterSpacing: s(6),
-          textAlign: 'center',
-          marginBottom: s(spacing.sm),
         },
         listScroll: {
           flex: 1,
@@ -85,30 +92,34 @@ export function TokensPanel() {
 
   return (
     <View style={styles.safe}>
-      <View style={styles.topBar}>
-        <CounterButton
-          label="↺"
-          variant="ghost"
-          testID="token-reset"
-          accessibilityLabel="重置 Token 數量"
-          disabled={countsAllZero}
-          onPress={resetTokenCounts}
-          style={styles.smallBtn}
-          compact
-        />
-        <CounterButton
-          label="⚙"
-          variant="ghost"
-          testID="token-settings"
-          accessibilityLabel="Token 設定"
-          onPress={() => setSettingsOpen(true)}
-          style={styles.smallBtn}
-          compact
-        />
+      <View style={styles.header}>
+        <Text style={styles.pageTitle} numberOfLines={1}>
+          Token
+        </Text>
+        <View style={styles.headerActions}>
+          <CounterButton
+            label="↺"
+            variant="ghost"
+            testID="token-reset"
+            accessibilityLabel="重置 Token 數量"
+            disabled={countsAllZero}
+            onPress={resetTokenCounts}
+            style={styles.smallBtn}
+            compact
+          />
+          <CounterButton
+            label="⚙"
+            variant="ghost"
+            testID="token-settings"
+            accessibilityLabel="Token 設定"
+            onPress={() => setSettingsOpen(true)}
+            style={styles.smallBtn}
+            compact
+          />
+        </View>
       </View>
 
       <View style={styles.body}>
-        <Text style={styles.pageTitle}>Token</Text>
         {tokens.length === 0 ? (
           <Text style={styles.empty}>按右上角 ⚙ 在設定中新增或移除 Token。點列表名稱可改名。</Text>
         ) : (
