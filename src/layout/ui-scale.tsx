@@ -12,15 +12,29 @@ import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 export const DESIGN_WIDTH = 874;
 export const DESIGN_HEIGHT = 402;
 
+/** HIG 建議最小點按區（pt）；縮放後唔會細過呢個數。 */
+export const MIN_TOUCH_TARGET = 44;
+
+export function scaleValue(value: number, scale: number): number {
+  return Math.max(1, Math.round(value * scale));
+}
+
+export function touchTarget(value: number, scale: number): number {
+  return Math.max(MIN_TOUCH_TARGET, scaleValue(value, scale));
+}
+
 interface UiScaleContextValue {
   scale: number;
   /** 依目前畫面縮放設計稿上的數值（pt）。 */
   s: (value: number) => number;
+  /** 縮放後仍至少 {@link MIN_TOUCH_TARGET} pt，用於按鈕等點按區。 */
+  touch: (value: number) => number;
 }
 
 const defaultValue: UiScaleContextValue = {
   scale: 1,
   s: (value) => value,
+  touch: (value) => Math.max(MIN_TOUCH_TARGET, value),
 };
 
 const UiScaleContext = createContext<UiScaleContextValue>(defaultValue);
@@ -39,7 +53,8 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
     const scale = Math.min(size.width / DESIGN_WIDTH, size.height / DESIGN_HEIGHT);
     return {
       scale,
-      s: (n: number) => Math.max(1, Math.round(n * scale)),
+      s: (n: number) => scaleValue(n, scale),
+      touch: (n: number) => touchTarget(n, scale),
     };
   }, [size.height, size.width]);
 

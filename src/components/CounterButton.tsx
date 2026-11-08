@@ -30,7 +30,7 @@ export function CounterButton({
   accessibilityLabel,
   compact = false,
 }: CounterButtonProps) {
-  const { s } = useUiScale();
+  const { s, touch } = useUiScale();
 
   const styles = useMemo(
     () =>
@@ -41,7 +41,7 @@ export function CounterButton({
           paddingHorizontal: s(spacing.md),
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: s(compact ? 52 : 72),
+          minHeight: touch(compact ? 52 : 72),
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
         },
@@ -85,7 +85,7 @@ export function CounterButton({
           color: '#3f3f3f',
         },
       }),
-    [compact, s],
+    [compact, s, touch],
   );
 
   return (

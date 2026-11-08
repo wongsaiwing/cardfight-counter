@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { MAX_CUSTOM_MAX_ENERGY, MIN_CUSTOM_MAX_ENERGY, type AppSettings } from '../domain/settings';
+import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
 interface EnergySettingsModalProps {
@@ -21,8 +22,93 @@ interface EnergySettingsModalProps {
 }
 
 export function EnergySettingsModal({ visible, settings, onClose, onSave }: EnergySettingsModalProps) {
+  const { s, touch } = useUiScale();
   const [labelDraft, setLabelDraft] = useState(settings.energyPageLabel);
   const [maxDraft, setMaxDraft] = useState(String(settings.maxEnergy));
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        backdrop: {
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.72)',
+          justifyContent: 'center',
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.lg),
+        },
+        avoid: {
+          width: '46%',
+          alignSelf: 'center',
+        },
+        card: {
+          backgroundColor: colors.surface,
+          borderRadius: s(radius.lg),
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          padding: s(spacing.lg),
+          gap: s(spacing.sm),
+        },
+        title: {
+          color: colors.text,
+          fontSize: s(18),
+          fontWeight: '800',
+          marginBottom: s(spacing.xs),
+        },
+        label: {
+          color: colors.textDim,
+          fontSize: s(13),
+          fontWeight: '700',
+        },
+        input: {
+          color: colors.text,
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
+          fontSize: s(16),
+          minHeight: touch(48),
+        },
+        hint: {
+          color: colors.textDim,
+          fontSize: s(12),
+        },
+        actions: {
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          gap: s(spacing.sm),
+          marginTop: s(spacing.md),
+        },
+        btn: {
+          minHeight: touch(48),
+          paddingHorizontal: s(spacing.lg),
+          borderRadius: s(radius.md),
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        btnGhost: {
+          backgroundColor: colors.surfaceAlt,
+        },
+        btnPrimary: {
+          backgroundColor: colors.accent,
+        },
+        btnGhostText: {
+          color: colors.text,
+          fontWeight: '700',
+          fontSize: s(16),
+        },
+        btnPrimaryText: {
+          color: colors.bg,
+          fontWeight: '800',
+          fontSize: s(16),
+        },
+        pressed: {
+          opacity: 0.65,
+        },
+      }),
+    [s, touch],
+  );
 
   const handleSave = () => {
     const trimmed = labelDraft.trim();
@@ -90,81 +176,3 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  avoid: {
-    width: '100%',
-    maxWidth: 400,
-    alignSelf: 'center',
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '800',
-    marginBottom: spacing.xs,
-  },
-  label: {
-    color: colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  input: {
-    color: colors.text,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: 16,
-    minHeight: 48,
-  },
-  hint: {
-    color: colors.textDim,
-    fontSize: 12,
-  },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  btn: {
-    minHeight: 48,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnGhost: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  btnPrimary: {
-    backgroundColor: colors.accent,
-  },
-  btnGhostText: {
-    color: colors.text,
-    fontWeight: '700',
-  },
-  btnPrimaryText: {
-    color: colors.bg,
-    fontWeight: '800',
-  },
-  pressed: {
-    opacity: 0.65,
-  },
-});

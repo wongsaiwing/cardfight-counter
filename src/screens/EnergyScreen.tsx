@@ -12,7 +12,7 @@ import { colors, radius, spacing } from '../theme';
  */
 export function EnergyScreen() {
   const { energy, settings, updateSettings, resetEnergy, energyDispatch } = useCounters();
-  const { s } = useUiScale();
+  const { s, touch } = useUiScale();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -36,7 +36,7 @@ export function EnergyScreen() {
           paddingVertical: s(spacing.sm),
         },
         smallBtn: {
-          minHeight: s(52),
+          minHeight: touch(52),
           paddingVertical: s(spacing.sm),
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
@@ -99,7 +99,7 @@ export function EnergyScreen() {
         stepperCol: {
           width: '18%',
           maxWidth: s(96),
-          minWidth: s(56),
+          minWidth: touch(56),
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.md),
@@ -108,7 +108,9 @@ export function EnergyScreen() {
         stepBtn: {
           width: '100%',
           aspectRatio: 1,
-          maxWidth: s(80),
+          maxWidth: touch(80),
+          minWidth: touch(56),
+          minHeight: touch(56),
           borderRadius: s(radius.lg),
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
@@ -125,7 +127,7 @@ export function EnergyScreen() {
           opacity: 0.6,
         },
       }),
-    [s],
+    [s, touch],
   );
 
   return (

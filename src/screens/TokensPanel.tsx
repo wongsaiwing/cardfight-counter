@@ -19,7 +19,7 @@ export function TokensPanel() {
     incrementToken,
     decrementToken,
   } = useCounters();
-  const { s } = useUiScale();
+  const { s, touch } = useUiScale();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const countsAllZero = tokens.length === 0 || tokens.every((t) => t.count === 0);
@@ -43,7 +43,7 @@ export function TokensPanel() {
           paddingVertical: s(spacing.sm),
         },
         smallBtn: {
-          minHeight: s(52),
+          minHeight: touch(52),
           paddingVertical: s(spacing.sm),
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
@@ -77,7 +77,7 @@ export function TokensPanel() {
           lineHeight: s(20),
         },
       }),
-    [s],
+    [s, touch],
   );
 
   return (

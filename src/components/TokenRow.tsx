@@ -18,7 +18,7 @@ export function TokenRow({
   onDecrement,
   onRename,
 }: TokenRowProps) {
-  const { s } = useUiScale();
+  const { s, touch } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(token.name);
 
@@ -58,7 +58,7 @@ export function TokenRow({
           borderRadius: s(radius.sm),
           paddingHorizontal: s(spacing.sm),
           paddingVertical: s(spacing.xs),
-          minHeight: s(40),
+          minHeight: touch(40),
         },
         controls: {
           flexDirection: 'row',
@@ -67,8 +67,8 @@ export function TokenRow({
           flexShrink: 0,
         },
         stepBtn: {
-          width: s(52),
-          height: s(52),
+          width: touch(52),
+          height: touch(52),
           borderRadius: s(26),
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
@@ -93,7 +93,7 @@ export function TokenRow({
           opacity: 0.6,
         },
       }),
-    [s],
+    [s, touch],
   );
 
   const commitRename = () => {

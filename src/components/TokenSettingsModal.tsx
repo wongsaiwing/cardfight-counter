@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import type { Token } from '../domain/tokens';
+import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
 interface TokenSettingsModalProps {
@@ -29,7 +30,141 @@ export function TokenSettingsModal({
   onAdd,
   onRemove,
 }: TokenSettingsModalProps) {
+  const { s, touch } = useUiScale();
   const [draftName, setDraftName] = useState('');
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        backdrop: {
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.72)',
+          justifyContent: 'center',
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.lg),
+        },
+        avoid: {
+          width: '72%',
+          alignSelf: 'center',
+        },
+        card: {
+          backgroundColor: colors.surface,
+          borderRadius: s(radius.lg),
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          padding: s(spacing.lg),
+          gap: s(spacing.sm),
+          maxHeight: '85%',
+        },
+        title: {
+          color: colors.text,
+          fontSize: s(18),
+          fontWeight: '800',
+          marginBottom: s(spacing.xs),
+        },
+        label: {
+          color: colors.textDim,
+          fontSize: s(13),
+          fontWeight: '700',
+        },
+        addRow: {
+          flexDirection: 'row',
+          alignItems: 'stretch',
+          gap: s(spacing.sm),
+        },
+        input: {
+          color: colors.text,
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
+          fontSize: s(16),
+          minHeight: touch(48),
+        },
+        addInput: {
+          flex: 1,
+          minWidth: 0,
+        },
+        addBtn: {
+          minWidth: s(88),
+          paddingHorizontal: s(spacing.lg),
+        },
+        empty: {
+          color: colors.textDim,
+          fontSize: s(14),
+          paddingVertical: s(spacing.sm),
+          marginTop: s(spacing.md),
+        },
+        listScroll: {
+          maxHeight: s(240),
+          marginTop: s(spacing.md),
+        },
+        listContent: {
+          gap: s(spacing.sm),
+        },
+        listRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: s(spacing.sm),
+          backgroundColor: colors.surfaceAlt,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
+          minHeight: touch(48),
+        },
+        listName: {
+          flex: 1,
+          color: colors.text,
+          fontSize: s(16),
+          fontWeight: '600',
+        },
+        removeBtn: {
+          minHeight: touch(44),
+          minWidth: touch(72),
+          paddingHorizontal: s(spacing.md),
+        },
+        removeText: {
+          color: colors.text,
+          fontWeight: '700',
+          fontSize: s(14),
+        },
+        actions: {
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          marginTop: s(spacing.md),
+        },
+        btn: {
+          minHeight: touch(48),
+          paddingHorizontal: s(spacing.lg),
+          borderRadius: s(radius.md),
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        btnGhost: {
+          backgroundColor: colors.surface,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+        },
+        btnPrimary: {
+          backgroundColor: colors.accent,
+        },
+        btnPrimaryText: {
+          color: colors.bg,
+          fontWeight: '800',
+          fontSize: s(16),
+        },
+        disabled: {
+          opacity: 0.4,
+        },
+        pressed: {
+          opacity: 0.65,
+        },
+      }),
+    [s, touch],
+  );
 
   const handleAdd = () => {
     const trimmed = draftName.trim();
@@ -130,133 +265,3 @@ export function TokenSettingsModal({
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
-  },
-  avoid: {
-    width: '72%',
-    maxWidth: 640,
-    minWidth: 300,
-    alignSelf: 'center',
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    maxHeight: '85%',
-  },
-  title: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '800',
-    marginBottom: spacing.xs,
-  },
-  label: {
-    color: colors.textDim,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  addRow: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: spacing.sm,
-  },
-  input: {
-    color: colors.text,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: 16,
-    minHeight: 48,
-  },
-  addInput: {
-    flex: 1,
-    minWidth: 0,
-  },
-  addBtn: {
-    minWidth: 88,
-    paddingHorizontal: spacing.lg,
-  },
-  empty: {
-    color: colors.textDim,
-    fontSize: 14,
-    paddingVertical: spacing.sm,
-    marginTop: spacing.md,
-  },
-  listScroll: {
-    maxHeight: 240,
-    marginTop: spacing.md,
-  },
-  listContent: {
-    gap: spacing.sm,
-  },
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 48,
-  },
-  listName: {
-    flex: 1,
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  removeBtn: {
-    minHeight: 44,
-    minWidth: 72,
-    paddingHorizontal: spacing.md,
-  },
-  removeText: {
-    color: colors.text,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: spacing.md,
-  },
-  btn: {
-    minHeight: 48,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnGhost: {
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  btnPrimary: {
-    backgroundColor: colors.accent,
-  },
-  btnPrimaryText: {
-    color: colors.bg,
-    fontWeight: '800',
-  },
-  disabled: {
-    opacity: 0.4,
-  },
-  pressed: {
-    opacity: 0.65,
-  },
-});
