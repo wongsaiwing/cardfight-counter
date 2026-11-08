@@ -11,6 +11,7 @@ describe('token presets', () => {
     const { tokenPresets, activeTokenPresetId } = defaultTokenPresetState();
     expect(tokenPresets).toHaveLength(1);
     expect(activeTokenPresetId).toBe(tokenPresets[0].id);
+    expect(tokenPresets[0].name).toBe('Default');
   });
 
   test('可新增組合並切換使用中', () => {

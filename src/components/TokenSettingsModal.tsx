@@ -14,6 +14,7 @@ import {
 import type { TokenPreset } from '../domain/token-presets';
 import type { Token } from '../domain/tokens';
 import { useI18n } from '../i18n';
+import { displayPresetName } from '../i18n/preset-display-name';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 import { HiddenScrollView } from './HiddenScrollView';
@@ -317,7 +318,7 @@ export function TokenSettingsModal({
   const confirmDeletePreset = (preset: TokenPreset) => {
     Alert.alert(
       t('preset.deleteTitle'),
-      t('preset.deleteMessage', { name: preset.name }),
+      t('preset.deleteMessage', { name: displayPresetName(preset.name, t) }),
       [
         { text: t('preset.cancel'), style: 'cancel' },
         {
@@ -367,13 +368,15 @@ export function TokenSettingsModal({
                   <Pressable
                     testID="preset-dropdown"
                     accessibilityRole="button"
-                    accessibilityLabel={t('preset.dropdownA11y', { name: activePreset?.name ?? '' })}
+                    accessibilityLabel={t('preset.dropdownA11y', {
+                      name: activePreset ? displayPresetName(activePreset.name, t) : '',
+                    })}
                     accessibilityState={{ expanded: presetMenuOpen }}
                     onPress={() => setPresetMenuOpen((open) => !open)}
                     style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
                   >
                     <Text style={styles.dropdownValue} numberOfLines={1}>
-                      {activePreset?.name ?? '—'}
+                      {activePreset ? displayPresetName(activePreset.name, t) : '—'}
                     </Text>
                     <Text style={styles.dropdownCaret}>▼</Text>
                   </Pressable>
@@ -395,7 +398,7 @@ export function TokenSettingsModal({
                             ]}
                           >
                             <Text style={styles.dropdownOptionText} numberOfLines={1}>
-                              {preset.name}
+                              {displayPresetName(preset.name, t)}
                               {selected ? ' ✓' : ''}
                             </Text>
                           </Pressable>
@@ -465,7 +468,7 @@ export function TokenSettingsModal({
                           ) : (
                             <>
                               <Text style={styles.listName} numberOfLines={1}>
-                                {preset.name}
+                                {displayPresetName(preset.name, t)}
                               </Text>
                               <Text style={styles.listMeta}>
                                 {isActive
@@ -478,7 +481,9 @@ export function TokenSettingsModal({
                         <View style={styles.rowActions}>
                           <Pressable
                             accessibilityRole="button"
-                            accessibilityLabel={t('preset.renameA11y', { name: preset.name })}
+                            accessibilityLabel={t('preset.renameA11y', {
+                              name: displayPresetName(preset.name, t),
+                            })}
                             onPress={() => {
                               setRenamingPresetId(preset.id);
                               setPresetRenameDraft(preset.name);
@@ -495,7 +500,9 @@ export function TokenSettingsModal({
                           <Pressable
                             testID={`delete-preset-${preset.id}`}
                             accessibilityRole="button"
-                            accessibilityLabel={t('preset.deleteA11y', { name: preset.name })}
+                            accessibilityLabel={t('preset.deleteA11y', {
+                              name: displayPresetName(preset.name, t),
+                            })}
                             disabled={presets.length <= 1}
                             onPress={() => confirmDeletePreset(preset)}
                             style={({ pressed }) => [

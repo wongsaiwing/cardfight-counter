@@ -83,7 +83,7 @@ export function useCountersHydrated(): boolean {
 export function useSettings(): AppSettings {
   const ctx = useContext(SettingsContext);
   if (ctx === null) {
-    throw new Error('useSettings 必須喺 <CountersProvider> 入面使用');
+    throw new Error('useSettings must be used within CountersProvider');
   }
   return ctx;
 }
@@ -91,7 +91,7 @@ export function useSettings(): AppSettings {
 export function useEnergy(): EnergyState {
   const ctx = useContext(EnergyContext);
   if (ctx === null) {
-    throw new Error('useEnergy 必須喺 <CountersProvider> 入面使用');
+    throw new Error('useEnergy must be used within CountersProvider');
   }
   return ctx;
 }
@@ -99,7 +99,7 @@ export function useEnergy(): EnergyState {
 export function useTokens(): Token[] {
   const ctx = useContext(TokensContext);
   if (ctx === null) {
-    throw new Error('useTokens 必須喺 <CountersProvider> 入面使用');
+    throw new Error('useTokens must be used within CountersProvider');
   }
   return ctx;
 }
@@ -107,7 +107,7 @@ export function useTokens(): Token[] {
 export function useTokenPresets(): TokenPresetView {
   const ctx = useContext(TokenPresetsContext);
   if (ctx === null) {
-    throw new Error('useTokenPresets 必須喺 <CountersProvider> 入面使用');
+    throw new Error('useTokenPresets must be used within CountersProvider');
   }
   return ctx;
 }
@@ -115,7 +115,7 @@ export function useTokenPresets(): TokenPresetView {
 export function useCountersActions(): CountersActions {
   const ctx = useContext(ActionsContext);
   if (ctx === null) {
-    throw new Error('useCountersActions 必須喺 <CountersProvider> 入面使用');
+    throw new Error('useCountersActions must be used within CountersProvider');
   }
   return ctx;
 }
