@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -64,6 +65,18 @@ export function TokenSettingsModal({
     onClose();
   };
 
+  const { height: windowHeight } = useWindowDimensions();
+  const modalMaxHeight = useMemo(() => {
+    const verticalPad = s(spacing.sm) * 2;
+    return Math.max(touch(220), windowHeight * 0.94 - verticalPad);
+  }, [windowHeight, s, touch]);
+
+  const bodyMaxHeight = useMemo(() => {
+    const cardPadding = s(spacing.lg) * 2;
+    const titleRow = touch(48) + s(spacing.xs);
+    return Math.max(touch(120), modalMaxHeight - cardPadding - titleRow - s(spacing.sm));
+  }, [modalMaxHeight, s, touch]);
+
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -72,11 +85,13 @@ export function TokenSettingsModal({
           backgroundColor: 'rgba(0,0,0,0.72)',
           justifyContent: 'center',
           paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.lg),
+          paddingVertical: s(spacing.sm),
         },
         avoid: {
           width: '72%',
           alignSelf: 'center',
+          maxHeight: '94%',
+          flexShrink: 1,
         },
         card: {
           backgroundColor: colors.surface,
@@ -84,8 +99,19 @@ export function TokenSettingsModal({
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           padding: s(spacing.lg),
+          maxHeight: modalMaxHeight,
+          overflow: 'hidden',
+        },
+        bodyScroll: {
+          maxHeight: bodyMaxHeight,
+          flexGrow: 0,
+          flexShrink: 1,
+          minHeight: 0,
+          marginTop: s(spacing.sm),
+        },
+        bodyContent: {
           gap: s(spacing.sm),
-          maxHeight: '85%',
+          paddingBottom: s(spacing.xs),
         },
         titleRow: {
           flexDirection: 'row',
@@ -198,16 +224,9 @@ export function TokenSettingsModal({
           minWidth: s(88),
           paddingHorizontal: s(spacing.lg),
         },
-        presetManageScroll: {
-          maxHeight: s(140),
-          marginTop: s(spacing.sm),
-        },
-        tokenScroll: {
-          maxHeight: s(180),
-          marginTop: s(spacing.sm),
-        },
-        listContent: {
+        listStack: {
           gap: s(spacing.sm),
+          marginTop: s(spacing.xs),
         },
         listRow: {
           flexDirection: 'row',
@@ -287,7 +306,7 @@ export function TokenSettingsModal({
           marginTop: s(spacing.md),
         },
       }),
-    [s, touch],
+    [s, touch, modalMaxHeight, bodyMaxHeight],
   );
 
   const confirmDeletePreset = (preset: TokenPreset) => {
@@ -345,228 +364,233 @@ export function TokenSettingsModal({
           style={styles.avoid}
         >
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-            <View style={styles.titleRow}>
-              <Text style={styles.title}>Token 設定</Text>
-              <View style={styles.dropdownWrap}>
-                <Pressable
-                  testID="preset-dropdown"
-                  accessibilityRole="button"
-                  accessibilityLabel={`目前組合 ${activePreset?.name ?? ''}，點擊選擇`}
-                  accessibilityState={{ expanded: presetMenuOpen }}
-                  onPress={() => setPresetMenuOpen((open) => !open)}
-                  style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
-                >
-                  <Text style={styles.dropdownValue} numberOfLines={1}>
-                    {activePreset?.name ?? '—'}
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>Token 設定</Text>
+                <View style={styles.dropdownWrap}>
+                  <Pressable
+                    testID="preset-dropdown"
+                    accessibilityRole="button"
+                    accessibilityLabel={`目前組合 ${activePreset?.name ?? ''}，點擊選擇`}
+                    accessibilityState={{ expanded: presetMenuOpen }}
+                    onPress={() => setPresetMenuOpen((open) => !open)}
+                    style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.dropdownValue} numberOfLines={1}>
+                      {activePreset?.name ?? '—'}
+                    </Text>
+                    <Text style={styles.dropdownCaret}>▼</Text>
+                  </Pressable>
+                  {presetMenuOpen ? (
+                    <View style={styles.dropdownMenu}>
+                      {presets.map((preset) => {
+                        const selected = preset.id === activePresetId;
+                        return (
+                          <Pressable
+                            key={preset.id}
+                            testID={`preset-option-${preset.id}`}
+                            accessibilityRole="menuitem"
+                            accessibilityState={{ selected }}
+                            onPress={() => selectPreset(preset.id)}
+                            style={({ pressed }) => [
+                              styles.dropdownOption,
+                              selected && styles.dropdownOptionActive,
+                              pressed && styles.pressed,
+                            ]}
+                          >
+                            <Text style={styles.dropdownOptionText} numberOfLines={1}>
+                              {preset.name}
+                              {selected ? ' ✓' : ''}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+
+              <HiddenScrollView
+                style={styles.bodyScroll}
+                contentContainerStyle={styles.bodyContent}
+                keyboardShouldPersistTaps="handled"
+              >
+                <Text style={styles.label}>管理組合</Text>
+                <Text style={styles.hint}>切換組合用標題列選單；只會換 Token 列表與數量。</Text>
+                <View style={styles.addRow}>
+                  <TextInput
+                    testID="preset-name-input"
+                    value={presetDraft}
+                    onChangeText={setPresetDraft}
+                    style={[styles.input, styles.addInput]}
+                    placeholder="新組合名稱"
+                    placeholderTextColor={colors.textDim}
+                    maxLength={24}
+                    returnKeyType="done"
+                    onSubmitEditing={handleCreatePreset}
+                  />
+                  <Pressable
+                    testID="submit-preset"
+                    accessibilityRole="button"
+                    accessibilityLabel="新增組合"
+                    disabled={presetDraft.trim() === ''}
+                    onPress={handleCreatePreset}
+                    style={({ pressed }) => [
+                      styles.btn,
+                      styles.btnPrimary,
+                      styles.addBtn,
+                      presetDraft.trim() === '' && styles.disabled,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.btnPrimaryText}>新增</Text>
+                  </Pressable>
+                </View>
+
+                <View style={styles.listStack}>
+                  {presets.map((preset) => {
+                    const isRenaming = renamingPresetId === preset.id;
+                    const isActive = preset.id === activePresetId;
+                    return (
+                      <View key={preset.id} style={styles.listRow}>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          {isRenaming ? (
+                            <TextInput
+                              testID={`rename-preset-${preset.id}`}
+                              value={presetRenameDraft}
+                              onChangeText={setPresetRenameDraft}
+                              style={styles.input}
+                              autoFocus
+                              returnKeyType="done"
+                              onSubmitEditing={() => commitPresetRename(preset.id)}
+                              onBlur={() => commitPresetRename(preset.id)}
+                              maxLength={24}
+                            />
+                          ) : (
+                            <>
+                              <Text style={styles.listName} numberOfLines={1}>
+                                {preset.name}
+                              </Text>
+                              <Text style={styles.listMeta}>
+                                {isActive
+                                  ? `使用中 · ${preset.tokens.length} 個 Token`
+                                  : `${preset.tokens.length} 個 Token`}
+                              </Text>
+                            </>
+                          )}
+                        </View>
+                        <View style={styles.rowActions}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`改名 ${preset.name}`}
+                            onPress={() => {
+                              setRenamingPresetId(preset.id);
+                              setPresetRenameDraft(preset.name);
+                            }}
+                            style={({ pressed }) => [
+                              styles.btn,
+                              styles.btnGhost,
+                              styles.smallAction,
+                              pressed && styles.pressed,
+                            ]}
+                          >
+                            <Text style={styles.smallActionText}>改名</Text>
+                          </Pressable>
+                          <Pressable
+                            testID={`delete-preset-${preset.id}`}
+                            accessibilityRole="button"
+                            accessibilityLabel={`刪除組合 ${preset.name}`}
+                            disabled={presets.length <= 1}
+                            onPress={() => confirmDeletePreset(preset)}
+                            style={({ pressed }) => [
+                              styles.btn,
+                              styles.btnGhost,
+                              styles.smallAction,
+                              presets.length <= 1 && styles.disabled,
+                              pressed && styles.pressed,
+                            ]}
+                          >
+                            <Text style={styles.removeText}>刪除</Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+
+                <View style={styles.sectionGap}>
+                  <Text style={styles.label}>
+                    此組合的 Token{activePreset ? `：${activePreset.name}` : ''}
                   </Text>
-                  <Text style={styles.dropdownCaret}>▼</Text>
-                </Pressable>
-                {presetMenuOpen ? (
-                  <View style={styles.dropdownMenu}>
-                    {presets.map((preset) => {
-                      const selected = preset.id === activePresetId;
-                      return (
-                        <Pressable
-                          key={preset.id}
-                          testID={`preset-option-${preset.id}`}
-                          accessibilityRole="menuitem"
-                          accessibilityState={{ selected }}
-                          onPress={() => selectPreset(preset.id)}
-                          style={({ pressed }) => [
-                            styles.dropdownOption,
-                            selected && styles.dropdownOptionActive,
-                            pressed && styles.pressed,
-                          ]}
-                        >
-                          <Text style={styles.dropdownOptionText} numberOfLines={1}>
-                            {preset.name}
-                            {selected ? ' ✓' : ''}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
+                  <View style={styles.addRow}>
+                    <TextInput
+                      testID="token-name-input"
+                      value={tokenDraft}
+                      onChangeText={setTokenDraft}
+                      style={[styles.input, styles.addInput]}
+                      placeholder="輸入名稱"
+                      placeholderTextColor={colors.textDim}
+                      maxLength={40}
+                      returnKeyType="done"
+                      onSubmitEditing={handleAddToken}
+                    />
+                    <Pressable
+                      testID="submit-token"
+                      accessibilityRole="button"
+                      accessibilityLabel="加入 Token"
+                      disabled={tokenDraft.trim() === ''}
+                      onPress={handleAddToken}
+                      style={({ pressed }) => [
+                        styles.btn,
+                        styles.btnPrimary,
+                        styles.addBtn,
+                        tokenDraft.trim() === '' && styles.disabled,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={styles.btnPrimaryText}>加入</Text>
+                    </Pressable>
                   </View>
-                ) : null}
-              </View>
-            </View>
 
-            <Text style={styles.label}>管理組合</Text>
-            <Text style={styles.hint}>切換組合用右上角選單；只會換 Token 列表與數量。</Text>
-            <View style={styles.addRow}>
-              <TextInput
-                testID="preset-name-input"
-                value={presetDraft}
-                onChangeText={setPresetDraft}
-                style={[styles.input, styles.addInput]}
-                placeholder="新組合名稱"
-                placeholderTextColor={colors.textDim}
-                maxLength={24}
-                returnKeyType="done"
-                onSubmitEditing={handleCreatePreset}
-              />
-              <Pressable
-                testID="submit-preset"
-                accessibilityRole="button"
-                accessibilityLabel="新增組合"
-                disabled={presetDraft.trim() === ''}
-                onPress={handleCreatePreset}
-                style={({ pressed }) => [
-                  styles.btn,
-                  styles.btnPrimary,
-                  styles.addBtn,
-                  presetDraft.trim() === '' && styles.disabled,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.btnPrimaryText}>新增</Text>
-              </Pressable>
-            </View>
-
-            <HiddenScrollView
-              style={styles.presetManageScroll}
-              contentContainerStyle={styles.listContent}
-            >
-              {presets.map((preset) => {
-                const isRenaming = renamingPresetId === preset.id;
-                const isActive = preset.id === activePresetId;
-                return (
-                  <View key={preset.id} style={styles.listRow}>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      {isRenaming ? (
-                        <TextInput
-                          testID={`rename-preset-${preset.id}`}
-                          value={presetRenameDraft}
-                          onChangeText={setPresetRenameDraft}
-                          style={styles.input}
-                          autoFocus
-                          returnKeyType="done"
-                          onSubmitEditing={() => commitPresetRename(preset.id)}
-                          onBlur={() => commitPresetRename(preset.id)}
-                          maxLength={24}
-                        />
-                      ) : (
-                        <>
-                          <Text style={styles.listName} numberOfLines={1}>
-                            {preset.name}
+                  {tokens.length === 0 ? (
+                    <Text style={styles.hint}>尚無 Token</Text>
+                  ) : (
+                    <View style={styles.listStack}>
+                      {tokens.map((token) => (
+                        <View key={token.id} style={styles.listRow}>
+                          <Text style={styles.listName} numberOfLines={2}>
+                            {token.name}
                           </Text>
-                          <Text style={styles.listMeta}>
-                            {isActive ? `使用中 · ${preset.tokens.length} 個 Token` : `${preset.tokens.length} 個 Token`}
-                          </Text>
-                        </>
-                      )}
+                          <Pressable
+                            testID={`remove-token-${token.id}`}
+                            accessibilityRole="button"
+                            accessibilityLabel={`移除 ${token.name}`}
+                            onPress={() => onRemoveToken(token.id)}
+                            style={({ pressed }) => [
+                              styles.btn,
+                              styles.btnGhost,
+                              styles.smallAction,
+                              pressed && styles.pressed,
+                            ]}
+                          >
+                            <Text style={styles.removeText}>移除</Text>
+                          </Pressable>
+                        </View>
+                      ))}
                     </View>
-                    <View style={styles.rowActions}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`改名 ${preset.name}`}
-                        onPress={() => {
-                          setRenamingPresetId(preset.id);
-                          setPresetRenameDraft(preset.name);
-                        }}
-                        style={({ pressed }) => [
-                          styles.btn,
-                          styles.btnGhost,
-                          styles.smallAction,
-                          pressed && styles.pressed,
-                        ]}
-                      >
-                        <Text style={styles.smallActionText}>改名</Text>
-                      </Pressable>
-                      <Pressable
-                        testID={`delete-preset-${preset.id}`}
-                        accessibilityRole="button"
-                        accessibilityLabel={`刪除組合 ${preset.name}`}
-                        disabled={presets.length <= 1}
-                        onPress={() => confirmDeletePreset(preset)}
-                        style={({ pressed }) => [
-                          styles.btn,
-                          styles.btnGhost,
-                          styles.smallAction,
-                          presets.length <= 1 && styles.disabled,
-                          pressed && styles.pressed,
-                        ]}
-                      >
-                        <Text style={styles.removeText}>刪除</Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                );
-              })}
-            </HiddenScrollView>
+                  )}
+                </View>
 
-            <View style={styles.sectionGap}>
-              <Text style={styles.label}>
-                此組合的 Token{activePreset ? `：${activePreset.name}` : ''}
-              </Text>
-              <View style={styles.addRow}>
-                <TextInput
-                  testID="token-name-input"
-                  value={tokenDraft}
-                  onChangeText={setTokenDraft}
-                  style={[styles.input, styles.addInput]}
-                  placeholder="輸入名稱"
-                  placeholderTextColor={colors.textDim}
-                  maxLength={40}
-                  returnKeyType="done"
-                  onSubmitEditing={handleAddToken}
-                />
-                <Pressable
-                  testID="submit-token"
-                  accessibilityRole="button"
-                  accessibilityLabel="加入 Token"
-                  disabled={tokenDraft.trim() === ''}
-                  onPress={handleAddToken}
-                  style={({ pressed }) => [
-                    styles.btn,
-                    styles.btnPrimary,
-                    styles.addBtn,
-                    tokenDraft.trim() === '' && styles.disabled,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={styles.btnPrimaryText}>加入</Text>
-                </Pressable>
-              </View>
-
-              {tokens.length === 0 ? (
-                <Text style={styles.hint}>尚無 Token</Text>
-              ) : (
-                <HiddenScrollView style={styles.tokenScroll} contentContainerStyle={styles.listContent}>
-                  {tokens.map((token) => (
-                    <View key={token.id} style={styles.listRow}>
-                      <Text style={styles.listName} numberOfLines={2}>
-                        {token.name}
-                      </Text>
-                      <Pressable
-                        testID={`remove-token-${token.id}`}
-                        accessibilityRole="button"
-                        accessibilityLabel={`移除 ${token.name}`}
-                        onPress={() => onRemoveToken(token.id)}
-                        style={({ pressed }) => [
-                          styles.btn,
-                          styles.btnGhost,
-                          styles.smallAction,
-                          pressed && styles.pressed,
-                        ]}
-                      >
-                        <Text style={styles.removeText}>移除</Text>
-                      </Pressable>
-                    </View>
-                  ))}
-                </HiddenScrollView>
-              )}
-            </View>
-
-            <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="完成"
-                onPress={handleClose}
-                style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
-              >
-                <Text style={styles.btnPrimaryText}>完成</Text>
-              </Pressable>
-            </View>
+                <View style={styles.actions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="完成"
+                    onPress={handleClose}
+                    style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.btnPrimaryText}>完成</Text>
+                  </Pressable>
+                </View>
+              </HiddenScrollView>
           </Pressable>
         </KeyboardAvoidingView>
       </Pressable>
