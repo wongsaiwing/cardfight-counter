@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { render, userEvent } from '@testing-library/react-native';
 
 import { UiScaleProvider } from '../src/layout/ui-scale';
 import { EnergyScreen } from '../src/screens/EnergyScreen';
@@ -32,7 +32,8 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
-  test('顯示 Token 面板、名稱輸入同加入掣', async () => {
+  test('主畫面只有列表；新增喺 ⚙ 彈窗', async () => {
+    const user = userEvent.setup();
     const screen = await render(
       <UiScaleProvider>
         <CountersProvider>
@@ -44,9 +45,11 @@ describe('<TokensPanel />', () => {
     screen.getByText('Token');
     screen.getByTestId('token-reset');
     screen.getByTestId('token-settings');
+    expect(screen.queryByTestId('token-name-input')).toBeNull();
+    expect(screen.queryByText(/塔羅/)).toBeNull();
+
+    await user.press(screen.getByTestId('token-settings'));
     screen.getByTestId('token-name-input');
     screen.getByTestId('submit-token');
-    screen.getByText('加入');
-    screen.getByText(/塔羅預設（選填）/);
   });
 });

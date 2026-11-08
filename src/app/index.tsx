@@ -20,9 +20,9 @@ export default function HomeShell() {
   const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
     () => [
       { key: 'energy', label: settings.energyPageLabel, emoji: '⚡︎' },
-      { key: 'tokens', label: settings.tokenPageLabel, emoji: '✚' },
+      { key: 'tokens', label: 'Token', emoji: '✚' },
     ],
-    [settings.energyPageLabel, settings.tokenPageLabel],
+    [settings.energyPageLabel],
   );
 
   return (

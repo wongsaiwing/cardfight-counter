@@ -10,25 +10,24 @@ import {
   View,
 } from 'react-native';
 
-import { type AppSettings } from '../domain/settings';
 import { colors, radius, spacing } from '../theme';
 
-interface TokenSettingsModalProps {
+interface TokenAddModalProps {
   visible: boolean;
-  settings: AppSettings;
   onClose: () => void;
-  onSave: (next: AppSettings) => void;
+  onAdd: (name: string) => void;
 }
 
-export function TokenSettingsModal({ visible, settings, onClose, onSave }: TokenSettingsModalProps) {
-  const [labelDraft, setLabelDraft] = useState(settings.tokenPageLabel);
+export function TokenAddModal({ visible, onClose, onAdd }: TokenAddModalProps) {
+  const [draftName, setDraftName] = useState('');
 
-  const handleSave = () => {
-    const trimmed = labelDraft.trim();
+  const handleAdd = () => {
+    const trimmed = draftName.trim();
     if (trimmed === '') {
       return;
     }
-    onSave({ ...settings, tokenPageLabel: trimmed });
+    onAdd(trimmed);
+    setDraftName('');
     onClose();
   };
 
@@ -40,15 +39,19 @@ export function TokenSettingsModal({ visible, settings, onClose, onSave }: Token
           style={styles.avoid}
         >
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.title}>Token 頁設定</Text>
-            <Text style={styles.label}>頁面名稱</Text>
+            <Text style={styles.title}>新增 Token</Text>
+            <Text style={styles.label}>名稱</Text>
             <TextInput
-              value={labelDraft}
-              onChangeText={setLabelDraft}
+              testID="token-name-input"
+              value={draftName}
+              onChangeText={setDraftName}
               style={styles.input}
-              placeholder="Token"
+              placeholder="輸入名稱"
               placeholderTextColor={colors.textDim}
-              maxLength={24}
+              maxLength={40}
+              returnKeyType="done"
+              onSubmitEditing={handleAdd}
+              autoFocus
             />
             <View style={styles.actions}>
               <Pressable
@@ -60,12 +63,19 @@ export function TokenSettingsModal({ visible, settings, onClose, onSave }: Token
                 <Text style={styles.btnGhostText}>取消</Text>
               </Pressable>
               <Pressable
+                testID="submit-token"
                 accessibilityRole="button"
-                accessibilityLabel="儲存設定"
-                onPress={handleSave}
-                style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
+                accessibilityLabel="加入 Token"
+                disabled={draftName.trim() === ''}
+                onPress={handleAdd}
+                style={({ pressed }) => [
+                  styles.btn,
+                  styles.btnPrimary,
+                  draftName.trim() === '' && styles.disabled,
+                  pressed && styles.pressed,
+                ]}
               >
-                <Text style={styles.btnPrimaryText}>儲存</Text>
+                <Text style={styles.btnPrimaryText}>加入</Text>
               </Pressable>
             </View>
           </Pressable>
@@ -143,6 +153,9 @@ const styles = StyleSheet.create({
   btnPrimaryText: {
     color: colors.bg,
     fontWeight: '800',
+  },
+  disabled: {
+    opacity: 0.4,
   },
   pressed: {
     opacity: 0.65,
