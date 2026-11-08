@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
+import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
 import { useUiScale } from '../layout/ui-scale';
 import { useCounters } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
-/** Token 列表固定一屏排版，不使用捲動。 */
+/** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
   const {
     tokens,
@@ -62,11 +63,13 @@ export function TokensPanel() {
           textAlign: 'center',
           marginBottom: s(spacing.sm),
         },
-        list: {
+        listScroll: {
           flex: 1,
           minHeight: 0,
-          overflow: 'hidden',
-          justifyContent: 'flex-start',
+        },
+        listContent: {
+          flexGrow: 1,
+          paddingBottom: s(spacing.sm),
         },
         empty: {
           color: colors.textDim,
@@ -106,11 +109,11 @@ export function TokensPanel() {
 
       <View style={styles.body}>
         <Text style={styles.pageTitle}>Token</Text>
-        <View style={styles.list}>
-          {tokens.length === 0 ? (
-            <Text style={styles.empty}>按右上角 ⚙ 在設定中新增或移除 Token。點列表名稱可改名。</Text>
-          ) : (
-            tokens.map((token) => (
+        {tokens.length === 0 ? (
+          <Text style={styles.empty}>按右上角 ⚙ 在設定中新增或移除 Token。點列表名稱可改名。</Text>
+        ) : (
+          <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
+            {tokens.map((token) => (
               <TokenRow
                 key={token.id}
                 token={token}
@@ -118,9 +121,9 @@ export function TokensPanel() {
                 onDecrement={decrementToken}
                 onRename={renameTokenById}
               />
-            ))
-          )}
-        </View>
+            ))}
+          </HiddenScrollView>
+        )}
       </View>
 
       {settingsOpen ? (

@@ -4,7 +4,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 
 import type { Token } from '../domain/tokens';
+import { HiddenScrollView } from './HiddenScrollView';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
@@ -219,12 +219,7 @@ export function TokenSettingsModal({
             {tokens.length === 0 ? (
               <Text style={styles.empty}>尚無 Token</Text>
             ) : (
-              <ScrollView
-                style={styles.listScroll}
-                contentContainerStyle={styles.listContent}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-              >
+              <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
                 {tokens.map((token) => (
                   <View key={token.id} style={styles.listRow}>
                     <Text style={styles.listName} numberOfLines={2}>
@@ -246,7 +241,7 @@ export function TokenSettingsModal({
                     </Pressable>
                   </View>
                 ))}
-              </ScrollView>
+              </HiddenScrollView>
             )}
 
             <View style={styles.actions}>
