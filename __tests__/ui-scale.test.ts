@@ -8,8 +8,8 @@ import {
 } from '../src/layout/ui-scale';
 
 describe('ui scale', () => {
-  test('橫向比例常數同 2556/1179 一致', () => {
-    expect(LANDSCAPE_ASPECT_RATIO).toBeCloseTo(2556 / 1179, 5);
+  test('橫向比例常數同 2622/1206 一致', () => {
+    expect(LANDSCAPE_ASPECT_RATIO).toBeCloseTo(2622 / 1206, 5);
   });
 
   test('縮放細過 1 時點按區唔細過 44 pt', () => {
