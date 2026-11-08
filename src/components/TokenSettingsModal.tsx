@@ -175,13 +175,19 @@ export function TokenSettingsModal({
           shadowOffset: { width: 0, height: s(4) },
         },
         dropdownOption: {
+          marginHorizontal: s(spacing.xs),
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
           minHeight: touch(44),
+          borderRadius: s(radius.sm),
           justifyContent: 'center',
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
         },
         dropdownOptionActive: {
-          backgroundColor: colors.surfaceAlt,
+          backgroundColor: colors.accentSoft,
+          borderColor: colors.textDim,
         },
         dropdownOptionText: {
           color: colors.text,

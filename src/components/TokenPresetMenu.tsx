@@ -56,9 +56,13 @@ export function TokenPresetMenu({
           minHeight: touch(48),
           borderRadius: s(radius.md),
           justifyContent: 'center',
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
         },
         optionActive: {
-          backgroundColor: colors.surfaceAlt,
+          backgroundColor: colors.accentSoft,
+          borderColor: colors.textDim,
         },
         optionText: {
           color: colors.text,
