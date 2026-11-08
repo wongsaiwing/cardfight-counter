@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import { useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 
 /** iPhone 17 Pro 橫向邏輯尺寸（比例基準，唔鎖視窗像素）。 */
 export const DESIGN_WIDTH = 874;
@@ -40,14 +40,17 @@ const defaultValue: UiScaleContextValue = {
 const UiScaleContext = createContext<UiScaleContextValue>(defaultValue);
 
 export function UiScaleProvider({ children }: { children: ReactNode }) {
-  const [size, setSize] = useState({ width: DESIGN_WIDTH, height: DESIGN_HEIGHT });
+  const window = useWindowDimensions();
+  const [layoutSize, setLayoutSize] = useState<{ width: number; height: number } | null>(null);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     if (width > 0 && height > 0) {
-      setSize({ width, height });
+      setLayoutSize({ width, height });
     }
   }, []);
+
+  const size = layoutSize ?? { width: window.width, height: window.height };
 
   const value = useMemo<UiScaleContextValue>(() => {
     const scale = Math.min(size.width / DESIGN_WIDTH, size.height / DESIGN_HEIGHT);
@@ -58,7 +61,15 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
     };
   }, [size.height, size.width]);
 
-  const hostStyle: ViewStyle = { flex: 1, minHeight: 0, minWidth: 0, overflow: 'hidden' };
+  const hostStyle: ViewStyle = {
+    flex: 1,
+    alignSelf: 'stretch',
+    width: '100%',
+    height: '100%',
+    minHeight: 0,
+    minWidth: 0,
+    overflow: 'hidden',
+  };
 
   return (
     <UiScaleContext.Provider value={value}>

@@ -8,6 +8,8 @@ import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { I18nProvider } from '../i18n';
 import { UiScaleProvider } from '../layout/ui-scale';
 import { CountersProvider } from '../state/counters';
+import { colors } from '../theme';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 /** iPhone 17 Pro 橫向比例（2556×1179）——響應式鋪版面，無裝置外框。 */
 const LANDSCAPE_ASPECT = 2556 / 1179;
@@ -43,25 +45,45 @@ function WebAspectLayout({ children }: { children: ReactNode }) {
 
 export default function RootLayout() {
   return (
-    <I18nProvider>
-      <CountersProvider>
-        <StatusBar style="light" />
-        <WebAspectLayout>
-          <UiScaleProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-            </Stack>
-          </UiScaleProvider>
-        </WebAspectLayout>
-      </CountersProvider>
-    </I18nProvider>
+    <SafeAreaProvider style={styles.appRoot}>
+      <I18nProvider>
+        <CountersProvider>
+          <View style={styles.appRoot}>
+            <StatusBar style="light" />
+            <WebAspectLayout>
+              <UiScaleProvider>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: styles.stackContent,
+                    animation: 'none',
+                  }}
+                >
+                  <Stack.Screen name="index" />
+                </Stack>
+              </UiScaleProvider>
+            </WebAspectLayout>
+          </View>
+        </CountersProvider>
+      </I18nProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  appRoot: {
+    flex: 1,
+    minHeight: 0,
+    minWidth: 0,
+    backgroundColor: colors.bg,
+  },
+  stackContent: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
   webRoot: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

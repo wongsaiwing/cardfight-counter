@@ -30,6 +30,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           minWidth: s(72),
           maxWidth: '22%',
           alignSelf: 'stretch',
+          height: '100%',
           flexDirection: 'column',
           backgroundColor: colors.surface,
         },

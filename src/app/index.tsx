@@ -46,11 +46,15 @@ export default function HomeShell() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
+    alignSelf: 'stretch',
+    width: '100%',
+    height: '100%',
     backgroundColor: colors.bg,
     overflow: 'hidden',
   },
   row: {
     flex: 1,
+    alignSelf: 'stretch',
     flexDirection: 'row',
     minHeight: 0,
     minWidth: 0,
@@ -58,6 +62,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    alignSelf: 'stretch',
     minHeight: 0,
     minWidth: 0,
     overflow: 'hidden',
