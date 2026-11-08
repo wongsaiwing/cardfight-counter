@@ -82,7 +82,6 @@ export function TokenSettingsModal({
               </Pressable>
             </View>
 
-            <Text style={[styles.section, styles.sectionSpaced]}>已加入</Text>
             {tokens.length === 0 ? (
               <Text style={styles.empty}>尚無 Token</Text>
             ) : (
@@ -168,9 +167,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginTop: spacing.xs,
   },
-  sectionSpaced: {
-    marginTop: spacing.md,
-  },
   label: {
     color: colors.textDim,
     fontSize: 13,
@@ -204,9 +200,11 @@ const styles = StyleSheet.create({
     color: colors.textDim,
     fontSize: 14,
     paddingVertical: spacing.sm,
+    marginTop: spacing.md,
   },
   listScroll: {
     maxHeight: 240,
+    marginTop: spacing.md,
   },
   listContent: {
     gap: spacing.sm,
