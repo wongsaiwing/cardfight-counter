@@ -32,14 +32,19 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
-  test('顯示 Token 面板同新增掣', async () => {
+  test('顯示 Token 面板、名稱輸入同加入掣', async () => {
     const screen = await render(
-      <CountersProvider>
-        <TokensPanel scrollable />
-      </CountersProvider>,
+      <UiScaleProvider>
+        <CountersProvider>
+          <TokensPanel scrollable />
+        </CountersProvider>
+      </UiScaleProvider>,
     );
 
     screen.getByText('TOKENS');
-    screen.getByText('＋ 新增 Token');
+    screen.getByTestId('token-name-input');
+    screen.getByTestId('submit-token');
+    screen.getByText('加入');
+    screen.getByText(/塔羅預設（選填）/);
   });
 });

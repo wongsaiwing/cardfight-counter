@@ -67,13 +67,17 @@ describe('<TokenRow />', () => {
     const onDecrement = jest.fn();
     const onRemove = jest.fn();
 
+    const onRename = jest.fn();
     const screen = await render(
-      <TokenRow
-        token={token}
-        onIncrement={onIncrement}
-        onDecrement={onDecrement}
-        onRemove={onRemove}
-      />,
+      <UiScaleProvider>
+        <TokenRow
+          token={token}
+          onIncrement={onIncrement}
+          onDecrement={onDecrement}
+          onRemove={onRemove}
+          onRename={onRename}
+        />
+      </UiScaleProvider>,
     );
 
     screen.getByText('愚者');
