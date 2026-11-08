@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useUiScale } from '../layout/ui-scale';
@@ -7,7 +7,9 @@ import { colors, radius, spacing } from '../theme';
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 interface CounterButtonProps {
-  label: string;
+  label?: string;
+  /** 工具列圖示按鈕（例如 SF Symbol）；有 icon 時唔顯示 label 文字。 */
+  icon?: ReactNode;
   sublabel?: string;
   onPress: () => void;
   disabled?: boolean;
@@ -21,6 +23,7 @@ interface CounterButtonProps {
 
 export function CounterButton({
   label,
+  icon,
   sublabel,
   onPress,
   disabled = false,
@@ -92,7 +95,7 @@ export function CounterButton({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={accessibilityLabel ?? label ?? undefined}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -104,15 +107,19 @@ export function CounterButton({
         style,
       ]}
     >
-      <Text
-        style={[
-          styles.label,
-          variant === 'primary' && styles.labelPrimary,
-          disabled && styles.labelDisabled,
-        ]}
-      >
-        {label}
-      </Text>
+      {icon ? (
+        icon
+      ) : label ? (
+        <Text
+          style={[
+            styles.label,
+            variant === 'primary' && styles.labelPrimary,
+            disabled && styles.labelDisabled,
+          ]}
+        >
+          {label}
+        </Text>
+      ) : null}
       {sublabel ? (
         <Text
           style={[

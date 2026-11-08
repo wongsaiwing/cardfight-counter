@@ -5,6 +5,19 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+jest.mock('expo-symbols', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return {
+    SymbolView: ({ name }) =>
+      React.createElement(
+        Text,
+        { testID: 'sf-symbol' },
+        typeof name === 'string' ? name : name?.ios ?? 'symbol',
+      ),
+  };
+});
+
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en', languageTag: 'en-US', regionCode: 'US' }],
   useLocales: () => [{ languageCode: 'en', languageTag: 'en-US', regionCode: 'US' }],

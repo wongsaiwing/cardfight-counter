@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
+import { TokenEditIcon } from '../components/TokenEditIcon';
 import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
@@ -175,7 +176,7 @@ export function TokensPanel() {
             compact
           />
           <CounterButton
-            label={editMode ? '✓' : '✏'}
+            icon={<TokenEditIcon done={editMode} onPrimary={editMode} />}
             variant={editMode ? 'primary' : 'ghost'}
             testID="token-edit"
             accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}
