@@ -38,8 +38,14 @@ describe('<TokensPanel />', () => {
     await user.press(screen.getByTestId('token-add-slot'));
     const nameInput = screen.getByTestId('token-name-input');
     await user.type(nameInput, 'Fool');
-    fireEvent(nameInput, 'submitEditing');
+    await user.press(screen.getByTestId('submit-token'));
     screen.getByText('Fool');
+
+    await user.press(screen.getByTestId('token-add-slot'));
+    await user.type(screen.getByTestId('token-name-input'), 'X');
+    await user.press(screen.getByTestId('cancel-token-add'));
+    expect(screen.getByTestId('token-add-slot')).toBeTruthy();
+    expect(screen.queryByText('X')).toBeNull();
 
     await user.press(screen.getByTestId('token-settings'));
     screen.getByText('Token settings');
