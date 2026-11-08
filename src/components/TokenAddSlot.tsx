@@ -21,7 +21,10 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
         cell: {
           flex: 1,
           minWidth: 0,
-          minHeight: touch(88),
+          width: '100%',
+          height: touch(88),
+          maxHeight: touch(88),
+          alignSelf: 'flex-start',
           borderRadius: s(radius.md),
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -31,6 +34,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           justifyContent: 'center',
           paddingHorizontal: s(spacing.sm),
           paddingVertical: s(spacing.sm),
+          overflow: 'hidden',
         },
         cellEditing: {
           alignItems: 'stretch',

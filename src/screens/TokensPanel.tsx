@@ -15,10 +15,12 @@ import { colors, radius, spacing } from '../theme';
 type GridCell = Token | 'add';
 
 function pairGridCells(tokens: Token[], editMode: boolean): GridCell[][] {
-  const cells: GridCell[] = editMode ? [...tokens, 'add'] : [...tokens];
   const rows: GridCell[][] = [];
-  for (let i = 0; i < cells.length; i += 2) {
-    rows.push(cells.slice(i, i + 2));
+  for (let i = 0; i < tokens.length; i += 2) {
+    rows.push(tokens.slice(i, i + 2));
+  }
+  if (editMode) {
+    rows.push(['add']);
   }
   return rows;
 }
@@ -130,7 +132,7 @@ export function TokensPanel() {
         },
         gridRow: {
           flexDirection: 'row',
-          alignItems: 'stretch',
+          alignItems: 'flex-start',
           gap: s(spacing.sm),
           marginBottom: s(spacing.sm),
         },
@@ -138,6 +140,7 @@ export function TokensPanel() {
           flex: 1,
           maxWidth: '50%',
           minWidth: 0,
+          alignSelf: 'flex-start',
         },
         pressed: {
           opacity: 0.65,
@@ -184,7 +187,7 @@ export function TokensPanel() {
             compact
           />
           <CounterButton
-            label={editMode ? '✓' : '⚙'}
+            label={editMode ? '✓' : '✏'}
             variant={editMode ? 'primary' : 'ghost'}
             testID="token-edit"
             accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}

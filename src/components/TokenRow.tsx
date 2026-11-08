@@ -49,7 +49,9 @@ function TokenRowComponent({
           gap: isGrid ? 0 : s(spacing.sm),
           minWidth: 0,
           minHeight: isGrid ? touch(88) : undefined,
+          height: isGrid ? touch(88) : undefined,
           flex: isGrid ? 1 : undefined,
+          alignSelf: isGrid ? 'flex-start' : undefined,
           overflow: 'hidden',
         },
         leftCol: {
@@ -60,11 +62,12 @@ function TokenRowComponent({
           paddingRight: s(spacing.sm),
         },
         countCol: {
+          alignSelf: 'stretch',
           justifyContent: 'center',
-          alignItems: 'flex-end',
-          paddingRight: s(spacing.sm),
+          alignItems: 'center',
           minWidth: s(52),
           flexShrink: 0,
+          paddingHorizontal: s(spacing.xs),
         },
         nameWrap: {
           flex: isGrid ? undefined : 1,
@@ -99,7 +102,7 @@ function TokenRowComponent({
           lineHeight: s(42),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
-          textAlign: 'right',
+          textAlign: 'center',
         },
         vDivider: {
           width: StyleSheet.hairlineWidth,
