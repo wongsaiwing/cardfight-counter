@@ -15,11 +15,11 @@ describe('<EnergyScreen />', () => {
       </UiScaleProvider>,
     );
 
-    screen.getByText('能量');
+    screen.getByText('計數');
     screen.getByText('0');
     screen.getByText('/ 10');
-    screen.getByLabelText('能量加一');
-    screen.getByLabelText('能量減一');
+    screen.getByLabelText('計數 加一');
+    screen.getByLabelText('計數 減一');
     screen.getByTestId('energy-reset');
     screen.getByTestId('energy-settings');
     expect(screen.queryByText(/能量上限/)).toBeNull();

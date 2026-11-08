@@ -8,7 +8,7 @@ import { UiScaleProvider } from '../src/layout/ui-scale';
 
 describe('<LeftTabBar />', () => {
   const items = [
-    { key: 'energy', label: '能量', emoji: '⚡' },
+    { key: 'energy', label: '計數', emoji: '⚡' },
     { key: 'tokens', label: 'Token', emoji: '🃏' },
   ];
 
@@ -23,9 +23,9 @@ describe('<LeftTabBar />', () => {
       </View>,
     );
 
-    screen.getByText('能量');
+    screen.getByText('計數');
     screen.getByText('Token');
-    expect(screen.getByLabelText('能量').props.accessibilityState?.selected).toBe(true);
+    expect(screen.getByLabelText('計數').props.accessibilityState?.selected).toBe(true);
     expect(screen.getByLabelText('Token').props.accessibilityState?.selected).toBe(false);
 
     await user.press(screen.getByLabelText('Token'));

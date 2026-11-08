@@ -45,17 +45,17 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
           style={styles.avoid}
         >
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.title}>能量頁設定</Text>
-            <Text style={styles.label}>頁面文字</Text>
+            <Text style={styles.title}>計數頁設定</Text>
+            <Text style={styles.label}>頁面名稱</Text>
             <TextInput
               value={labelDraft}
               onChangeText={setLabelDraft}
               style={styles.input}
-              placeholder="能量"
+              placeholder="計數"
               placeholderTextColor={colors.textDim}
               maxLength={24}
             />
-            <Text style={styles.label}>能量上限</Text>
+            <Text style={styles.label}>計數上限</Text>
             <TextInput
               value={maxDraft}
               onChangeText={setMaxDraft}

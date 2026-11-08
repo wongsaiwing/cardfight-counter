@@ -1,13 +1,14 @@
 import { MAX_ENERGY } from './energy';
 
-export const DEFAULT_ENERGY_PAGE_LABEL = '能量';
+/** 計數分頁預設名稱（可於設定改） */
+export const DEFAULT_ENERGY_PAGE_LABEL = '計數';
 export const MIN_CUSTOM_MAX_ENERGY = 1;
 export const MAX_CUSTOM_MAX_ENERGY = 99;
 
 export interface AppSettings {
-  /** 能量分頁標籤同主標題文字 */
+  /** 自訂計數分頁：左欄標籤同主標題 */
   energyPageLabel: string;
-  /** 能量持有上限 */
+  /** 計數持有上限 */
   maxEnergy: number;
 }
 

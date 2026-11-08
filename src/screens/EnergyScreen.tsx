@@ -8,7 +8,7 @@ import { useCounters } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
 /**
- * 能量頁：排版隨畫面縮放（基準 874×402），無固定 px 定位。
+ * 自訂計數頁：排版隨畫面縮放（基準 874×402），無固定 px 定位。
  */
 export function EnergyScreen() {
   const { energy, settings, updateSettings, resetEnergy, energyDispatch } = useCounters();
@@ -134,7 +134,7 @@ export function EnergyScreen() {
           label="↺"
           variant="ghost"
           testID="energy-reset"
-          accessibilityLabel="重置能量"
+          accessibilityLabel="重置計數"
           disabled={energy.energy === 0}
           onPress={resetEnergy}
           style={styles.smallBtn}
@@ -176,7 +176,7 @@ export function EnergyScreen() {
           <Pressable
             testID="energy-plus"
             accessibilityRole="button"
-            accessibilityLabel="能量加一"
+            accessibilityLabel={`${settings.energyPageLabel} 加一`}
             onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
             style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
           >
@@ -185,7 +185,7 @@ export function EnergyScreen() {
           <Pressable
             testID="energy-minus"
             accessibilityRole="button"
-            accessibilityLabel="能量減一"
+            accessibilityLabel={`${settings.energyPageLabel} 減一`}
             onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
             style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
           >
