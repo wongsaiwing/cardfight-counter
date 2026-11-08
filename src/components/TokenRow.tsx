@@ -61,7 +61,7 @@ function TokenRowComponent({
           justifyContent: 'center',
           alignItems: 'flex-end',
           paddingRight: s(spacing.sm),
-          minWidth: s(44),
+          minWidth: s(52),
           flexShrink: 0,
         },
         nameWrap: {
@@ -72,14 +72,14 @@ function TokenRowComponent({
         },
         name: {
           color: colors.text,
-          fontSize: s(isGrid ? 20 : 20),
-          lineHeight: s(isGrid ? 26 : 24),
+          fontSize: s(isGrid ? 24 : 20),
+          lineHeight: s(isGrid ? 30 : 24),
           fontWeight: '600',
           textAlign: 'left',
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(isGrid ? 20 : 18),
+          fontSize: s(isGrid ? 24 : 18),
           fontWeight: '600',
           textAlign: 'left',
           backgroundColor: colors.surfaceAlt,
@@ -93,8 +93,8 @@ function TokenRowComponent({
         },
         countBesideStepper: {
           color: colors.text,
-          fontSize: s(32),
-          lineHeight: s(36),
+          fontSize: s(38),
+          lineHeight: s(42),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
           textAlign: 'right',
