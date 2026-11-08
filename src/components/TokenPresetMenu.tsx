@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { TokenPreset } from '../domain/token-presets';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
-import { appModalProps } from './app-modal-props';
+import { AppModal } from './AppModal';
+import { ModalDismissBackdrop } from './ModalDismissBackdrop';
 
 interface TokenPresetMenuProps {
   visible: boolean;
@@ -122,19 +123,8 @@ export function TokenPresetMenu({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="none"
-      onRequestClose={onClose}
-      {...appModalProps}
-    >
-      <View style={styles.backdrop}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          accessibilityRole="button"
-          onPress={onClose}
-        />
+    <AppModal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+      <ModalDismissBackdrop style={styles.backdrop} onDismiss={onClose}>
         <View style={styles.card}>
           <Text style={styles.title}>{t('token.choosePreset')}</Text>
           {presets.map((preset) => {
@@ -185,7 +175,7 @@ export function TokenPresetMenu({
             </Pressable>
           </View>
         </View>
-      </View>
-    </Modal>
+      </ModalDismissBackdrop>
+    </AppModal>
   );
 }

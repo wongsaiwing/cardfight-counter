@@ -81,6 +81,19 @@ describe('sanitizePersisted', () => {
     expect(sanitized.activeTokenPresetId).toBe(sanitized.tokenPresets[0].id);
   });
 
+  test('v3 activeTokenPresetId 指向唔存在嘅 preset 會改為第一組', () => {
+    const presetId = 'preset-a';
+    const sanitized = sanitizePersisted({
+      version: SCHEMA_VERSION,
+      energy: { energy: 0, isSecond: false, drawUsedThisTurn: false },
+      settings: defaultAppSettings(),
+      tokenPresets: [{ id: presetId, name: '對戰 A', tokens: [] }],
+      activeTokenPresetId: 'orphan-id',
+    });
+    expect(sanitized.activeTokenPresetId).toBe(presetId);
+    expect(sanitized.tokenPresets[0].id).toBe(presetId);
+  });
+
   test('合法 v3 資料原樣保留', () => {
     const presetId = 'preset-a';
     const state: PersistedState = {
