@@ -74,7 +74,11 @@ export function TokenSettingsModal({
   const bodyMaxHeight = useMemo(() => {
     const cardPadding = s(spacing.lg) * 2;
     const titleRow = touch(48) + s(spacing.xs);
-    return Math.max(touch(120), modalMaxHeight - cardPadding - titleRow - s(spacing.sm));
+    const tokenAddBar = s(14) + s(spacing.xs) + touch(48) + s(spacing.sm);
+    return Math.max(
+      touch(100),
+      modalMaxHeight - cardPadding - titleRow - tokenAddBar - s(spacing.sm),
+    );
   }, [modalMaxHeight, s, touch]);
 
   const styles = useMemo(
@@ -118,8 +122,12 @@ export function TokenSettingsModal({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: s(spacing.sm),
-          marginBottom: s(spacing.xs),
           zIndex: 2,
+        },
+        tokenAddBar: {
+          marginTop: s(spacing.sm),
+          gap: s(spacing.xs),
+          zIndex: 1,
         },
         title: {
           flex: 1,
@@ -409,6 +417,41 @@ export function TokenSettingsModal({
                 </View>
               </View>
 
+              <View style={styles.tokenAddBar}>
+                <Text style={styles.label}>
+                  新增 Token{activePreset ? `（${activePreset.name}）` : ''}
+                </Text>
+                <View style={styles.addRow}>
+                  <TextInput
+                    testID="token-name-input"
+                    value={tokenDraft}
+                    onChangeText={setTokenDraft}
+                    style={[styles.input, styles.addInput]}
+                    placeholder="輸入名稱"
+                    placeholderTextColor={colors.textDim}
+                    maxLength={40}
+                    returnKeyType="done"
+                    onSubmitEditing={handleAddToken}
+                  />
+                  <Pressable
+                    testID="submit-token"
+                    accessibilityRole="button"
+                    accessibilityLabel="加入 Token"
+                    disabled={tokenDraft.trim() === ''}
+                    onPress={handleAddToken}
+                    style={({ pressed }) => [
+                      styles.btn,
+                      styles.btnPrimary,
+                      styles.addBtn,
+                      tokenDraft.trim() === '' && styles.disabled,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.btnPrimaryText}>加入</Text>
+                  </Pressable>
+                </View>
+              </View>
+
               <HiddenScrollView
                 style={styles.bodyScroll}
                 contentContainerStyle={styles.bodyContent}
@@ -521,36 +564,6 @@ export function TokenSettingsModal({
                   <Text style={styles.label}>
                     此組合的 Token{activePreset ? `：${activePreset.name}` : ''}
                   </Text>
-                  <View style={styles.addRow}>
-                    <TextInput
-                      testID="token-name-input"
-                      value={tokenDraft}
-                      onChangeText={setTokenDraft}
-                      style={[styles.input, styles.addInput]}
-                      placeholder="輸入名稱"
-                      placeholderTextColor={colors.textDim}
-                      maxLength={40}
-                      returnKeyType="done"
-                      onSubmitEditing={handleAddToken}
-                    />
-                    <Pressable
-                      testID="submit-token"
-                      accessibilityRole="button"
-                      accessibilityLabel="加入 Token"
-                      disabled={tokenDraft.trim() === ''}
-                      onPress={handleAddToken}
-                      style={({ pressed }) => [
-                        styles.btn,
-                        styles.btnPrimary,
-                        styles.addBtn,
-                        tokenDraft.trim() === '' && styles.disabled,
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={styles.btnPrimaryText}>加入</Text>
-                    </Pressable>
-                  </View>
-
                   {tokens.length === 0 ? (
                     <Text style={styles.hint}>尚無 Token</Text>
                   ) : (
