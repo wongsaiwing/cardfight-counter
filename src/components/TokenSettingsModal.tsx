@@ -50,7 +50,6 @@ export function TokenSettingsModal({
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
             <Text style={styles.title}>Token 設定</Text>
 
-            <Text style={styles.section}>新增</Text>
             <Text style={styles.label}>名稱</Text>
             <View style={styles.addRow}>
               <TextInput
@@ -160,12 +159,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     marginBottom: spacing.xs,
-  },
-  section: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '800',
-    marginTop: spacing.xs,
   },
   label: {
     color: colors.textDim,
