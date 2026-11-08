@@ -169,15 +169,6 @@ function TokenRowComponent({
           <Text style={styles.count}>{token.count}</Text>
           <View style={styles.stepperCol}>
             <Pressable
-              testID={`decrement-${token.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={`${token.name} 減一`}
-              onPress={() => onDecrement(token.id)}
-              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-            >
-              <Text style={styles.stepText}>−</Text>
-            </Pressable>
-            <Pressable
               testID={`increment-${token.id}`}
               accessibilityRole="button"
               accessibilityLabel={`${token.name} 加一`}
@@ -185,6 +176,15 @@ function TokenRowComponent({
               style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
             >
               <Text style={styles.stepText}>＋</Text>
+            </Pressable>
+            <Pressable
+              testID={`decrement-${token.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${token.name} 減一`}
+              onPress={() => onDecrement(token.id)}
+              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+            >
+              <Text style={styles.stepText}>−</Text>
             </Pressable>
           </View>
         </View>
