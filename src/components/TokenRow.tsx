@@ -54,13 +54,14 @@ function TokenRowComponent({
         },
         name: {
           color: colors.text,
-          fontSize: s(isGrid ? 16 : 20),
+          fontSize: s(isGrid ? 17 : 20),
+          lineHeight: s(isGrid ? 22 : 24),
           fontWeight: '600',
           textAlign: isGrid ? 'center' : 'left',
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(isGrid ? 15 : 18),
+          fontSize: s(isGrid ? 17 : 18),
           fontWeight: '600',
           textAlign: isGrid ? 'center' : 'left',
           backgroundColor: colors.surfaceAlt,
