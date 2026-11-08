@@ -5,6 +5,7 @@ import type { TokenPreset } from '../domain/token-presets';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
+import { appModalProps } from './app-modal-props';
 
 interface TokenPresetMenuProps {
   visible: boolean;
@@ -121,7 +122,13 @@ export function TokenPresetMenu({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      {...appModalProps}
+    >
       <View style={styles.backdrop}>
         <Pressable
           style={StyleSheet.absoluteFill}

@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { useUiScale } from '../layout/ui-scale';
 import { colors } from '../theme';
@@ -11,7 +10,7 @@ interface TokenEditIconProps {
   onPrimary?: boolean;
 }
 
-/** 編輯／完成圖示（Ionicons，免依賴 expo-symbols 原生模組）。 */
+/** 編輯／完成：純文字圖示，避免 Modal／字型載入與原生模組互動問題。 */
 export function TokenEditIcon({ done, onPrimary = false }: TokenEditIconProps) {
   const { s } = useUiScale();
   const size = s(22);
@@ -21,15 +20,20 @@ export function TokenEditIcon({ done, onPrimary = false }: TokenEditIconProps) {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        icon: {
-          width: size,
-          height: size,
+        glyph: {
+          color: tintColor,
+          fontSize: size,
+          lineHeight: size,
+          fontWeight: '700',
+          textAlign: 'center',
         },
       }),
-    [size],
+    [size, tintColor],
   );
 
-  const name = done ? 'checkmark' : 'create-outline';
-
-  return <Ionicons name={name} size={size} color={tintColor} style={styles.icon} />;
+  return (
+    <Text style={styles.glyph} accessibilityElementsHidden importantForAccessibility="no">
+      {done ? '✓' : '✎'}
+    </Text>
+  );
 }
