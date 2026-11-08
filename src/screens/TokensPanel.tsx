@@ -6,7 +6,7 @@ import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
 import { useUiScale } from '../layout/ui-scale';
-import { useCountersActions, useTokens } from '../state/counters';
+import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import type { Token } from '../domain/tokens';
 import { colors, radius, spacing } from '../theme';
 
@@ -21,6 +21,7 @@ function pairTokens(tokens: Token[]): Token[][] {
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
   const tokens = useTokens();
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
   const {
     resetTokenCounts,
     addTokenByName,
@@ -28,6 +29,10 @@ export function TokensPanel() {
     removeTokenById,
     incrementToken,
     decrementToken,
+    createTokenPresetByName,
+    renameTokenPresetById,
+    deleteTokenPresetById,
+    switchTokenPresetById,
   } = useCountersActions();
   const { s, touch } = useUiScale();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -166,10 +171,16 @@ export function TokensPanel() {
       {settingsOpen ? (
         <TokenSettingsModal
           visible
+          presets={tokenPresets}
+          activePresetId={activeTokenPresetId}
           tokens={tokens}
           onClose={() => setSettingsOpen(false)}
-          onAdd={addTokenByName}
-          onRemove={removeTokenById}
+          onSwitchPreset={switchTokenPresetById}
+          onCreatePreset={createTokenPresetByName}
+          onRenamePreset={renameTokenPresetById}
+          onDeletePreset={deleteTokenPresetById}
+          onAddToken={addTokenByName}
+          onRemoveToken={removeTokenById}
         />
       ) : null}
     </View>

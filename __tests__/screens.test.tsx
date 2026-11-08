@@ -50,6 +50,8 @@ describe('<TokensPanel />', () => {
 
     await user.press(screen.getByTestId('token-settings'));
     screen.getByText('Token 設定');
+    screen.getByText('組合');
+    screen.getByTestId('preset-name-input');
     screen.getByTestId('token-name-input');
     screen.getByTestId('submit-token');
     screen.getByText('尚無 Token');

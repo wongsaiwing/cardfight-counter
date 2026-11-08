@@ -18,6 +18,16 @@ import {
 } from '../domain/energy';
 import { type AppSettings, defaultAppSettings } from '../domain/settings';
 import {
+  type TokenPreset,
+  createTokenPreset,
+  defaultTokenPresetState,
+  deleteTokenPreset,
+  getActiveTokens,
+  renameTokenPreset,
+  switchTokenPreset,
+  updateActivePresetTokens,
+} from '../domain/token-presets';
+import {
   addToken,
   changeTokenCount,
   removeToken,
@@ -43,14 +53,23 @@ interface CountersActions {
   incrementToken: (id: string) => void;
   decrementToken: (id: string) => void;
   resetTokenCounts: () => void;
+  createTokenPresetByName: (name: string) => void;
+  renameTokenPresetById: (id: string, name: string) => void;
+  deleteTokenPresetById: (id: string) => void;
+  switchTokenPresetById: (id: string) => void;
+}
+
+export interface TokenPresetView {
+  tokenPresets: TokenPreset[];
+  activeTokenPresetId: string;
 }
 
 const SettingsContext = createContext<AppSettings | null>(null);
 const EnergyContext = createContext<EnergyState | null>(null);
 const TokensContext = createContext<Token[] | null>(null);
+const TokenPresetsContext = createContext<TokenPresetView | null>(null);
 const ActionsContext = createContext<CountersActions | null>(null);
 
-/** 計數頁設定（只喺 settings 變時先 re-render）。 */
 export function useSettings(): AppSettings {
   const ctx = useContext(SettingsContext);
   if (ctx === null) {
@@ -59,7 +78,6 @@ export function useSettings(): AppSettings {
   return ctx;
 }
 
-/** 能量狀態 */
 export function useEnergy(): EnergyState {
   const ctx = useContext(EnergyContext);
   if (ctx === null) {
@@ -68,7 +86,6 @@ export function useEnergy(): EnergyState {
   return ctx;
 }
 
-/** Token 列表 */
 export function useTokens(): Token[] {
   const ctx = useContext(TokensContext);
   if (ctx === null) {
@@ -77,7 +94,14 @@ export function useTokens(): Token[] {
   return ctx;
 }
 
-/** 穩定嘅操作（唔隨數字變化而改 reference）。 */
+export function useTokenPresets(): TokenPresetView {
+  const ctx = useContext(TokenPresetsContext);
+  if (ctx === null) {
+    throw new Error('useTokenPresets 必須喺 <CountersProvider> 入面使用');
+  }
+  return ctx;
+}
+
 export function useCountersActions(): CountersActions {
   const ctx = useContext(ActionsContext);
   if (ctx === null) {
@@ -86,33 +110,44 @@ export function useCountersActions(): CountersActions {
   return ctx;
 }
 
-/** 舊 API：一次訂閱全部（測試／簡短畫面用）。 */
 export interface CountersContextValue extends CountersActions {
   energy: EnergyState;
   settings: AppSettings;
   tokens: Token[];
+  tokenPresets: TokenPreset[];
+  activeTokenPresetId: string;
 }
 
 export function useCounters(): CountersContextValue {
+  const presets = useTokenPresets();
   return {
     energy: useEnergy(),
     settings: useSettings(),
     tokens: useTokens(),
+    tokenPresets: presets.tokenPresets,
+    activeTokenPresetId: presets.activeTokenPresetId,
     ...useCountersActions(),
   };
 }
 
 export function CountersProvider({ children }: { children: ReactNode }) {
+  const initialPresets = defaultTokenPresetState();
   const [energy, setEnergy] = useState<EnergyState>(() => initialEnergyState(false));
   const [settings, setSettings] = useState<AppSettings>(defaultAppSettings);
-  const [tokens, setTokens] = useState<Token[]>([]);
+  const [tokenPresets, setTokenPresets] = useState<TokenPreset[]>(initialPresets.tokenPresets);
+  const [activeTokenPresetId, setActiveTokenPresetId] = useState(initialPresets.activeTokenPresetId);
   const [hydrated, setHydrated] = useState(false);
 
   const maxEnergyRef = useRef(settings.maxEnergy);
+  const activePresetRef = useRef(activeTokenPresetId);
 
   useEffect(() => {
     maxEnergyRef.current = settings.maxEnergy;
   }, [settings.maxEnergy]);
+
+  useEffect(() => {
+    activePresetRef.current = activeTokenPresetId;
+  }, [activeTokenPresetId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -122,13 +157,19 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       }
       setSettings(loaded.settings);
       setEnergy(loaded.energy);
-      setTokens(loaded.tokens);
+      setTokenPresets(loaded.tokenPresets);
+      setActiveTokenPresetId(loaded.activeTokenPresetId);
       setHydrated(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const tokens = useMemo(
+    () => getActiveTokens(tokenPresets, activeTokenPresetId),
+    [tokenPresets, activeTokenPresetId],
+  );
 
   useEffect(() => {
     if (!hydrated) {
@@ -137,16 +178,23 @@ export function CountersProvider({ children }: { children: ReactNode }) {
     const snapshot: PersistedState = {
       version: SCHEMA_VERSION,
       energy,
-      tokens,
       settings,
+      tokenPresets,
+      activeTokenPresetId,
     };
     schedulePersistedSave(snapshot);
-  }, [hydrated, energy, tokens, settings]);
+  }, [hydrated, energy, settings, tokenPresets, activeTokenPresetId]);
 
   useEffect(() => {
     return () => {
       void flushPersistedSave();
     };
+  }, []);
+
+  const mutateActiveTokens = useCallback((updater: (prev: Token[]) => Token[]) => {
+    setTokenPresets((prev) =>
+      updateActivePresetTokens(prev, activePresetRef.current, updater),
+    );
   }, []);
 
   const updateSettings = useCallback((next: AppSettings) => {
@@ -168,29 +216,77 @@ export function CountersProvider({ children }: { children: ReactNode }) {
     energyDispatch({ type: 'reset-energy' });
   }, [energyDispatch]);
 
-  const addTokenByName = useCallback((name: string) => {
-    setTokens((prev) => addToken(prev, name));
-  }, []);
+  const addTokenByName = useCallback(
+    (name: string) => {
+      mutateActiveTokens((prev) => addToken(prev, name));
+    },
+    [mutateActiveTokens],
+  );
 
-  const renameTokenById = useCallback((id: string, name: string) => {
-    setTokens((prev) => renameToken(prev, id, name));
-  }, []);
+  const renameTokenById = useCallback(
+    (id: string, name: string) => {
+      mutateActiveTokens((prev) => renameToken(prev, id, name));
+    },
+    [mutateActiveTokens],
+  );
 
-  const removeTokenById = useCallback((id: string) => {
-    setTokens((prev) => removeToken(prev, id));
-  }, []);
+  const removeTokenById = useCallback(
+    (id: string) => {
+      mutateActiveTokens((prev) => removeToken(prev, id));
+    },
+    [mutateActiveTokens],
+  );
 
-  const incrementToken = useCallback((id: string) => {
-    setTokens((prev) => changeTokenCount(prev, id, 1));
-  }, []);
+  const incrementToken = useCallback(
+    (id: string) => {
+      mutateActiveTokens((prev) => changeTokenCount(prev, id, 1));
+    },
+    [mutateActiveTokens],
+  );
 
-  const decrementToken = useCallback((id: string) => {
-    setTokens((prev) => changeTokenCount(prev, id, -1));
-  }, []);
+  const decrementToken = useCallback(
+    (id: string) => {
+      mutateActiveTokens((prev) => changeTokenCount(prev, id, -1));
+    },
+    [mutateActiveTokens],
+  );
 
   const resetTokenCounts = useCallback(() => {
-    setTokens((prev) => resetAllTokenCounts(prev));
+    mutateActiveTokens((prev) => resetAllTokenCounts(prev));
+  }, [mutateActiveTokens]);
+
+  const createTokenPresetByName = useCallback((name: string) => {
+    setTokenPresets((prev) => {
+      const created = createTokenPreset(prev, name);
+      if (created === null) {
+        return prev;
+      }
+      setActiveTokenPresetId(created.activeTokenPresetId);
+      return created.tokenPresets;
+    });
   }, []);
+
+  const renameTokenPresetById = useCallback((id: string, name: string) => {
+    setTokenPresets((prev) => renameTokenPreset(prev, id, name));
+  }, []);
+
+  const deleteTokenPresetById = useCallback((id: string) => {
+    setTokenPresets((prev) => {
+      const result = deleteTokenPreset(prev, activePresetRef.current, id);
+      if (result === null) {
+        return prev;
+      }
+      setActiveTokenPresetId(result.activeTokenPresetId);
+      return result.tokenPresets;
+    });
+  }, []);
+
+  const switchTokenPresetById = useCallback(
+    (id: string) => {
+      setActiveTokenPresetId((prevActive) => switchTokenPreset(tokenPresets, prevActive, id));
+    },
+    [tokenPresets],
+  );
 
   const actions = useMemo<CountersActions>(
     () => ({
@@ -203,6 +299,10 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       incrementToken,
       decrementToken,
       resetTokenCounts,
+      createTokenPresetByName,
+      renameTokenPresetById,
+      deleteTokenPresetById,
+      switchTokenPresetById,
     }),
     [
       updateSettings,
@@ -214,14 +314,25 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       incrementToken,
       decrementToken,
       resetTokenCounts,
+      createTokenPresetByName,
+      renameTokenPresetById,
+      deleteTokenPresetById,
+      switchTokenPresetById,
     ],
+  );
+
+  const presetView = useMemo<TokenPresetView>(
+    () => ({ tokenPresets, activeTokenPresetId }),
+    [tokenPresets, activeTokenPresetId],
   );
 
   return (
     <ActionsContext.Provider value={actions}>
       <SettingsContext.Provider value={settings}>
         <EnergyContext.Provider value={energy}>
-          <TokensContext.Provider value={tokens}>{children}</TokensContext.Provider>
+          <TokenPresetsContext.Provider value={presetView}>
+            <TokensContext.Provider value={tokens}>{children}</TokensContext.Provider>
+          </TokenPresetsContext.Provider>
         </EnergyContext.Provider>
       </SettingsContext.Provider>
     </ActionsContext.Provider>

@@ -86,3 +86,30 @@ export function resetTokenCounts(tokens: Token[]): Token[] {
   }
   return tokens.map((t) => (t.count === 0 ? t : { ...t, count: 0 }));
 }
+
+/** 消毒持久化或 API 傳入嘅 token 陣列。 */
+export function sanitizeTokenList(raw: unknown): Token[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.flatMap((entry): Token[] => {
+    if (typeof entry !== 'object' || entry === null) {
+      return [];
+    }
+    const token = entry as Partial<Token>;
+    if (typeof token.id !== 'string' || token.id === '' || typeof token.name !== 'string') {
+      return [];
+    }
+    const name = normalizeName(token.name);
+    if (name === '') {
+      return [];
+    }
+    return [
+      {
+        id: token.id,
+        name,
+        count: clampCount(Number.isFinite(token.count) ? Number(token.count) : 0),
+      },
+    ];
+  });
+}
