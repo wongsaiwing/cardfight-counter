@@ -140,7 +140,6 @@ export function TokensPanel() {
           flex: 1,
           maxWidth: '50%',
           minWidth: 0,
-          alignSelf: 'flex-start',
         },
         pressed: {
           opacity: 0.65,

@@ -37,7 +37,7 @@ function TokenRowComponent({
         row: {
           flexDirection: 'row',
           alignItems: isGrid ? 'stretch' : 'center',
-          justifyContent: 'space-between',
+          justifyContent: isGrid ? 'flex-start' : 'space-between',
           backgroundColor: colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -50,8 +50,7 @@ function TokenRowComponent({
           minWidth: 0,
           minHeight: isGrid ? touch(88) : undefined,
           height: isGrid ? touch(88) : undefined,
-          flex: isGrid ? 1 : undefined,
-          alignSelf: isGrid ? 'flex-start' : undefined,
+          width: isGrid ? '100%' : undefined,
           overflow: 'hidden',
         },
         leftCol: {
