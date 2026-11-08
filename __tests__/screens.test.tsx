@@ -32,7 +32,7 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
-  test('主畫面只有列表；新增喺 ⚙ 彈窗', async () => {
+  test('主畫面只有列表；新增與移除喺 ⚙ 設定', async () => {
     const user = userEvent.setup();
     const screen = await render(
       <UiScaleProvider>
@@ -49,7 +49,9 @@ describe('<TokensPanel />', () => {
     expect(screen.queryByText(/塔羅/)).toBeNull();
 
     await user.press(screen.getByTestId('token-settings'));
+    screen.getByText('Token 設定');
     screen.getByTestId('token-name-input');
     screen.getByTestId('submit-token');
+    screen.getByText('尚無 Token');
   });
 });

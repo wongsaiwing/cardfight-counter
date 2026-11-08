@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
-import { TokenAddModal } from '../components/TokenAddModal';
+import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
 import { useUiScale } from '../layout/ui-scale';
 import { useCounters } from '../state/counters';
@@ -20,7 +20,7 @@ export function TokensPanel() {
     decrementToken,
   } = useCounters();
   const { s } = useUiScale();
-  const [addOpen, setAddOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const countsAllZero = tokens.length === 0 || tokens.every((t) => t.count === 0);
 
@@ -97,8 +97,8 @@ export function TokensPanel() {
           label="⚙"
           variant="ghost"
           testID="token-settings"
-          accessibilityLabel="新增 Token"
-          onPress={() => setAddOpen(true)}
+          accessibilityLabel="Token 設定"
+          onPress={() => setSettingsOpen(true)}
           style={styles.smallBtn}
           compact
         />
@@ -108,7 +108,7 @@ export function TokensPanel() {
         <Text style={styles.pageTitle}>Token</Text>
         <View style={styles.list}>
           {tokens.length === 0 ? (
-            <Text style={styles.empty}>按右上角 ⚙ 新增 Token。點列表名稱可改名。</Text>
+            <Text style={styles.empty}>按右上角 ⚙ 在設定中新增或移除 Token。點列表名稱可改名。</Text>
           ) : (
             tokens.map((token) => (
               <TokenRow
@@ -116,7 +116,6 @@ export function TokensPanel() {
                 token={token}
                 onIncrement={incrementToken}
                 onDecrement={decrementToken}
-                onRemove={removeTokenById}
                 onRename={renameTokenById}
               />
             ))
@@ -124,8 +123,14 @@ export function TokensPanel() {
         </View>
       </View>
 
-      {addOpen ? (
-        <TokenAddModal visible onClose={() => setAddOpen(false)} onAdd={addTokenByName} />
+      {settingsOpen ? (
+        <TokenSettingsModal
+          visible
+          tokens={tokens}
+          onClose={() => setSettingsOpen(false)}
+          onAdd={addTokenByName}
+          onRemove={removeTokenById}
+        />
       ) : null}
     </View>
   );

@@ -9,7 +9,6 @@ interface TokenRowProps {
   token: Token;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
-  onRemove: (id: string) => void;
   onRename: (id: string, name: string) => void;
 }
 
@@ -17,7 +16,6 @@ export function TokenRow({
   token,
   onIncrement,
   onDecrement,
-  onRemove,
   onRename,
 }: TokenRowProps) {
   const { s } = useUiScale();
@@ -91,16 +89,6 @@ export function TokenRow({
           minWidth: s(40),
           textAlign: 'center',
         },
-        removeBtn: {
-          width: s(44),
-          height: s(52),
-          alignItems: 'center',
-          justifyContent: 'center',
-        },
-        removeText: {
-          color: colors.textDim,
-          fontSize: s(20),
-        },
         pressed: {
           opacity: 0.6,
         },
@@ -168,15 +156,6 @@ export function TokenRow({
           style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
         >
           <Text style={styles.stepText}>＋</Text>
-        </Pressable>
-        <Pressable
-          testID={`remove-${token.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={`移除 ${token.name}`}
-          onPress={() => onRemove(token.id)}
-          style={({ pressed }) => [styles.removeBtn, pressed && styles.pressed]}
-        >
-          <Text style={styles.removeText}>✕</Text>
         </Pressable>
       </View>
     </View>

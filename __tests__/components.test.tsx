@@ -65,8 +65,6 @@ describe('<TokenRow />', () => {
     const user = userEvent.setup();
     const onIncrement = jest.fn();
     const onDecrement = jest.fn();
-    const onRemove = jest.fn();
-
     const onRename = jest.fn();
     const screen = await render(
       <UiScaleProvider>
@@ -74,7 +72,6 @@ describe('<TokenRow />', () => {
           token={token}
           onIncrement={onIncrement}
           onDecrement={onDecrement}
-          onRemove={onRemove}
           onRename={onRename}
         />
       </UiScaleProvider>,
@@ -82,14 +79,12 @@ describe('<TokenRow />', () => {
 
     screen.getByText('愚者');
     screen.getByText('4');
+    expect(screen.queryByLabelText('移除 愚者')).toBeNull();
 
     await user.press(screen.getByLabelText('愚者 加一'));
     expect(onIncrement).toHaveBeenCalledWith('t1');
 
     await user.press(screen.getByLabelText('愚者 減一'));
     expect(onDecrement).toHaveBeenCalledWith('t1');
-
-    await user.press(screen.getByLabelText('移除 愚者'));
-    expect(onRemove).toHaveBeenCalledWith('t1');
   });
 });
