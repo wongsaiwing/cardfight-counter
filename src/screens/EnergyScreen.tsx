@@ -25,6 +25,7 @@ export function EnergyScreen() {
           minHeight: 0,
           minWidth: 0,
           backgroundColor: colors.bg,
+          overflow: 'hidden',
         },
         topBar: {
           flexDirection: 'row',

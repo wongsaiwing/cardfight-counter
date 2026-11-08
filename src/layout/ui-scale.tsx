@@ -43,7 +43,7 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
     };
   }, [size.height, size.width]);
 
-  const hostStyle: ViewStyle = { flex: 1, minHeight: 0, minWidth: 0 };
+  const hostStyle: ViewStyle = { flex: 1, minHeight: 0, minWidth: 0, overflow: 'hidden' };
 
   return (
     <UiScaleContext.Provider value={value}>

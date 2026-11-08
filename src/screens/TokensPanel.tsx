@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { TokenAddModal } from '../components/TokenAddModal';
@@ -8,11 +8,8 @@ import { useUiScale } from '../layout/ui-scale';
 import { useCounters } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
-interface TokensPanelProps {
-  scrollable: boolean;
-}
-
-export function TokensPanel({ scrollable }: TokensPanelProps) {
+/** Token 列表固定一屏排版，不使用捲動。 */
+export function TokensPanel() {
   const {
     tokens,
     resetTokenCounts,
@@ -35,6 +32,7 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
           minHeight: 0,
           minWidth: 0,
           backgroundColor: colors.bg,
+          overflow: 'hidden',
         },
         topBar: {
           flexDirection: 'row',
@@ -54,6 +52,7 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
           flex: 1,
           minHeight: 0,
           paddingHorizontal: s(spacing.md),
+          overflow: 'hidden',
         },
         pageTitle: {
           color: colors.textDim,
@@ -63,12 +62,11 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
           textAlign: 'center',
           marginBottom: s(spacing.sm),
         },
-        scroll: {
+        list: {
           flex: 1,
           minHeight: 0,
-        },
-        scrollContent: {
-          paddingBottom: s(spacing.sm),
+          overflow: 'hidden',
+          justifyContent: 'flex-start',
         },
         empty: {
           color: colors.textDim,
@@ -80,25 +78,6 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
         },
       }),
     [s],
-  );
-
-  const list = (
-    <View>
-      {tokens.length === 0 ? (
-        <Text style={styles.empty}>按右上角 ⚙ 新增 Token。點列表名稱可改名。</Text>
-      ) : (
-        tokens.map((token) => (
-          <TokenRow
-            key={token.id}
-            token={token}
-            onIncrement={incrementToken}
-            onDecrement={decrementToken}
-            onRemove={removeTokenById}
-            onRename={renameTokenById}
-          />
-        ))
-      )}
-    </View>
   );
 
   return (
@@ -127,21 +106,26 @@ export function TokensPanel({ scrollable }: TokensPanelProps) {
 
       <View style={styles.body}>
         <Text style={styles.pageTitle}>Token</Text>
-        {scrollable ? (
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-            {list}
-          </ScrollView>
-        ) : (
-          list
-        )}
+        <View style={styles.list}>
+          {tokens.length === 0 ? (
+            <Text style={styles.empty}>按右上角 ⚙ 新增 Token。點列表名稱可改名。</Text>
+          ) : (
+            tokens.map((token) => (
+              <TokenRow
+                key={token.id}
+                token={token}
+                onIncrement={incrementToken}
+                onDecrement={decrementToken}
+                onRemove={removeTokenById}
+                onRename={renameTokenById}
+              />
+            ))
+          )}
+        </View>
       </View>
 
       {addOpen ? (
-        <TokenAddModal
-          visible
-          onClose={() => setAddOpen(false)}
-          onAdd={addTokenByName}
-        />
+        <TokenAddModal visible onClose={() => setAddOpen(false)} onAdd={addTokenByName} />
       ) : null}
     </View>
   );

@@ -37,7 +37,7 @@ describe('<TokensPanel />', () => {
     const screen = await render(
       <UiScaleProvider>
         <CountersProvider>
-          <TokensPanel scrollable />
+          <TokensPanel />
         </CountersProvider>
       </UiScaleProvider>,
     );

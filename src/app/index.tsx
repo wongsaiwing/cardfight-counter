@@ -6,7 +6,7 @@ import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useCounters } from '../state/counters';
-import { colors, spacing } from '../theme';
+import { colors } from '../theme';
 
 type TabKey = 'energy' | 'tokens';
 
@@ -33,9 +33,7 @@ export default function HomeShell() {
           {tab === 'energy' ? (
             <EnergyScreen />
           ) : (
-            <View style={styles.tokensWrap}>
-              <TokensPanel scrollable />
-            </View>
+            <TokensPanel />
           )}
         </View>
       </View>
@@ -47,20 +45,19 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.bg,
+    overflow: 'hidden',
   },
   row: {
     flex: 1,
     flexDirection: 'row',
     minHeight: 0,
     minWidth: 0,
+    overflow: 'hidden',
   },
   content: {
     flex: 1,
     minHeight: 0,
     minWidth: 0,
-  },
-  tokensWrap: {
-    flex: 1,
-    padding: spacing.md,
+    overflow: 'hidden',
   },
 });

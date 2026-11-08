@@ -1,3 +1,5 @@
+import '../global.css';
+
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
@@ -33,7 +35,7 @@ function WebAspectLayout({ children }: { children: ReactNode }) {
 
   return (
     <View style={styles.webRoot}>
-      <View style={{ width: box.width, height: box.height }}>{children}</View>
+      <View style={{ width: box.width, height: box.height, overflow: 'hidden' }}>{children}</View>
     </View>
   );
 }
@@ -59,5 +61,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
 });
