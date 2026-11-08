@@ -23,7 +23,16 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "zh-Hant"],
+            "android": ["en", "zh-Hant"]
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

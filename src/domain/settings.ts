@@ -1,7 +1,7 @@
 import { MAX_ENERGY } from './energy';
 
-/** 計數分頁預設名稱（可於設定改） */
-export const DEFAULT_ENERGY_PAGE_LABEL = '計數';
+/** Default counter tab label (user-editable in settings). */
+export const DEFAULT_ENERGY_PAGE_LABEL = 'Counter';
 export const MIN_CUSTOM_MAX_ENERGY = 1;
 export const MAX_CUSTOM_MAX_ENERGY = 99;
 

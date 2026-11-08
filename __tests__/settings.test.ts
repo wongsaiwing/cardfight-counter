@@ -4,7 +4,7 @@ import { defaultAppSettings, sanitizeAppSettings } from '../src/domain/settings'
 describe('sanitizeAppSettings', () => {
   test('預設值', () => {
     expect(defaultAppSettings()).toEqual({
-      energyPageLabel: '計數',
+      energyPageLabel: 'Counter',
       maxEnergy: MAX_ENERGY,
     });
   });

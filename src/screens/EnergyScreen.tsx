@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CounterButton } from '../components/CounterButton';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
 import { useUiScale } from '../layout/ui-scale';
+import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 
@@ -14,6 +15,7 @@ export function EnergyScreen() {
   const energy = useEnergy();
   const settings = useSettings();
   const { updateSettings, resetEnergy, energyDispatch } = useCountersActions();
+  const { t } = useI18n();
   const { s, touch } = useUiScale();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
@@ -156,7 +158,7 @@ export function EnergyScreen() {
             label="↺"
             variant="ghost"
             testID="energy-reset"
-            accessibilityLabel="重置計數"
+            accessibilityLabel={t('energy.resetA11y')}
             disabled={energy.energy === 0}
             onPress={resetEnergy}
             style={styles.smallBtn}
@@ -166,7 +168,7 @@ export function EnergyScreen() {
             label="⚙"
             variant="ghost"
             testID="energy-settings"
-            accessibilityLabel="設定"
+            accessibilityLabel={t('energy.settingsA11y')}
             onPress={() => setSettingsOpen(true)}
             style={styles.smallBtn}
             compact
@@ -196,7 +198,7 @@ export function EnergyScreen() {
             <Pressable
               testID="energy-plus"
               accessibilityRole="button"
-              accessibilityLabel={`${settings.energyPageLabel} 加一`}
+              accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
               onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
               style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
             >
@@ -205,7 +207,7 @@ export function EnergyScreen() {
             <Pressable
               testID="energy-minus"
               accessibilityRole="button"
-              accessibilityLabel={`${settings.energyPageLabel} 減一`}
+              accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
               onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
               style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
             >

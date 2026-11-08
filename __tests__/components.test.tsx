@@ -4,11 +4,12 @@ import { render, userEvent } from '@testing-library/react-native';
 import { CounterButton } from '../src/components/CounterButton';
 import { LeftTabBar } from '../src/components/LeftTabBar';
 import { TokenRow } from '../src/components/TokenRow';
+import { I18nProvider } from '../src/i18n';
 import { UiScaleProvider } from '../src/layout/ui-scale';
 
 describe('<LeftTabBar />', () => {
   const items = [
-    { key: 'energy', label: '計數', emoji: '⚡' },
+    { key: 'energy', label: 'Counter', emoji: '⚡' },
     { key: 'tokens', label: 'Token', emoji: '🃏' },
   ];
 
@@ -17,15 +18,17 @@ describe('<LeftTabBar />', () => {
     const onChange = jest.fn();
     const screen = await render(
       <View style={testStyles.tabHost}>
-        <UiScaleProvider>
-          <LeftTabBar items={items} activeKey="energy" onChange={onChange} />
-        </UiScaleProvider>
+        <I18nProvider>
+          <UiScaleProvider>
+            <LeftTabBar items={items} activeKey="energy" onChange={onChange} />
+          </UiScaleProvider>
+        </I18nProvider>
       </View>,
     );
 
-    screen.getByText('計數');
+    screen.getByText('Counter');
     screen.getByText('Token');
-    expect(screen.getByLabelText('計數').props.accessibilityState?.selected).toBe(true);
+    expect(screen.getByLabelText('Counter').props.accessibilityState?.selected).toBe(true);
     expect(screen.getByLabelText('Token').props.accessibilityState?.selected).toBe(false);
 
     await user.press(screen.getByLabelText('Token'));
@@ -67,24 +70,26 @@ describe('<TokenRow />', () => {
     const onDecrement = jest.fn();
     const onRename = jest.fn();
     const screen = await render(
-      <UiScaleProvider>
-        <TokenRow
-          token={token}
-          onIncrement={onIncrement}
-          onDecrement={onDecrement}
-          onRename={onRename}
-        />
-      </UiScaleProvider>,
+      <I18nProvider>
+        <UiScaleProvider>
+          <TokenRow
+            token={token}
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
+            onRename={onRename}
+          />
+        </UiScaleProvider>
+      </I18nProvider>,
     );
 
     screen.getByText('愚者');
     screen.getByText('4');
     expect(screen.queryByLabelText('移除 愚者')).toBeNull();
 
-    await user.press(screen.getByLabelText('愚者 加一'));
+    await user.press(screen.getByLabelText('愚者 increase'));
     expect(onIncrement).toHaveBeenCalledWith('t1');
 
-    await user.press(screen.getByLabelText('愚者 減一'));
+    await user.press(screen.getByLabelText('愚者 decrease'));
     expect(onDecrement).toHaveBeenCalledWith('t1');
   });
 });

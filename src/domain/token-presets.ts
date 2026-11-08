@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import {
   type Token,
   makeId,
@@ -5,7 +6,10 @@ import {
 } from './tokens';
 
 export const MAX_PRESET_NAME_LENGTH = 24;
-export const DEFAULT_PRESET_NAME = '預設組';
+
+export function defaultPresetDisplayName(): string {
+  return translate('preset.defaultName');
+}
 
 export interface TokenPreset {
   id: string;
@@ -23,7 +27,7 @@ export function defaultTokenPresetState(): {
 } {
   const id = makeId();
   return {
-    tokenPresets: [{ id, name: DEFAULT_PRESET_NAME, tokens: [] }],
+    tokenPresets: [{ id, name: defaultPresetDisplayName(), tokens: [] }],
     activeTokenPresetId: id,
   };
 }
@@ -131,7 +135,7 @@ export function sanitizeTokenPresets(
     if (legacyTokens.length > 0) {
       const id = makeId();
       return {
-        tokenPresets: [{ id, name: DEFAULT_PRESET_NAME, tokens: legacyTokens }],
+        tokenPresets: [{ id, name: defaultPresetDisplayName(), tokens: legacyTokens }],
         activeTokenPresetId: id,
       };
     }
@@ -145,7 +149,7 @@ export function sanitizeTokenPresets(
     if (legacyTokens.length > 0) {
       const id = makeId();
       return {
-        tokenPresets: [{ id, name: DEFAULT_PRESET_NAME, tokens: legacyTokens }],
+        tokenPresets: [{ id, name: defaultPresetDisplayName(), tokens: legacyTokens }],
         activeTokenPresetId: id,
       };
     }

@@ -1,5 +1,5 @@
 import { MAX_ENERGY, SECOND_PLAYER_BONUS } from '../src/domain/energy';
-import { DEFAULT_PRESET_NAME } from '../src/domain/token-presets';
+import { defaultPresetDisplayName } from '../src/domain/token-presets';
 import { defaultAppSettings } from '../src/domain/settings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -57,7 +57,7 @@ describe('defaultPersistedState', () => {
     expect(state.energy).toEqual({ energy: 0, isSecond: false, drawUsedThisTurn: false });
     expect(state.settings).toEqual(defaultAppSettings());
     expect(state.tokenPresets).toHaveLength(1);
-    expect(state.tokenPresets[0].name).toBe(DEFAULT_PRESET_NAME);
+    expect(state.tokenPresets[0].name).toBe(defaultPresetDisplayName());
     expect(state.tokenPresets[0].tokens).toEqual([]);
     expect(state.activeTokenPresetId).toBe(state.tokenPresets[0].id);
   });
@@ -69,7 +69,7 @@ describe('sanitizePersisted', () => {
       const sanitized = sanitizePersisted(bad);
       expect(sanitized.version).toBe(SCHEMA_VERSION);
       expect(sanitized.tokenPresets).toHaveLength(1);
-      expect(sanitized.tokenPresets[0].name).toBe(DEFAULT_PRESET_NAME);
+      expect(sanitized.tokenPresets[0].name).toBe(defaultPresetDisplayName());
       expect(sanitized.activeTokenPresetId).toBe(sanitized.tokenPresets[0].id);
     }
   });
@@ -103,7 +103,7 @@ describe('sanitizePersisted', () => {
     expect(sanitized.settings).toEqual(defaultAppSettings());
     expect(sanitized.energy.energy).toBe(3);
     expect(sanitized.tokenPresets).toHaveLength(1);
-    expect(sanitized.tokenPresets[0].name).toBe(DEFAULT_PRESET_NAME);
+    expect(sanitized.tokenPresets[0].name).toBe(defaultPresetDisplayName());
   });
 
   test('v2 舊 tokens 會併入預設組', () => {
@@ -165,7 +165,7 @@ describe('sanitizePersisted', () => {
       tokenPresets: [
         {
           id: presetId,
-          name: DEFAULT_PRESET_NAME,
+          name: defaultPresetDisplayName(),
           tokens: [
             { id: 'ok', name: '死神', count: 3 },
             { id: '', name: '無 id', count: 1 },
@@ -188,7 +188,7 @@ describe('sanitizePersisted', () => {
       tokenPresets: [
         {
           id: presetId,
-          name: DEFAULT_PRESET_NAME,
+          name: defaultPresetDisplayName(),
           tokens: [{ id: 'x', name: `  ${'名'.repeat(50)}  `, count: -7 }],
         },
       ],

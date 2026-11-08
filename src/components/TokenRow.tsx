@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Token } from '../domain/tokens';
+import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
@@ -21,6 +22,7 @@ function TokenRowComponent({
   onRename,
   layout = 'full',
 }: TokenRowProps) {
+  const { t } = useI18n();
   const { s, touch } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(token.name);
@@ -180,7 +182,7 @@ function TokenRowComponent({
   ) : (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`編輯 ${token.name} 名稱`}
+      accessibilityLabel={t('tokenRow.editNameA11y', { name: token.name })}
       onPress={() => {
         setDraft(token.name);
         setEditing(true);
@@ -206,7 +208,7 @@ function TokenRowComponent({
             <Pressable
               testID={`increment-${token.id}`}
               accessibilityRole="button"
-              accessibilityLabel={`${token.name} 加一`}
+              accessibilityLabel={t('tokenRow.incrementA11y', { name: token.name })}
               onPress={() => onIncrement(token.id)}
               style={({ pressed }) => [
                 styles.halfBtn,
@@ -220,7 +222,7 @@ function TokenRowComponent({
             <Pressable
               testID={`decrement-${token.id}`}
               accessibilityRole="button"
-              accessibilityLabel={`${token.name} 減一`}
+              accessibilityLabel={t('tokenRow.decrementA11y', { name: token.name })}
               onPress={() => onDecrement(token.id)}
               style={({ pressed }) => [
                 styles.halfBtn,
@@ -242,7 +244,7 @@ function TokenRowComponent({
           <Pressable
             testID={`decrement-${token.id}`}
             accessibilityRole="button"
-            accessibilityLabel={`${token.name} 減一`}
+            accessibilityLabel={t('tokenRow.decrementA11y', { name: token.name })}
             onPress={() => onDecrement(token.id)}
             style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
           >
@@ -252,7 +254,7 @@ function TokenRowComponent({
           <Pressable
             testID={`increment-${token.id}`}
             accessibilityRole="button"
-            accessibilityLabel={`${token.name} 加一`}
+            accessibilityLabel={t('tokenRow.incrementA11y', { name: token.name })}
             onPress={() => onIncrement(token.id)}
             style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
           >

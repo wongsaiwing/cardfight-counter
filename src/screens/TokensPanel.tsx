@@ -6,6 +6,7 @@ import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenSettingsModal } from '../components/TokenSettingsModal';
 import { TokenRow } from '../components/TokenRow';
+import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import type { Token } from '../domain/tokens';
@@ -38,6 +39,7 @@ export function TokensPanel() {
     deleteTokenPresetById,
     switchTokenPresetById,
   } = useCountersActions();
+  const { t } = useI18n();
   const { s, touch } = useUiScale();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -117,14 +119,14 @@ export function TokensPanel() {
     <View style={styles.safe}>
       <View style={styles.header}>
         <Text style={styles.pageTitle} numberOfLines={1}>
-          Token
+          {t('tab.tokens')}
         </Text>
         <View style={styles.headerActions}>
           <CounterButton
             label="↺"
             variant="ghost"
             testID="token-reset"
-            accessibilityLabel="重置 Token 數量"
+            accessibilityLabel={t('token.resetA11y')}
             disabled={countsAllZero}
             onPress={resetTokenCounts}
             style={styles.smallBtn}
@@ -134,7 +136,7 @@ export function TokensPanel() {
             label="⚙"
             variant="ghost"
             testID="token-settings"
-            accessibilityLabel="Token 設定"
+            accessibilityLabel={t('token.settingsA11y')}
             onPress={() => setSettingsOpen(true)}
             style={styles.smallBtn}
             compact

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { MAX_CUSTOM_MAX_ENERGY, MIN_CUSTOM_MAX_ENERGY, type AppSettings } from '../domain/settings';
+import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
@@ -22,6 +23,7 @@ interface EnergySettingsModalProps {
 }
 
 export function EnergySettingsModal({ visible, settings, onClose, onSave }: EnergySettingsModalProps) {
+  const { t } = useI18n();
   const { s, touch } = useUiScale();
   const [labelDraft, setLabelDraft] = useState(settings.energyPageLabel);
   const [maxDraft, setMaxDraft] = useState(String(settings.maxEnergy));
@@ -131,17 +133,17 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
           style={styles.avoid}
         >
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.title}>計數頁設定</Text>
-            <Text style={styles.label}>頁面名稱</Text>
+            <Text style={styles.title}>{t('energySettings.title')}</Text>
+            <Text style={styles.label}>{t('energySettings.pageName')}</Text>
             <TextInput
               value={labelDraft}
               onChangeText={setLabelDraft}
               style={styles.input}
-              placeholder="計數"
+              placeholder={t('energySettings.pagePlaceholder')}
               placeholderTextColor={colors.textDim}
               maxLength={24}
             />
-            <Text style={styles.label}>計數上限</Text>
+            <Text style={styles.label}>{t('energySettings.maxLabel')}</Text>
             <TextInput
               value={maxDraft}
               onChangeText={setMaxDraft}
@@ -150,24 +152,27 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
               maxLength={2}
             />
             <Text style={styles.hint}>
-              上限 {MIN_CUSTOM_MAX_ENERGY}–{MAX_CUSTOM_MAX_ENERGY} 點
+              {t('energySettings.maxHint', {
+                min: MIN_CUSTOM_MAX_ENERGY,
+                max: MAX_CUSTOM_MAX_ENERGY,
+              })}
             </Text>
             <View style={styles.actions}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="取消"
+                accessibilityLabel={t('energySettings.cancelA11y')}
                 onPress={onClose}
                 style={({ pressed }) => [styles.btn, styles.btnGhost, pressed && styles.pressed]}
               >
-                <Text style={styles.btnGhostText}>取消</Text>
+                <Text style={styles.btnGhostText}>{t('energySettings.cancel')}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="儲存設定"
+                accessibilityLabel={t('energySettings.saveA11y')}
                 onPress={handleSave}
                 style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
               >
-                <Text style={styles.btnPrimaryText}>儲存</Text>
+                <Text style={styles.btnPrimaryText}>{t('energySettings.save')}</Text>
               </Pressable>
             </View>
           </Pressable>

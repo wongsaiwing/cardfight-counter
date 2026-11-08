@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { I18nProvider } from '../i18n';
 import { UiScaleProvider } from '../layout/ui-scale';
 import { CountersProvider } from '../state/counters';
 
@@ -42,16 +43,18 @@ function WebAspectLayout({ children }: { children: ReactNode }) {
 
 export default function RootLayout() {
   return (
-    <CountersProvider>
-      <StatusBar style="light" />
-      <WebAspectLayout>
-        <UiScaleProvider>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-          </Stack>
-        </UiScaleProvider>
-      </WebAspectLayout>
-    </CountersProvider>
+    <I18nProvider>
+      <CountersProvider>
+        <StatusBar style="light" />
+        <WebAspectLayout>
+          <UiScaleProvider>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="index" />
+            </Stack>
+          </UiScaleProvider>
+        </WebAspectLayout>
+      </CountersProvider>
+    </I18nProvider>
   );
 }
 

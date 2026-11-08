@@ -14,6 +14,7 @@ import {
 
 import type { TokenPreset } from '../domain/token-presets';
 import type { Token } from '../domain/tokens';
+import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 import { HiddenScrollView } from './HiddenScrollView';
@@ -43,6 +44,7 @@ export function TokenSettingsModal({
   onDeletePreset,
   onRemoveToken,
 }: TokenSettingsModalProps) {
+  const { t } = useI18n();
   const { s, touch } = useUiScale();
   const [presetDraft, setPresetDraft] = useState('');
   const [renamingPresetId, setRenamingPresetId] = useState<string | null>(null);
@@ -307,12 +309,12 @@ export function TokenSettingsModal({
 
   const confirmDeletePreset = (preset: TokenPreset) => {
     Alert.alert(
-      '刪除組合？',
-      `確定刪除「${preset.name}」？組合內嘅 Token 與數量會一併移除。`,
+      t('preset.deleteTitle'),
+      t('preset.deleteMessage', { name: preset.name }),
       [
-        { text: '取消', style: 'cancel' },
+        { text: t('preset.cancel'), style: 'cancel' },
         {
-          text: '刪除',
+          text: t('preset.delete'),
           style: 'destructive',
           onPress: () => onDeletePreset(preset.id),
         },
@@ -352,12 +354,12 @@ export function TokenSettingsModal({
         >
           <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
               <View style={styles.titleRow}>
-                <Text style={styles.title}>Token 設定</Text>
+                <Text style={styles.title}>{t('token.settingsTitle')}</Text>
                 <View style={styles.dropdownWrap}>
                   <Pressable
                     testID="preset-dropdown"
                     accessibilityRole="button"
-                    accessibilityLabel={`目前組合 ${activePreset?.name ?? ''}，點擊選擇`}
+                    accessibilityLabel={t('preset.dropdownA11y', { name: activePreset?.name ?? '' })}
                     accessibilityState={{ expanded: presetMenuOpen }}
                     onPress={() => setPresetMenuOpen((open) => !open)}
                     style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
@@ -401,15 +403,15 @@ export function TokenSettingsModal({
                 contentContainerStyle={styles.bodyContent}
                 keyboardShouldPersistTaps="handled"
               >
-                <Text style={styles.label}>管理組合</Text>
-                <Text style={styles.hint}>切換組合用標題列下拉；只會換 Token 列表與數量。</Text>
+                <Text style={styles.label}>{t('token.managePresets')}</Text>
+                <Text style={styles.hint}>{t('token.presetSwitchHint')}</Text>
                 <View style={styles.addRow}>
                   <TextInput
                     testID="preset-name-input"
                     value={presetDraft}
                     onChangeText={setPresetDraft}
                     style={[styles.input, styles.addInput]}
-                    placeholder="新組合名稱"
+                    placeholder={t('token.newPresetPlaceholder')}
                     placeholderTextColor={colors.textDim}
                     maxLength={24}
                     returnKeyType="done"
@@ -418,7 +420,7 @@ export function TokenSettingsModal({
                   <Pressable
                     testID="submit-preset"
                     accessibilityRole="button"
-                    accessibilityLabel="新增組合"
+                    accessibilityLabel={t('token.addPresetA11y')}
                     disabled={presetDraft.trim() === ''}
                     onPress={handleCreatePreset}
                     style={({ pressed }) => [
@@ -429,7 +431,7 @@ export function TokenSettingsModal({
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Text style={styles.btnPrimaryText}>新增</Text>
+                    <Text style={styles.btnPrimaryText}>{t('token.addPreset')}</Text>
                   </Pressable>
                 </View>
 
@@ -459,8 +461,8 @@ export function TokenSettingsModal({
                               </Text>
                               <Text style={styles.listMeta}>
                                 {isActive
-                                  ? `使用中 · ${preset.tokens.length} 個 Token`
-                                  : `${preset.tokens.length} 個 Token`}
+                                  ? t('preset.activeInUse', { count: preset.tokens.length })
+                                  : t('preset.tokenCount', { count: preset.tokens.length })}
                               </Text>
                             </>
                           )}
@@ -468,7 +470,7 @@ export function TokenSettingsModal({
                         <View style={styles.rowActions}>
                           <Pressable
                             accessibilityRole="button"
-                            accessibilityLabel={`改名 ${preset.name}`}
+                            accessibilityLabel={t('preset.renameA11y', { name: preset.name })}
                             onPress={() => {
                               setRenamingPresetId(preset.id);
                               setPresetRenameDraft(preset.name);
@@ -480,12 +482,12 @@ export function TokenSettingsModal({
                               pressed && styles.pressed,
                             ]}
                           >
-                            <Text style={styles.smallActionText}>改名</Text>
+                            <Text style={styles.smallActionText}>{t('preset.rename')}</Text>
                           </Pressable>
                           <Pressable
                             testID={`delete-preset-${preset.id}`}
                             accessibilityRole="button"
-                            accessibilityLabel={`刪除組合 ${preset.name}`}
+                            accessibilityLabel={t('preset.deleteA11y', { name: preset.name })}
                             disabled={presets.length <= 1}
                             onPress={() => confirmDeletePreset(preset)}
                             style={({ pressed }) => [
@@ -496,7 +498,7 @@ export function TokenSettingsModal({
                               pressed && styles.pressed,
                             ]}
                           >
-                            <Text style={styles.removeText}>刪除</Text>
+                            <Text style={styles.removeText}>{t('preset.delete')}</Text>
                           </Pressable>
                         </View>
                       </View>
@@ -506,10 +508,12 @@ export function TokenSettingsModal({
 
                 <View style={styles.sectionGap}>
                   <Text style={styles.label}>
-                    此組合的 Token{activePreset ? `：${activePreset.name}` : ''}
+                    {activePreset
+                      ? t('token.tokensInPresetNamed', { name: activePreset.name })
+                      : t('token.tokensInPreset')}
                   </Text>
                   {tokens.length === 0 ? (
-                    <Text style={styles.hint}>尚無 Token</Text>
+                    <Text style={styles.hint}>{t('token.noTokensYet')}</Text>
                   ) : (
                     <View style={styles.listStack}>
                       {tokens.map((token) => (
@@ -520,7 +524,7 @@ export function TokenSettingsModal({
                           <Pressable
                             testID={`remove-token-${token.id}`}
                             accessibilityRole="button"
-                            accessibilityLabel={`移除 ${token.name}`}
+                            accessibilityLabel={t('token.removeA11y', { name: token.name })}
                             onPress={() => onRemoveToken(token.id)}
                             style={({ pressed }) => [
                               styles.btn,
@@ -529,7 +533,7 @@ export function TokenSettingsModal({
                               pressed && styles.pressed,
                             ]}
                           >
-                            <Text style={styles.removeText}>移除</Text>
+                            <Text style={styles.removeText}>{t('token.remove')}</Text>
                           </Pressable>
                         </View>
                       ))}
@@ -540,11 +544,11 @@ export function TokenSettingsModal({
                 <View style={styles.actions}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="完成"
+                    accessibilityLabel={t('token.doneA11y')}
                     onPress={handleClose}
                     style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
                   >
-                    <Text style={styles.btnPrimaryText}>完成</Text>
+                    <Text style={styles.btnPrimaryText}>{t('token.done')}</Text>
                   </Pressable>
                 </View>
               </HiddenScrollView>

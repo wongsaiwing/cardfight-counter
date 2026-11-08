@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
+import { useI18n } from '../i18n';
 import { useSettings } from '../state/counters';
 import { colors } from '../theme';
 
@@ -16,13 +17,14 @@ type TabKey = 'energy' | 'tokens';
 export default function HomeShell() {
   const [tab, setTab] = useState<TabKey>('energy');
   const settings = useSettings();
+  const { t } = useI18n();
 
   const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
     () => [
       { key: 'energy', label: settings.energyPageLabel, emoji: '⚡︎' },
-      { key: 'tokens', label: 'Token', emoji: '✚' },
+      { key: 'tokens', label: t('tab.tokens'), emoji: '✚' },
     ],
-    [settings.energyPageLabel],
+    [settings.energyPageLabel, t],
   );
 
   return (

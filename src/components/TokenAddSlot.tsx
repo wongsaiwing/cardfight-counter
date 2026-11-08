@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
@@ -9,6 +10,7 @@ interface TokenAddSlotProps {
 }
 
 export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
+  const { t } = useI18n();
   const { s, touch } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -74,7 +76,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           style={styles.input}
           value={draft}
           onChangeText={setDraft}
-          placeholder="輸入名稱"
+          placeholder={t('token.addPlaceholder')}
           placeholderTextColor={colors.textDim}
           autoFocus
           returnKeyType="done"
@@ -90,7 +92,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
     <Pressable
       testID="token-add-slot"
       accessibilityRole="button"
-      accessibilityLabel="新增 Token"
+      accessibilityLabel={t('token.addA11y')}
       onPress={() => setEditing(true)}
       style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
     >
