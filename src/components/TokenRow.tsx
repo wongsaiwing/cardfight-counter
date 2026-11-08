@@ -64,14 +64,14 @@ function TokenRowComponent({
         },
         name: {
           color: colors.text,
-          fontSize: s(isGrid ? 17 : 20),
-          lineHeight: s(isGrid ? 22 : 24),
+          fontSize: s(isGrid ? 20 : 20),
+          lineHeight: s(isGrid ? 26 : 24),
           fontWeight: '600',
           textAlign: 'left',
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(isGrid ? 17 : 18),
+          fontSize: s(isGrid ? 20 : 18),
           fontWeight: '600',
           textAlign: 'left',
           backgroundColor: colors.surfaceAlt,
@@ -85,7 +85,7 @@ function TokenRowComponent({
         },
         countLeft: {
           color: colors.text,
-          fontSize: s(22),
+          fontSize: s(24),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
         },
