@@ -73,11 +73,22 @@ function TokenRowComponent({
           width: isGrid ? '100%' : undefined,
         },
         controls: {
-          flexDirection: isGrid ? 'column' : 'row',
+          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: s(isGrid ? spacing.xs : spacing.sm),
+          gap: s(spacing.sm),
           flexShrink: 0,
+        },
+        stepperAside: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.xs),
+          flexShrink: 0,
+        },
+        stepperCol: {
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: s(spacing.xs),
         },
         stepBtn: {
           width: touch(isGrid ? 44 : 52),
@@ -99,7 +110,7 @@ function TokenRowComponent({
           fontSize: s(isGrid ? 20 : 28),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
-          minWidth: touch(isGrid ? 44 : 40),
+          minWidth: s(isGrid ? 28 : 40),
           textAlign: 'center',
         },
         pressed: {
@@ -153,27 +164,53 @@ function TokenRowComponent({
           </Pressable>
         )}
       </View>
-      <View style={styles.controls}>
-        <Pressable
-          testID={`decrement-${token.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={`${token.name} 減一`}
-          onPress={() => onDecrement(token.id)}
-          style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-        >
-          <Text style={styles.stepText}>−</Text>
-        </Pressable>
-        <Text style={styles.count}>{token.count}</Text>
-        <Pressable
-          testID={`increment-${token.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={`${token.name} 加一`}
-          onPress={() => onIncrement(token.id)}
-          style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-        >
-          <Text style={styles.stepText}>＋</Text>
-        </Pressable>
-      </View>
+      {isGrid ? (
+        <View style={styles.stepperAside}>
+          <Text style={styles.count}>{token.count}</Text>
+          <View style={styles.stepperCol}>
+            <Pressable
+              testID={`decrement-${token.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${token.name} 減一`}
+              onPress={() => onDecrement(token.id)}
+              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+            >
+              <Text style={styles.stepText}>−</Text>
+            </Pressable>
+            <Pressable
+              testID={`increment-${token.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${token.name} 加一`}
+              onPress={() => onIncrement(token.id)}
+              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+            >
+              <Text style={styles.stepText}>＋</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.controls}>
+          <Pressable
+            testID={`decrement-${token.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${token.name} 減一`}
+            onPress={() => onDecrement(token.id)}
+            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+          >
+            <Text style={styles.stepText}>−</Text>
+          </Pressable>
+          <Text style={styles.count}>{token.count}</Text>
+          <Pressable
+            testID={`increment-${token.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${token.name} 加一`}
+            onPress={() => onIncrement(token.id)}
+            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+          >
+            <Text style={styles.stepText}>＋</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
