@@ -32,8 +32,7 @@ export function EnergyScreen() {
         body: {
           flex: 1,
           minHeight: 0,
-          paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.sm),
+          position: 'relative',
         },
         smallBtn: {
           minHeight: touch(52),
@@ -41,11 +40,21 @@ export function EnergyScreen() {
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
         },
+        toolRow: {
+          position: 'absolute',
+          top: s(spacing.sm),
+          right: s(spacing.md),
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+          zIndex: 1,
+        },
         mainRow: {
           flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           minHeight: 0,
+          paddingHorizontal: s(spacing.md),
         },
         center: {
           flex: 1,
@@ -105,13 +114,6 @@ export function EnergyScreen() {
           gap: s(spacing.md),
           paddingRight: s(spacing.xs),
         },
-        toolRow: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: s(spacing.sm),
-          marginBottom: s(spacing.xs),
-        },
         stepBtn: {
           width: '100%',
           aspectRatio: 1,
@@ -140,6 +142,27 @@ export function EnergyScreen() {
   return (
     <View style={styles.safe}>
       <View style={styles.body}>
+        <View style={styles.toolRow} pointerEvents="box-none">
+          <CounterButton
+            label="↺"
+            variant="ghost"
+            testID="energy-reset"
+            accessibilityLabel="重置計數"
+            disabled={energy.energy === 0}
+            onPress={resetEnergy}
+            style={styles.smallBtn}
+            compact
+          />
+          <CounterButton
+            label="⚙"
+            variant="ghost"
+            testID="energy-settings"
+            accessibilityLabel="設定"
+            onPress={() => setSettingsOpen(true)}
+            style={styles.smallBtn}
+            compact
+          />
+        </View>
         <View style={styles.mainRow}>
           <View style={styles.center}>
             <Text style={styles.energyLabel} numberOfLines={1} adjustsFontSizeToFit>
@@ -162,45 +185,24 @@ export function EnergyScreen() {
             </View>
           </View>
           <View style={styles.stepperCol}>
-            <View style={styles.toolRow}>
-              <CounterButton
-                label="↺"
-                variant="ghost"
-                testID="energy-reset"
-                accessibilityLabel="重置計數"
-                disabled={energy.energy === 0}
-                onPress={resetEnergy}
-                style={styles.smallBtn}
-                compact
-              />
-              <CounterButton
-                label="⚙"
-                variant="ghost"
-                testID="energy-settings"
-                accessibilityLabel="設定"
-                onPress={() => setSettingsOpen(true)}
-                style={styles.smallBtn}
-                compact
-              />
-            </View>
             <Pressable
-            testID="energy-plus"
-            accessibilityRole="button"
-            accessibilityLabel={`${settings.energyPageLabel} 加一`}
-            onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
-            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-          >
-            <Text style={styles.stepText}>＋</Text>
-          </Pressable>
-          <Pressable
-            testID="energy-minus"
-            accessibilityRole="button"
-            accessibilityLabel={`${settings.energyPageLabel} 減一`}
-            onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
-            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-          >
-            <Text style={styles.stepText}>−</Text>
-          </Pressable>
+              testID="energy-plus"
+              accessibilityRole="button"
+              accessibilityLabel={`${settings.energyPageLabel} 加一`}
+              onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
+              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+            >
+              <Text style={styles.stepText}>＋</Text>
+            </Pressable>
+            <Pressable
+              testID="energy-minus"
+              accessibilityRole="button"
+              accessibilityLabel={`${settings.energyPageLabel} 減一`}
+              onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
+              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+            >
+              <Text style={styles.stepText}>−</Text>
+            </Pressable>
           </View>
         </View>
       </View>
