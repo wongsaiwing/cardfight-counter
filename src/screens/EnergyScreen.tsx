@@ -29,10 +29,28 @@ export function EnergyScreen() {
           backgroundColor: colors.bg,
           overflow: 'hidden',
         },
-        body: {
+        header: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: s(spacing.sm),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
+          minHeight: touch(52),
+        },
+        headerActions: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+          flexShrink: 0,
+        },
+        pageTitle: {
           flex: 1,
-          minHeight: 0,
-          position: 'relative',
+          minWidth: 0,
+          color: colors.textDim,
+          fontSize: s(14),
+          fontWeight: '800',
+          letterSpacing: s(6),
         },
         smallBtn: {
           minHeight: touch(52),
@@ -40,21 +58,16 @@ export function EnergyScreen() {
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
         },
-        toolRow: {
-          position: 'absolute',
-          top: s(spacing.sm),
-          right: s(spacing.md),
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s(spacing.sm),
-          zIndex: 1,
+        body: {
+          flex: 1,
+          minHeight: 0,
+          paddingHorizontal: s(spacing.md),
         },
         mainRow: {
           flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           minHeight: 0,
-          paddingHorizontal: s(spacing.md),
         },
         center: {
           flex: 1,
@@ -62,13 +75,6 @@ export function EnergyScreen() {
           justifyContent: 'center',
           minWidth: 0,
           paddingHorizontal: s(spacing.sm),
-        },
-        energyLabel: {
-          color: colors.textDim,
-          fontSize: s(14),
-          fontWeight: '800',
-          letterSpacing: s(6),
-          marginBottom: s(spacing.xs),
         },
         numberRow: {
           flexDirection: 'row',
@@ -141,8 +147,11 @@ export function EnergyScreen() {
 
   return (
     <View style={styles.safe}>
-      <View style={styles.body}>
-        <View style={styles.toolRow} pointerEvents="box-none">
+      <View style={styles.header}>
+        <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>
+          {settings.energyPageLabel}
+        </Text>
+        <View style={styles.headerActions}>
           <CounterButton
             label="↺"
             variant="ghost"
@@ -163,11 +172,10 @@ export function EnergyScreen() {
             compact
           />
         </View>
+      </View>
+      <View style={styles.body}>
         <View style={styles.mainRow}>
           <View style={styles.center}>
-            <Text style={styles.energyLabel} numberOfLines={1} adjustsFontSizeToFit>
-              {settings.energyPageLabel}
-            </Text>
             <View style={styles.numberRow}>
               <Text
                 style={[styles.number, energy.energy >= maxEnergy && styles.numberFull]}
