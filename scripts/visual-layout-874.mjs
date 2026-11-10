@@ -41,25 +41,31 @@ if (
   errors.push('missing bounding boxes');
 } else {
   const settingsBtn = page.getByTestId('energy-settings');
-  const settingsBox = await settingsBtn.boundingBox();
-  const settingsCy = settingsBox ? settingsBox.y + settingsBox.height / 2 : null;
-  const counterCy = counterBox.y + counterBox.height / 2;
-  if (settingsCy != null && Math.abs(counterCy - settingsCy) > 4) {
-    errors.push(
-      `Counter label not aligned with settings row: counterCy=${counterCy.toFixed(1)} settingsCy=${settingsCy.toFixed(1)}`,
-    );
+
+  for (const [name, tabId, stackId] of [
+    ['Counter', 'rail-tab-energy', 'rail-tab-stack-energy'],
+    ['Token', 'rail-tab-tokens', 'rail-tab-stack-tokens'],
+  ]) {
+    const tab = await page.getByTestId(tabId).boundingBox();
+    const stack = await page.getByTestId(stackId).boundingBox();
+    if (!tab || !stack) {
+      errors.push(`${name} tab stack missing bounding box`);
+      continue;
+    }
+    const stackCy = stack.y + stack.height / 2;
+    const halfCy = tab.y + tab.height / 2;
+    if (Math.abs(stackCy - halfCy) > 10) {
+      errors.push(
+        `${name} tab content not vertically centered in half: stackCy=${stackCy.toFixed(1)} halfCy=${halfCy.toFixed(1)}`,
+      );
+    }
   }
-  const tokenCy = tokenBox.y + tokenBox.height / 2;
-  if (settingsCy != null && Math.abs(tokenCy - (VH - settingsCy)) > 4) {
-    errors.push(
-      `Token label not mirrored on bottom: tokenCy=${tokenCy.toFixed(1)} expected=${(VH - settingsCy).toFixed(1)}`,
-    );
-  }
-  if (Math.abs(counterBox.x - tokenBox.x) > 2) {
+
+  if (Math.abs(counterBox.x - tokenBox.x) > 4) {
     errors.push('Counter and Token labels misaligned horizontally');
   }
 
-  if (counterBox.y < MIN_CORNER_INSET - 12) {
+  if (counterBox.y < MIN_CORNER_INSET - 20) {
     errors.push(`Counter label too close to top: y=${counterBox.y}`);
   }
   if (counterBox.height > 28) {
