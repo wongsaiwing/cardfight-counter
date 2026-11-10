@@ -82,7 +82,7 @@ export function EnergyScreen() {
           fontWeight: '800',
           letterSpacing: 0,
           textAlign: 'center',
-          paddingLeft: gutter.textLeading,
+          paddingLeft: gutter.textLeading * 2,
           paddingRight: gutter.headerActionsReserve,
         },
         smallBtn: {
@@ -102,9 +102,9 @@ export function EnergyScreen() {
           ...StyleSheet.absoluteFill,
           alignItems: 'center',
           justifyContent: 'center',
-          paddingLeft: gutter.stepperColumnWidth / 2 + gutter.textLeading + s(spacing.sm),
+          paddingLeft: gutter.stepperColumnWidth / 2 + gutter.textLeading * 2 + s(spacing.sm),
           paddingRight: gutter.stepperColumnWidth + s(spacing.sm),
-          paddingTop: gutter.textTop + s(spacing.sm),
+          paddingTop: gutter.textTop * 2 + s(spacing.sm),
           paddingBottom: s(spacing.sm),
         },
         numberRow: {

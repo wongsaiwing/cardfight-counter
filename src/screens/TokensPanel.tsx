@@ -84,6 +84,7 @@ export function TokensPanel() {
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.sm),
+          paddingLeft: gutter.textLeading,
           paddingRight: gutter.headerActionsReserve,
         },
         pageTitle: {
@@ -93,7 +94,6 @@ export function TokensPanel() {
           letterSpacing: 0,
           flexShrink: 0,
           textAlign: 'center',
-          paddingLeft: gutter.textLeading,
         },
         presetChip: {
           flexDirection: 'row',
@@ -146,6 +146,8 @@ export function TokensPanel() {
         },
         listContent: {
           flexGrow: 1,
+          paddingLeft: gutter.textLeading,
+          paddingRight: gutter.textLeading / 2,
           paddingBottom: s(spacing.sm),
         },
         gridRow: {

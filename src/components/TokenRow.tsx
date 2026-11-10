@@ -3,6 +3,7 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import { Token } from '../domain/tokens';
 import { useI18n } from '../i18n';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 
@@ -26,10 +27,12 @@ function TokenRowComponent({
 }: TokenRowProps) {
   const { t } = useI18n();
   const { s, touch } = useUiScale();
+  const gutter = useDisplayGutter();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(token.name);
 
   const isGrid = layout === 'grid';
+  const gridNameInset = isGrid ? gutter.textLeading + s(spacing.sm) : 0;
 
   const styles = useMemo(
     () =>
@@ -42,7 +45,7 @@ function TokenRowComponent({
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           borderRadius: s(radius.md),
-          paddingLeft: s(isGrid ? spacing.sm : spacing.md),
+          paddingLeft: s(isGrid ? spacing.sm : spacing.md) + gridNameInset,
           paddingRight: isGrid ? 0 : s(spacing.md),
           paddingVertical: isGrid ? 0 : s(spacing.md),
           marginBottom: isGrid ? 0 : s(spacing.sm),
@@ -59,6 +62,7 @@ function TokenRowComponent({
           justifyContent: 'center',
           paddingVertical: s(spacing.sm),
           paddingRight: s(spacing.sm),
+          paddingLeft: isGrid ? gutter.textLeading / 2 : 0,
         },
         countCol: {
           alignSelf: 'stretch',
@@ -166,7 +170,7 @@ function TokenRowComponent({
           opacity: 0.6,
         },
       }),
-    [isGrid, s, touch],
+    [gridNameInset, gutter.textLeading, isGrid, s, touch],
   );
 
   const commitRename = () => {
