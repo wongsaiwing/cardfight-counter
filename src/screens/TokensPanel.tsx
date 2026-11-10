@@ -60,7 +60,8 @@ export function TokensPanel() {
           alignSelf: 'stretch',
           minHeight: 0,
           minWidth: 0,
-          paddingHorizontal: gutter.horizontal,
+          paddingLeft: gutter.leading,
+          paddingRight: gutter.trailing,
           paddingTop: gutter.top,
         },
         header: {
@@ -81,7 +82,9 @@ export function TokensPanel() {
           minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'center',
           gap: s(spacing.sm),
+          paddingRight: gutter.headerActionsReserve,
         },
         pageTitle: {
           color: colors.text,
@@ -89,6 +92,7 @@ export function TokensPanel() {
           fontWeight: '800',
           letterSpacing: 0,
           flexShrink: 0,
+          textAlign: 'center',
         },
         presetChip: {
           flexDirection: 'row',
@@ -131,7 +135,7 @@ export function TokensPanel() {
           alignSelf: 'stretch',
           width: '100%',
           minHeight: 0,
-          paddingLeft: s(spacing.sm),
+          paddingLeft: 0,
           paddingRight: 0,
           overflow: 'hidden',
         },
@@ -160,7 +164,7 @@ export function TokensPanel() {
           opacity: 0.65,
         },
       }),
-    [gutter.horizontal, gutter.top, s, touch],
+    [gutter.headerActionsReserve, gutter.leading, gutter.top, gutter.trailing, s, touch],
   );
 
   const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);

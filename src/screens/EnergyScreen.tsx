@@ -51,7 +51,8 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           minHeight: 0,
           minWidth: 0,
-          paddingHorizontal: gutter.horizontal,
+          paddingLeft: gutter.leading,
+          paddingRight: gutter.trailing,
           paddingTop: gutter.top,
         },
         header: {
@@ -80,6 +81,8 @@ export function EnergyScreen() {
           fontSize: s(17),
           fontWeight: '800',
           letterSpacing: 0,
+          textAlign: 'center',
+          paddingRight: gutter.headerActionsReserve,
         },
         smallBtn: {
           minHeight: touch(52),
@@ -92,23 +95,14 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           width: '100%',
           minHeight: 0,
+          position: 'relative',
         },
-        mainRow: {
-          flex: 1,
-          alignSelf: 'stretch',
-          width: '100%',
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          justifyContent: 'space-between',
-          minHeight: 0,
-        },
-        center: {
-          flex: 1,
-          alignSelf: 'stretch',
+        counterStage: {
+          ...StyleSheet.absoluteFill,
           alignItems: 'center',
           justifyContent: 'center',
-          minWidth: 0,
-          paddingHorizontal: s(spacing.md),
+          paddingLeft: gutter.stepperColumnWidth / 2 + s(spacing.sm),
+          paddingRight: gutter.stepperColumnWidth + s(spacing.sm),
           paddingVertical: s(spacing.sm),
         },
         numberRow: {
@@ -153,16 +147,16 @@ export function EnergyScreen() {
           backgroundColor: colors.accent,
         },
         stepperCol: {
-          flexShrink: 0,
-          width: touch(80),
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: gutter.stepperColumnWidth,
           maxWidth: '22%',
           minWidth: touch(56),
-          alignSelf: 'stretch',
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.md),
-          paddingRight: 0,
-          marginRight: 0,
         },
         stepBtn: {
           width: '100%',
@@ -193,7 +187,15 @@ export function EnergyScreen() {
           opacity: 0.6,
         },
       }),
-    [gutter.horizontal, gutter.top, s, touch],
+    [
+      gutter.headerActionsReserve,
+      gutter.leading,
+      gutter.stepperColumnWidth,
+      gutter.top,
+      gutter.trailing,
+      s,
+      touch,
+    ],
   );
 
   return (
@@ -226,30 +228,29 @@ export function EnergyScreen() {
         </View>
       </View>
       <View style={styles.body}>
-        <View style={styles.mainRow}>
-          <View style={styles.center}>
-            <View style={styles.numberRow}>
-              <Text
-                style={[styles.number, atCap && styles.numberFull]}
-                adjustsFontSizeToFit
-                numberOfLines={1}
-              >
-                {energy.energy}
+        <View style={styles.counterStage} pointerEvents="box-none">
+          <View style={styles.numberRow}>
+            <Text
+              style={[styles.number, atCap && styles.numberFull]}
+              adjustsFontSizeToFit
+              numberOfLines={1}
+            >
+              {energy.energy}
+            </Text>
+            {atCap ? (
+              <Text style={styles.fullBadge} numberOfLines={1}>
+                {t('energy.full')}
               </Text>
-              {atCap ? (
-                <Text style={styles.fullBadge} numberOfLines={1}>
-                  {t('energy.full')}
-                </Text>
-              ) : null}
-              <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
-                / {maxEnergy}
-              </Text>
-            </View>
-            <View style={styles.barTrack}>
-              <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
-            </View>
+            ) : null}
+            <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
+              / {maxEnergy}
+            </Text>
           </View>
-          <View style={styles.stepperCol}>
+          <View style={styles.barTrack}>
+            <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
+          </View>
+        </View>
+        <View style={styles.stepperCol}>
             <Pressable
               testID="energy-plus"
               accessibilityRole="button"
@@ -280,7 +281,6 @@ export function EnergyScreen() {
             >
               <Text style={[styles.stepText, atZero && styles.stepTextDisabled]}>−</Text>
             </Pressable>
-          </View>
         </View>
       </View>
       </View>
