@@ -45,16 +45,21 @@ export function EnergyScreen() {
           minWidth: 0,
           backgroundColor: colors.bg,
           overflow: 'hidden',
+        },
+        inset: {
+          flex: 1,
+          alignSelf: 'stretch',
+          minHeight: 0,
+          minWidth: 0,
+          paddingHorizontal: gutter.horizontal,
           paddingTop: gutter.top,
-          paddingRight: gutter.right,
-          paddingBottom: gutter.bottom,
         },
         header: {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: s(spacing.sm),
-          paddingLeft: s(spacing.sm),
+          paddingLeft: 0,
           paddingRight: 0,
           paddingTop: 0,
           paddingBottom: s(spacing.xs),
@@ -188,11 +193,12 @@ export function EnergyScreen() {
           opacity: 0.6,
         },
       }),
-    [gutter.bottom, gutter.right, gutter.top, s, touch],
+    [gutter.horizontal, gutter.top, s, touch],
   );
 
   return (
     <View style={styles.safe}>
+      <View style={styles.inset}>
       <View style={styles.header}>
         <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>
           {settings.energyPageLabel}
@@ -276,6 +282,7 @@ export function EnergyScreen() {
             </Pressable>
           </View>
         </View>
+      </View>
       </View>
 
       {settingsOpen ? (

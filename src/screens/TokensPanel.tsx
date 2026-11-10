@@ -54,16 +54,21 @@ export function TokensPanel() {
           minWidth: 0,
           backgroundColor: colors.bg,
           overflow: 'hidden',
+        },
+        inset: {
+          flex: 1,
+          alignSelf: 'stretch',
+          minHeight: 0,
+          minWidth: 0,
+          paddingHorizontal: gutter.horizontal,
           paddingTop: gutter.top,
-          paddingRight: gutter.right,
-          paddingBottom: gutter.bottom,
         },
         header: {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: s(spacing.sm),
-          paddingLeft: s(spacing.sm),
+          paddingLeft: 0,
           paddingRight: 0,
           paddingTop: 0,
           paddingBottom: s(spacing.xs),
@@ -155,7 +160,7 @@ export function TokensPanel() {
           opacity: 0.65,
         },
       }),
-    [gutter.bottom, gutter.right, gutter.top, s, touch],
+    [gutter.horizontal, gutter.top, s, touch],
   );
 
   const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);
@@ -166,6 +171,7 @@ export function TokensPanel() {
 
   return (
     <View style={styles.safe}>
+      <View style={styles.inset}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <Text style={styles.pageTitle} numberOfLines={1}>
@@ -238,6 +244,7 @@ export function TokensPanel() {
             </View>
           ))}
         </HiddenScrollView>
+      </View>
       </View>
 
       {presetMenuOpen ? (
