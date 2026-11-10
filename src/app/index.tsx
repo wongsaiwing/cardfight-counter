@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { tabGlyph } from '../components/toolbar-glyphs';
-import { bodyShellInsets, sideMenuShellInsets, useDisplayGutter } from '../layout/display-gutter';
+import { bodyShellInsets, useDisplayGutter } from '../layout/display-gutter';
 import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
 import { spacing, colors } from '../theme';
 import { EnergyScreen } from '../screens/EnergyScreen';
@@ -49,7 +49,6 @@ function ShellRow({
 }) {
   const gutter = useDisplayGutter();
   const { s } = useUiScale();
-  const menuShell = useMemo(() => sideMenuShellInsets(gutter, s(spacing.sm)), [gutter, s]);
   const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
   const menuLayerStyle = useMemo(
     () => [
@@ -58,10 +57,9 @@ function ShellRow({
         flexBasis: '18%',
         minWidth: s(100),
         maxWidth: '24%',
-        paddingLeft: menuShell.paddingLeft,
       },
     ],
-    [menuShell.paddingLeft, s],
+    [s],
   );
   const bodyLayerStyle = useMemo(
     () => [

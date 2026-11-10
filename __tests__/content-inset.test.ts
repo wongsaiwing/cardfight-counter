@@ -26,11 +26,11 @@ describe('content inset invariants', () => {
     expect(pad.paddingTop).toBe(gutter.textTop + sm);
   });
 
-  test('side menu and body shell insets pad each layer from display corners', () => {
+  test('side menu shell inset is label-only; body shell pads content', () => {
     const sm = 8;
     const menu = sideMenuShellInsets(gutter, sm);
     const body = bodyShellInsets(gutter, sm);
-    expect(menu.paddingLeft).toBeGreaterThanOrEqual(24);
+    expect(menu).toEqual({ paddingLeft: gutter.textLeading + sm });
     expect(body.paddingTop).toBe(body.paddingBottom);
     expect(body.paddingTop).toBeGreaterThanOrEqual(24);
     expect(body.paddingRight).toBe(body.paddingTop);

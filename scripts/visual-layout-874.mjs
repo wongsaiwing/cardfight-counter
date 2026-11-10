@@ -66,7 +66,7 @@ if (
       `tab rail must fill menu height: railH=${railBox.height} menuH=${menuBox.height}`,
     );
   }
-  const halfHeight = railBox.height / 2;
+  const halfHeight = menuBox.height / 2;
   const counterTab = await page.getByTestId('rail-tab-energy').boundingBox();
   const tokenTab = await page.getByTestId('rail-tab-tokens').boundingBox();
   for (const [name, tab] of [
@@ -86,8 +86,19 @@ if (
       `menu tabs unequal: counterH=${counterTab.height} tokenH=${tokenTab.height}`,
     );
   }
-  if (counterTab && Math.abs(counterTab.x - railBox.x) > 3) {
-    errors.push(`Counter tab not flush with rail: tabX=${counterTab.x} railX=${railBox.x}`);
+  if (Math.abs(railBox.x - menuBox.x) > 3) {
+    errors.push(`rail must fill menu layer width: railX=${railBox.x} menuX=${menuBox.x}`);
+  }
+  if (Math.abs(railBox.width - menuBox.width) > 3) {
+    errors.push(`rail must match menu width: railW=${railBox.width} menuW=${menuBox.width}`);
+  }
+  if (counterTab && Math.abs(counterTab.x - menuBox.x) > 3) {
+    errors.push(`Counter tab not flush with menu: tabX=${counterTab.x} menuX=${menuBox.x}`);
+  }
+  if (counterTab && Math.abs(counterTab.width - menuBox.width) > 3) {
+    errors.push(
+      `Counter tab must fill menu width: tabW=${counterTab.width} menuW=${menuBox.width}`,
+    );
   }
   if (counterTab && Math.abs(counterTab.width - railBox.width) > 3) {
     errors.push(

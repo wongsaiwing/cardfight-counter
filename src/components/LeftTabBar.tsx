@@ -36,28 +36,28 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           flexDirection: 'column',
         },
         half: {
-          flex: 1,
-          flexBasis: '50%',
-          height: '50%',
+          flexGrow: 1,
+          flexShrink: 0,
+          flexBasis: 0,
           alignSelf: 'stretch',
           flexDirection: 'column',
-          alignItems: 'center',
+          alignItems: 'stretch',
+          justifyContent: 'space-between',
+          paddingHorizontal: labelInset,
           minHeight: 0,
           overflow: 'hidden',
         },
-        /** 橫向時鏡頭孔在左欄中線。Counter 字靠頂角，Token 字靠底角；圖示佔滿半格中部。 */
+        /** 橫向時鏡頭孔在左欄中線。Counter 字靠頂角，Token 字靠底角。 */
         halfTop: {
           paddingTop: labelInset,
+          paddingBottom: s(spacing.sm),
         },
         halfBottom: {
+          paddingTop: s(spacing.sm),
           paddingBottom: labelInset,
         },
-        iconSlot: {
-          flex: 1,
-          alignSelf: 'stretch',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: 0,
+        iconWrap: {
+          alignSelf: 'center',
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -139,11 +139,11 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
             {pinToStart ? (
               <>
                 {label}
-                <View style={styles.iconSlot}>{icon}</View>
+                <View style={styles.iconWrap}>{icon}</View>
               </>
             ) : (
               <>
-                <View style={styles.iconSlot}>{icon}</View>
+                <View style={styles.iconWrap}>{icon}</View>
                 {label}
               </>
             )}
