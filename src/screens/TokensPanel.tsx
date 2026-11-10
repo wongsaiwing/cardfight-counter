@@ -8,6 +8,7 @@ import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
@@ -31,6 +32,7 @@ export function TokensPanel() {
   } = useCountersActions();
   const { t } = useI18n();
   const { s, touch } = useUiScale();
+  const gutter = useDisplayGutter();
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
 
@@ -52,6 +54,9 @@ export function TokensPanel() {
           minWidth: 0,
           backgroundColor: colors.bg,
           overflow: 'hidden',
+          paddingTop: gutter.top,
+          paddingRight: gutter.right,
+          paddingBottom: gutter.bottom,
         },
         header: {
           flexDirection: 'row',
@@ -59,7 +64,7 @@ export function TokensPanel() {
           justifyContent: 'space-between',
           gap: s(spacing.sm),
           paddingLeft: s(spacing.sm),
-          paddingRight: s(spacing.xs),
+          paddingRight: 0,
           paddingTop: 0,
           paddingBottom: s(spacing.xs),
           minHeight: touch(52),
@@ -150,7 +155,7 @@ export function TokensPanel() {
           opacity: 0.65,
         },
       }),
-    [s, touch],
+    [gutter.bottom, gutter.right, gutter.top, s, touch],
   );
 
   const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);

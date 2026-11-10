@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CounterButton } from '../components/CounterButton';
 import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
@@ -17,6 +18,7 @@ export function EnergyScreen() {
   const { updateSettings, resetEnergy, energyDispatch } = useCountersActions();
   const { t } = useI18n();
   const { s, touch } = useUiScale();
+  const gutter = useDisplayGutter();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
   const atCap = energy.energy >= maxEnergy;
@@ -43,6 +45,9 @@ export function EnergyScreen() {
           minWidth: 0,
           backgroundColor: colors.bg,
           overflow: 'hidden',
+          paddingTop: gutter.top,
+          paddingRight: gutter.right,
+          paddingBottom: gutter.bottom,
         },
         header: {
           flexDirection: 'row',
@@ -50,7 +55,7 @@ export function EnergyScreen() {
           justifyContent: 'space-between',
           gap: s(spacing.sm),
           paddingLeft: s(spacing.sm),
-          paddingRight: s(spacing.xs),
+          paddingRight: 0,
           paddingTop: 0,
           paddingBottom: s(spacing.xs),
           minHeight: touch(52),
@@ -98,7 +103,8 @@ export function EnergyScreen() {
           alignItems: 'center',
           justifyContent: 'center',
           minWidth: 0,
-          paddingHorizontal: s(spacing.sm),
+          paddingHorizontal: s(spacing.md),
+          paddingVertical: s(spacing.sm),
         },
         numberRow: {
           flexDirection: 'row',
@@ -182,7 +188,7 @@ export function EnergyScreen() {
           opacity: 0.6,
         },
       }),
-    [s, touch],
+    [gutter.bottom, gutter.right, gutter.top, s, touch],
   );
 
   return (
