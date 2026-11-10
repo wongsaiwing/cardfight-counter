@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useDisplayGutter } from '../layout/display-gutter';
+import { sideMenuTabLabelInset, useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
 
@@ -23,6 +23,7 @@ interface LeftTabBarProps {
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   const { s } = useUiScale();
   const gutter = useDisplayGutter();
+  const labelInset = useMemo(() => sideMenuTabLabelInset(gutter, s(spacing.sm)), [gutter, s]);
 
   const styles = useMemo(
     () =>
@@ -47,11 +48,11 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         /** 橫向時鏡頭孔在左欄中線。Counter 字靠這格頂端，Token 字靠這格底端。 */
         halfPinStart: {
           justifyContent: 'flex-start',
-          paddingTop: gutter.textTop / 2,
+          paddingTop: labelInset,
         },
         halfPinEnd: {
           justifyContent: 'flex-end',
-          paddingBottom: gutter.textTop / 2,
+          paddingBottom: labelInset,
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -90,7 +91,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [gutter.textTop, s],
+    [labelInset, s],
   );
 
   return (

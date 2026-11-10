@@ -72,16 +72,19 @@ export function counterStageContentPadding(
   };
 }
 
-/** Side menu layer: inset tab labels from display corners (camera-left). */
+/** Side menu layer: horizontal inset only; tabs fill full viewport height. */
 export function sideMenuShellInsets(
   gutter: DisplayGutter,
   contentSm: number,
-): { paddingTop: number; paddingBottom: number; paddingLeft: number } {
+): { paddingLeft: number } {
   return {
-    paddingTop: gutter.textTop + contentSm,
-    paddingBottom: gutter.textTop + contentSm,
     paddingLeft: gutter.textLeading + contentSm,
   };
+}
+
+/** Label inset inside each half-height tab (corner alignment). */
+export function sideMenuTabLabelInset(gutter: DisplayGutter, contentSm: number): number {
+  return gutter.textLeading + contentSm;
 }
 
 /** Body pane layer: vertical + trailing inset; leading edge is the menu divider. */
@@ -89,10 +92,11 @@ export function bodyShellInsets(
   gutter: DisplayGutter,
   contentSm: number,
 ): { paddingTop: number; paddingBottom: number; paddingRight: number } {
+  const edge = gutter.textLeading + contentSm;
   return {
-    paddingTop: gutter.textTop + contentSm,
-    paddingBottom: gutter.textTop + contentSm,
-    paddingRight: gutter.textLeading + contentSm,
+    paddingTop: edge,
+    paddingBottom: edge,
+    paddingRight: edge,
   };
 }
 
@@ -113,6 +117,6 @@ export function bodyPaneContentPadding(
 export function shellCornerInsets(
   gutter: DisplayGutter,
   contentSm: number,
-): { paddingTop: number; paddingBottom: number; paddingLeft: number } {
+): { paddingLeft: number } {
   return sideMenuShellInsets(gutter, contentSm);
 }

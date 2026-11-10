@@ -1,25 +1,42 @@
 import { chromium } from 'playwright';
 
 const URL = process.env.LAYOUT_URL ?? 'http://localhost:8081';
+const VW = 874;
+const VH = 402;
 const MIN_CORNER_INSET = 20;
 const CENTER_TOLERANCE = 36;
+const BODY_PAD = 32;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 874, height: 402 } });
+const page = await browser.newPage({ viewport: { width: VW, height: VH } });
 await page.goto(URL, { waitUntil: 'networkidle', timeout: 120_000 });
 
 const counterLabel = page.getByTestId('rail-tab-label-energy');
 const tokenLabel = page.getByTestId('rail-tab-label-tokens');
 const energyDigit = page.getByTestId('energy-digit');
+const menuLayer = page.getByTestId('side-menu-layer');
+const rail = page.getByTestId('left-tab-rail');
 const bodyLayer = page.getByTestId('body-layer');
+const bodyContent = page.getByTestId('body-content');
 
 const counterBox = await counterLabel.boundingBox();
 const tokenBox = await tokenLabel.boundingBox();
 const digitBox = await energyDigit.boundingBox();
+const menuBox = await menuLayer.boundingBox();
+const railBox = await rail.boundingBox();
 const bodyBox = await bodyLayer.boundingBox();
+const contentBox = await bodyContent.boundingBox();
 
 const errors = [];
-if (!counterBox || !tokenBox || !digitBox || !bodyBox) {
+if (
+  !counterBox ||
+  !tokenBox ||
+  !digitBox ||
+  !menuBox ||
+  !railBox ||
+  !bodyBox ||
+  !contentBox
+) {
   errors.push('missing bounding boxes');
 } else {
   if (counterBox.y < MIN_CORNER_INSET) {
@@ -28,28 +45,72 @@ if (!counterBox || !tokenBox || !digitBox || !bodyBox) {
   if (counterBox.height > 28) {
     errors.push(`Counter label may wrap: height=${counterBox.height}`);
   }
-  if (402 - (tokenBox.y + tokenBox.height) < MIN_CORNER_INSET) {
+  if (VH - (tokenBox.y + tokenBox.height) < MIN_CORNER_INSET) {
     errors.push(
-      `Token label too close to bottom: gap=${402 - (tokenBox.y + tokenBox.height)}`,
+      `Token label too close to bottom: gap=${VH - (tokenBox.y + tokenBox.height)}`,
     );
   }
   if (tokenBox.height > 28) {
     errors.push(`Token label may wrap: height=${tokenBox.height}`);
   }
 
-  const contentCenterX = bodyBox.x + bodyBox.width / 2;
+  if (Math.abs(menuBox.height - VH) > 4) {
+    errors.push(`side-menu-layer height not full viewport: ${menuBox.height}`);
+  }
+  if (Math.abs(railBox.y - menuBox.y) > 4) {
+    errors.push(`tab rail not flush with menu top: railY=${railBox.y} menuY=${menuBox.y}`);
+  }
+  if (Math.abs(railBox.height - menuBox.height) > 4) {
+    errors.push(
+      `tab rail must fill menu height: railH=${railBox.height} menuH=${menuBox.height}`,
+    );
+  }
+  const halfHeight = railBox.height / 2;
+  const firstTab = page.getByRole('tab').first();
+  const counterTab = await firstTab.boundingBox();
+  if (counterTab && Math.abs(counterTab.height - halfHeight) > 6) {
+    errors.push(`Counter tab not half menu: tabH=${counterTab.height} half=${halfHeight}`);
+  }
+
+  if (Math.abs(bodyBox.x - menuBox.width) > 4) {
+    errors.push(`body-layer should abut menu: bodyX=${bodyBox.x} menuW=${menuBox.width}`);
+  }
+  if (Math.abs(bodyBox.height - VH) > 4) {
+    errors.push(`body-layer height not full viewport: ${bodyBox.height}`);
+  }
+  if (Math.abs(bodyBox.width - (VW - bodyBox.x)) > 4) {
+    errors.push(`body-layer width mismatch: ${bodyBox.width}`);
+  }
+
+  const contentCenterX = contentBox.x + contentBox.width / 2;
   const digitCenterX = digitBox.x + digitBox.width / 2;
   if (Math.abs(digitCenterX - contentCenterX) > CENTER_TOLERANCE) {
     errors.push(
-      `Energy digit off center: digitCenterX=${digitCenterX.toFixed(1)} contentCenterX=${contentCenterX.toFixed(1)}`,
+      `Energy digit off center in body content: digitCenterX=${digitCenterX.toFixed(1)} contentCenterX=${contentCenterX.toFixed(1)}`,
+    );
+  }
+
+  const expectedContentW = bodyBox.width - BODY_PAD;
+  const expectedContentH = bodyBox.height - BODY_PAD * 2;
+  if (Math.abs(contentBox.width - expectedContentW) > 8) {
+    errors.push(
+      `body-content width expected ~${expectedContentW}, got ${contentBox.width}`,
+    );
+  }
+  if (Math.abs(contentBox.height - expectedContentH) > 8) {
+    errors.push(
+      `body-content height expected ~${expectedContentH}, got ${contentBox.height}`,
     );
   }
 
   const plus = page.getByTestId('energy-plus');
   const plusBox = await plus.boundingBox();
-  const bodyRight = bodyBox.x + bodyBox.width;
-  if (!plusBox || plusBox.x + plusBox.width > bodyRight - 8) {
+  const contentRight = contentBox.x + contentBox.width;
+  if (!plusBox || plusBox.x + plusBox.width > VW - 4) {
     errors.push('energy-plus clipped on the right');
+  }
+  if (plusBox && plusBox.x + plusBox.width > contentRight + 1) {
+    errors.push('energy-plus outside body content padding');
   }
 }
 

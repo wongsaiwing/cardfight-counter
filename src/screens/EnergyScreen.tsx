@@ -4,11 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CounterButton } from '../components/CounterButton';
 import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
-import {
-  bodyPaneContentPadding,
-  counterStageContentPadding,
-  useDisplayGutter,
-} from '../layout/display-gutter';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
@@ -37,12 +33,6 @@ export function EnergyScreen() {
     );
   };
 
-  const bodyPad = useMemo(() => bodyPaneContentPadding(gutter, s(spacing.sm)), [gutter, s]);
-  const counterPad = useMemo(
-    () => counterStageContentPadding(gutter, s(spacing.sm)),
-    [gutter, s],
-  );
-
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -60,9 +50,6 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           minHeight: 0,
           minWidth: 0,
-          paddingLeft: bodyPad.paddingLeft,
-          paddingRight: bodyPad.paddingRight,
-          paddingTop: bodyPad.paddingTop,
         },
         header: {
           flexDirection: 'row',
@@ -111,14 +98,10 @@ export function EnergyScreen() {
           ...StyleSheet.absoluteFill,
           alignItems: 'center',
           justifyContent: 'center',
-          paddingLeft: counterPad.paddingLeft,
-          paddingRight: counterPad.paddingRight,
-          paddingTop: counterPad.paddingTop,
-          paddingBottom: counterPad.paddingBottom,
         },
         stepperCol: {
           position: 'absolute',
-          right: 0,
+          right: s(spacing.sm),
           top: 0,
           bottom: 0,
           width: gutter.stepperColumnWidth,
@@ -203,8 +186,6 @@ export function EnergyScreen() {
         },
       }),
     [
-      bodyPad,
-      counterPad,
       gutter.headerActionsReserve,
       gutter.stepperColumnWidth,
       gutter.textLeading,

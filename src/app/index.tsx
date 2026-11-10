@@ -58,12 +58,10 @@ function ShellRow({
         flexBasis: '18%',
         minWidth: s(100),
         maxWidth: '24%',
-        paddingTop: menuShell.paddingTop,
-        paddingBottom: menuShell.paddingBottom,
         paddingLeft: menuShell.paddingLeft,
       },
     ],
-    [menuShell.paddingBottom, menuShell.paddingLeft, menuShell.paddingTop, s],
+    [menuShell.paddingLeft, s],
   );
   const bodyLayerStyle = useMemo(
     () => [
@@ -83,7 +81,9 @@ function ShellRow({
         <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
       </View>
       <View style={bodyLayerStyle} testID="body-layer">
-        {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
+        <View style={styles.bodyContent} testID="body-content">
+          {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
+        </View>
       </View>
     </View>
   );
@@ -120,5 +120,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
     overflow: 'hidden',
     backgroundColor: colors.bg,
+  },
+  bodyContent: {
+    flex: 1,
+    alignSelf: 'stretch',
+    minHeight: 0,
+    minWidth: 0,
+    overflow: 'hidden',
   },
 });

@@ -8,7 +8,7 @@ import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
-import { bodyPaneContentPadding, useDisplayGutter } from '../layout/display-gutter';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
@@ -42,8 +42,6 @@ export function TokensPanel() {
     confirmResetToZero(t, t('common.resetTokensMessage'), resetTokenCounts);
   };
 
-  const bodyPad = useMemo(() => bodyPaneContentPadding(gutter, s(spacing.sm)), [gutter, s]);
-
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -61,9 +59,6 @@ export function TokensPanel() {
           alignSelf: 'stretch',
           minHeight: 0,
           minWidth: 0,
-          paddingLeft: bodyPad.paddingLeft,
-          paddingRight: bodyPad.paddingRight,
-          paddingTop: bodyPad.paddingTop,
         },
         header: {
           flexDirection: 'row',
@@ -168,7 +163,7 @@ export function TokensPanel() {
           opacity: 0.65,
         },
       }),
-    [bodyPad, gutter.headerActionsReserve, gutter.textLeading, s, touch],
+    [gutter.headerActionsReserve, gutter.textLeading, s, touch],
   );
 
   const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);

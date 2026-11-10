@@ -30,12 +30,10 @@ describe('content inset invariants', () => {
     const sm = 8;
     const menu = sideMenuShellInsets(gutter, sm);
     const body = bodyShellInsets(gutter, sm);
-    expect(menu.paddingTop).toBeGreaterThanOrEqual(24);
-    expect(menu.paddingBottom).toBe(menu.paddingTop);
     expect(menu.paddingLeft).toBeGreaterThanOrEqual(24);
-    expect(body.paddingTop).toBe(menu.paddingTop);
-    expect(body.paddingBottom).toBe(menu.paddingTop);
-    expect(body.paddingRight).toBeGreaterThanOrEqual(24);
+    expect(body.paddingTop).toBe(body.paddingBottom);
+    expect(body.paddingTop).toBeGreaterThanOrEqual(24);
+    expect(body.paddingRight).toBe(body.paddingTop);
   });
 
   test('body pane content padding omits camera-leading', () => {
