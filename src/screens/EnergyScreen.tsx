@@ -161,6 +161,7 @@ export function EnergyScreen() {
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.md),
+          paddingRight: 0,
         },
         stepBtn: {
           width: '100%',

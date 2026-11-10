@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { railEdgePadding, useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
 
@@ -21,6 +22,8 @@ interface LeftTabBarProps {
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   const { s } = useUiScale();
+  const gutter = useDisplayGutter();
+  const railPad = useMemo(() => railEdgePadding(gutter, s(spacing.sm)), [gutter, s]);
 
   const styles = useMemo(
     () =>
@@ -35,6 +38,9 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           height: '100%',
           flexDirection: 'column',
           backgroundColor: colors.surface,
+          paddingTop: railPad.paddingTop,
+          paddingBottom: railPad.paddingBottom,
+          paddingHorizontal: railPad.paddingHorizontal,
         },
         half: {
           flex: 1,
@@ -47,11 +53,11 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         /** 橫向時鏡頭孔在左欄中線。Counter 字靠這格頂端，Token 字靠這格底端。 */
         halfPinStart: {
           justifyContent: 'flex-start',
-          paddingTop: s(spacing.sm),
+          paddingTop: s(spacing.xs),
         },
         halfPinEnd: {
           justifyContent: 'flex-end',
-          paddingBottom: s(spacing.sm),
+          paddingBottom: s(spacing.xs),
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -89,7 +95,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [s],
+    [railPad.paddingBottom, railPad.paddingHorizontal, railPad.paddingTop, s],
   );
 
   return (

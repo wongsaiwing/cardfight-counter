@@ -2,6 +2,7 @@ import {
   type DisplayGutter,
   TEXT_CORNER_INSET_PT,
   counterStageContentPadding,
+  railEdgePadding,
 } from '../src/layout/display-gutter';
 
 describe('content inset invariants', () => {
@@ -15,12 +16,18 @@ describe('content inset invariants', () => {
     textTop: TEXT_CORNER_INSET_PT,
   };
 
-  test('counter stage centers in band left of stepper with equal text side pads', () => {
+  test('counter stage uses equal horizontal text inset', () => {
     const sm = 8;
     const pad = counterStageContentPadding(gutter, sm);
     expect(pad.paddingLeft).toBe(gutter.textLeading + sm);
-    expect(pad.paddingRight).toBe(gutter.textLeading + sm + gutter.stepperColumnWidth);
-    expect(pad.paddingRight - pad.paddingLeft).toBe(gutter.stepperColumnWidth);
+    expect(pad.paddingRight).toBe(pad.paddingLeft);
     expect(pad.paddingTop).toBe(gutter.textTop + sm);
+  });
+
+  test('rail edge padding insets tab labels from corners', () => {
+    const rail = railEdgePadding(gutter, 8);
+    expect(rail.paddingTop).toBeGreaterThanOrEqual(24);
+    expect(rail.paddingBottom).toBe(rail.paddingTop);
+    expect(rail.paddingHorizontal).toBe(gutter.textLeading);
   });
 });

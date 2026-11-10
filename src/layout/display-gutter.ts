@@ -10,7 +10,7 @@ const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
  * Content inset invariants (874×402 CSS ref, camera-left landscape). All four must hold together:
  * 1. Text blocks use equal horizontal text inset ({@link TEXT_CORNER_INSET_PT} via `textLeading`).
  * 2. Text and header buttons sit inside the outer `leading` / `trailing` / `top` inset — no clipping corners.
- * 3. Energy number: `paddingRight − paddingLeft === stepperColumnWidth` on the counter stage (centered band).
+ * 3. Energy number: equal horizontal text inset on counter stage (centered in content body; stepper overlays right).
  * 4. `trailing` stays modest; right steppers stay inside the pane (never clip past the right edge).
  */
 
@@ -58,7 +58,7 @@ export function useDisplayGutter(): DisplayGutter {
   }, [cameraLead, edge, insets.left, insets.right, insets.top, s, textPad, touch]);
 }
 
-/** Counter stage pads: equal text margin on both sides; extra right pad = stepper width for centering. */
+/** Counter stage pads: equal horizontal text inset; number centers in the content body. */
 export function counterStageContentPadding(
   gutter: DisplayGutter,
   contentSm: number,
@@ -66,8 +66,20 @@ export function counterStageContentPadding(
   const side = gutter.textLeading + contentSm;
   return {
     paddingLeft: side,
-    paddingRight: side + gutter.stepperColumnWidth,
+    paddingRight: side,
     paddingTop: gutter.textTop + contentSm,
     paddingBottom: contentSm,
+  };
+}
+
+/** Left rail tab labels/icons: inset from top-left and bottom-left rounded corners. */
+export function railEdgePadding(
+  gutter: DisplayGutter,
+  contentSm: number,
+): { paddingTop: number; paddingBottom: number; paddingHorizontal: number } {
+  return {
+    paddingTop: gutter.textTop + contentSm,
+    paddingBottom: gutter.textTop + contentSm,
+    paddingHorizontal: gutter.textLeading,
   };
 }
