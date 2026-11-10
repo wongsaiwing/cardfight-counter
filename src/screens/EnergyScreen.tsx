@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CounterButton } from '../components/CounterButton';
 import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
-import { useDisplayGutter } from '../layout/display-gutter';
+import { counterStageContentPadding, useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
@@ -32,6 +32,11 @@ export function EnergyScreen() {
       resetEnergy,
     );
   };
+
+  const counterPad = useMemo(
+    () => counterStageContentPadding(gutter, s(spacing.sm)),
+    [gutter, s],
+  );
 
   const styles = useMemo(
     () =>
@@ -102,11 +107,7 @@ export function EnergyScreen() {
           ...StyleSheet.absoluteFill,
           alignItems: 'center',
           justifyContent: 'center',
-          // Center in the band left of the stepper: paddingRight − paddingLeft = stepper width.
-          paddingLeft: gutter.textLeading + s(spacing.sm),
-          paddingRight: gutter.textLeading + s(spacing.sm) + gutter.stepperColumnWidth,
-          paddingTop: gutter.textTop + s(spacing.sm),
-          paddingBottom: s(spacing.sm),
+          ...counterPad,
         },
         numberRow: {
           flexDirection: 'row',
@@ -191,11 +192,10 @@ export function EnergyScreen() {
         },
       }),
     [
+      counterPad,
       gutter.headerActionsReserve,
       gutter.leading,
-      gutter.stepperColumnWidth,
       gutter.textLeading,
-      gutter.textTop,
       gutter.top,
       gutter.trailing,
       s,

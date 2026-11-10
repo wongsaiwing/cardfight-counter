@@ -6,6 +6,14 @@ import { useUiScale } from './ui-scale';
 
 const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
+/**
+ * Content inset invariants (874×402 CSS ref, camera-left landscape). All four must hold together:
+ * 1. Text blocks use equal horizontal text inset ({@link TEXT_CORNER_INSET_PT} via `textLeading`).
+ * 2. Text and header buttons sit inside the outer `leading` / `trailing` / `top` inset — no clipping corners.
+ * 3. Energy number: `paddingRight − paddingLeft === stepperColumnWidth` on the counter stage (centered band).
+ * 4. `trailing` stays modest; right steppers stay inside the pane (never clip past the right edge).
+ */
+
 /** Base inset from rounded display corners (pt, scaled). */
 export const DISPLAY_CORNER_GUTTER_PT = 32;
 /** Extra lead inset when the front camera sits on the left in landscape. */
@@ -48,4 +56,18 @@ export function useDisplayGutter(): DisplayGutter {
       textTop: textPad,
     };
   }, [cameraLead, edge, insets.left, insets.right, insets.top, s, textPad, touch]);
+}
+
+/** Counter stage pads: equal text margin on both sides; extra right pad = stepper width for centering. */
+export function counterStageContentPadding(
+  gutter: DisplayGutter,
+  contentSm: number,
+): { paddingLeft: number; paddingRight: number; paddingTop: number; paddingBottom: number } {
+  const side = gutter.textLeading + contentSm;
+  return {
+    paddingLeft: side,
+    paddingRight: side + gutter.stepperColumnWidth,
+    paddingTop: gutter.textTop + contentSm,
+    paddingBottom: contentSm,
+  };
 }
