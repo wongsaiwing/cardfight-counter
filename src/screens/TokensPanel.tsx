@@ -93,6 +93,7 @@ export function TokensPanel() {
           letterSpacing: 0,
           flexShrink: 0,
           textAlign: 'center',
+          paddingLeft: gutter.textLeading,
         },
         presetChip: {
           flexDirection: 'row',
@@ -164,7 +165,7 @@ export function TokensPanel() {
           opacity: 0.65,
         },
       }),
-    [gutter.headerActionsReserve, gutter.leading, gutter.top, gutter.trailing, s, touch],
+    [gutter.headerActionsReserve, gutter.leading, gutter.textLeading, gutter.top, gutter.trailing, s, touch],
   );
 
   const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);
