@@ -72,14 +72,14 @@ export function counterStageContentPadding(
   };
 }
 
-/** Left rail tab labels/icons: inset from top-left and bottom-left rounded corners. */
-export function railEdgePadding(
+/** Screen shell: inset the whole layout from rounded corners (camera-left). */
+export function shellCornerInsets(
   gutter: DisplayGutter,
   contentSm: number,
-): { paddingTop: number; paddingBottom: number; paddingHorizontal: number } {
+): { paddingTop: number; paddingBottom: number; paddingLeft: number } {
   return {
     paddingTop: gutter.textTop + contentSm,
     paddingBottom: gutter.textTop + contentSm,
-    paddingHorizontal: gutter.textLeading,
+    paddingLeft: gutter.textLeading + contentSm,
   };
 }

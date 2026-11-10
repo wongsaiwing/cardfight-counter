@@ -3,12 +3,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { tabGlyph } from '../components/toolbar-glyphs';
-import { UiScaleProvider } from '../layout/ui-scale';
+import { shellCornerInsets, useDisplayGutter } from '../layout/display-gutter';
+import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
+import { spacing, colors } from '../theme';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useI18n } from '../i18n';
 import { useSettings } from '../state/counters';
-import { colors } from '../theme';
 
 type TabKey = 'energy' | 'tokens';
 
@@ -31,13 +32,42 @@ export default function HomeShell() {
   return (
     <View style={styles.safe}>
       <UiScaleProvider>
-        <View style={styles.row}>
-          <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
-          <View style={styles.content}>
-            {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
-          </View>
-        </View>
+        <ShellRow tabs={tabs} tab={tab} setTab={setTab} />
       </UiScaleProvider>
+    </View>
+  );
+}
+
+function ShellRow({
+  tabs,
+  tab,
+  setTab,
+}: {
+  tabs: (LeftTabItem & { key: TabKey })[];
+  tab: TabKey;
+  setTab: (key: TabKey) => void;
+}) {
+  const gutter = useDisplayGutter();
+  const { s } = useUiScale();
+  const shellPad = useMemo(() => shellCornerInsets(gutter, s(spacing.sm)), [gutter, s]);
+  const rowStyle = useMemo(
+    () => [
+      styles.row,
+      {
+        paddingTop: shellPad.paddingTop,
+        paddingBottom: shellPad.paddingBottom,
+        paddingLeft: shellPad.paddingLeft,
+      },
+    ],
+    [shellPad.paddingBottom, shellPad.paddingLeft, shellPad.paddingTop],
+  );
+
+  return (
+    <View style={rowStyle}>
+      <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
+      <View style={styles.content}>
+        {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
+      </View>
     </View>
   );
 }

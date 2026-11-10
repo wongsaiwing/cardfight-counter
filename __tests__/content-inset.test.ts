@@ -2,7 +2,7 @@ import {
   type DisplayGutter,
   TEXT_CORNER_INSET_PT,
   counterStageContentPadding,
-  railEdgePadding,
+  shellCornerInsets,
 } from '../src/layout/display-gutter';
 
 describe('content inset invariants', () => {
@@ -24,10 +24,10 @@ describe('content inset invariants', () => {
     expect(pad.paddingTop).toBe(gutter.textTop + sm);
   });
 
-  test('rail edge padding insets tab labels from corners', () => {
-    const rail = railEdgePadding(gutter, 8);
-    expect(rail.paddingTop).toBeGreaterThanOrEqual(24);
-    expect(rail.paddingBottom).toBe(rail.paddingTop);
-    expect(rail.paddingHorizontal).toBe(gutter.textLeading);
+  test('shell corner insets pad layout from display corners', () => {
+    const shell = shellCornerInsets(gutter, 8);
+    expect(shell.paddingTop).toBeGreaterThanOrEqual(24);
+    expect(shell.paddingBottom).toBe(shell.paddingTop);
+    expect(shell.paddingLeft).toBeGreaterThanOrEqual(24);
   });
 });

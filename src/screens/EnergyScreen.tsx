@@ -101,21 +101,27 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           width: '100%',
           minHeight: 0,
-          position: 'relative',
+          flexDirection: 'row',
+          alignItems: 'stretch',
         },
         counterStage: {
-          ...StyleSheet.absoluteFill,
+          flex: 1,
+          minWidth: 0,
           alignItems: 'center',
           justifyContent: 'center',
           ...counterPad,
         },
-        numberRow: {
+        numberStack: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          maxWidth: '100%',
+        },
+        capRow: {
           flexDirection: 'row',
           alignItems: 'baseline',
           justifyContent: 'center',
-          flexWrap: 'wrap',
           gap: s(spacing.sm),
-          maxWidth: '100%',
+          marginTop: s(spacing.xs),
         },
         number: {
           color: colors.text,
@@ -151,17 +157,14 @@ export function EnergyScreen() {
           backgroundColor: colors.accent,
         },
         stepperCol: {
-          position: 'absolute',
-          right: 0,
-          top: 0,
-          bottom: 0,
+          flexShrink: 0,
           width: gutter.stepperColumnWidth,
           maxWidth: '22%',
           minWidth: touch(56),
+          alignSelf: 'stretch',
           alignItems: 'center',
           justifyContent: 'center',
           gap: s(spacing.md),
-          paddingRight: 0,
         },
         stepBtn: {
           width: '100%',
@@ -235,22 +238,25 @@ export function EnergyScreen() {
       </View>
       <View style={styles.body}>
         <View style={styles.counterStage} pointerEvents="box-none">
-          <View style={styles.numberRow}>
+          <View style={styles.numberStack}>
             <Text
+              testID="energy-digit"
               style={[styles.number, atCap && styles.numberFull]}
               adjustsFontSizeToFit
               numberOfLines={1}
             >
               {energy.energy}
             </Text>
-            {atCap ? (
-              <Text style={styles.fullBadge} numberOfLines={1}>
-                {t('energy.full')}
+            <View style={styles.capRow}>
+              {atCap ? (
+                <Text style={styles.fullBadge} numberOfLines={1}>
+                  {t('energy.full')}
+                </Text>
+              ) : null}
+              <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
+                / {maxEnergy}
               </Text>
-            ) : null}
-            <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
-              / {maxEnergy}
-            </Text>
+            </View>
           </View>
           <View style={styles.barTrack}>
             <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />

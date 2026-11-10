@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { railEdgePadding, useDisplayGutter } from '../layout/display-gutter';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
 
@@ -23,7 +23,6 @@ interface LeftTabBarProps {
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   const { s } = useUiScale();
   const gutter = useDisplayGutter();
-  const railPad = useMemo(() => railEdgePadding(gutter, s(spacing.sm)), [gutter, s]);
 
   const styles = useMemo(
     () =>
@@ -31,33 +30,31 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         rail: {
           flexGrow: 0,
           flexShrink: 0,
-          flexBasis: '14%',
-          minWidth: s(72),
-          maxWidth: '22%',
+          flexBasis: '18%',
+          minWidth: s(100),
+          maxWidth: '24%',
           alignSelf: 'stretch',
           height: '100%',
           flexDirection: 'column',
           backgroundColor: colors.surface,
-          paddingTop: railPad.paddingTop,
-          paddingBottom: railPad.paddingBottom,
-          paddingHorizontal: railPad.paddingHorizontal,
+          paddingHorizontal: s(spacing.xs),
         },
         half: {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          gap: s(spacing.sm),
-          paddingHorizontal: s(spacing.sm),
+          gap: s(spacing.xs),
+          paddingHorizontal: s(spacing.xs),
           minHeight: 0,
         },
         /** 橫向時鏡頭孔在左欄中線。Counter 字靠這格頂端，Token 字靠這格底端。 */
         halfPinStart: {
           justifyContent: 'flex-start',
-          paddingTop: s(spacing.xs),
+          paddingTop: gutter.textTop / 2,
         },
         halfPinEnd: {
           justifyContent: 'flex-end',
-          paddingBottom: s(spacing.xs),
+          paddingBottom: gutter.textTop / 2,
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -71,7 +68,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         },
         icon: {
           color: colors.text,
-          fontSize: s(28),
+          fontSize: s(26),
           fontWeight: '600',
         },
         iconIdle: {
@@ -81,9 +78,10 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           color: colors.bg,
         },
         label: {
-          fontSize: s(17),
+          fontSize: s(15),
           fontWeight: '800',
           textAlign: 'center',
+          width: '100%',
         },
         labelIdle: {
           color: colors.textDim,
@@ -95,11 +93,11 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [railPad.paddingBottom, railPad.paddingHorizontal, railPad.paddingTop, s],
+    [gutter.textTop, s],
   );
 
   return (
-    <View style={styles.rail} accessibilityRole="tablist">
+    <View style={styles.rail} accessibilityRole="tablist" testID="left-tab-rail">
       {items.map((item, index) => {
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
@@ -107,10 +105,10 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         const pinToEnd = isLast && index !== 0;
         const label = (
           <Text
+            testID={`rail-tab-label-${item.key}`}
             style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
-            numberOfLines={2}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
+            numberOfLines={1}
+            ellipsizeMode="tail"
           >
             {item.label}
           </Text>
