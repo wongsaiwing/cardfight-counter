@@ -87,6 +87,16 @@ export function sideMenuTabLabelInset(gutter: DisplayGutter, contentSm: number):
   return gutter.textLeading + contentSm;
 }
 
+/** Header band center Y from viewport top (matches body toolbar row). */
+export function shellHeaderBandCenterY(
+  gutter: DisplayGutter,
+  contentSm: number,
+  headerHeight: number,
+): number {
+  const bandPad = gutter.textLeading + contentSm;
+  return bandPad + headerHeight / 2;
+}
+
 /** Body pane layer: vertical + trailing inset; leading edge is the menu divider. */
 export function bodyShellInsets(
   gutter: DisplayGutter,

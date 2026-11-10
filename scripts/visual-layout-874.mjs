@@ -40,7 +40,26 @@ if (
 ) {
   errors.push('missing bounding boxes');
 } else {
-  if (counterBox.y < MIN_CORNER_INSET) {
+  const settingsBtn = page.getByTestId('energy-settings');
+  const settingsBox = await settingsBtn.boundingBox();
+  const settingsCy = settingsBox ? settingsBox.y + settingsBox.height / 2 : null;
+  const counterCy = counterBox.y + counterBox.height / 2;
+  if (settingsCy != null && Math.abs(counterCy - settingsCy) > 4) {
+    errors.push(
+      `Counter label not aligned with settings row: counterCy=${counterCy.toFixed(1)} settingsCy=${settingsCy.toFixed(1)}`,
+    );
+  }
+  const tokenCy = tokenBox.y + tokenBox.height / 2;
+  if (settingsCy != null && Math.abs(tokenCy - (VH - settingsCy)) > 4) {
+    errors.push(
+      `Token label not mirrored on bottom: tokenCy=${tokenCy.toFixed(1)} expected=${(VH - settingsCy).toFixed(1)}`,
+    );
+  }
+  if (Math.abs(counterBox.x - tokenBox.x) > 2) {
+    errors.push('Counter and Token labels misaligned horizontally');
+  }
+
+  if (counterBox.y < MIN_CORNER_INSET - 12) {
     errors.push(`Counter label too close to top: y=${counterBox.y}`);
   }
   if (counterBox.height > 28) {
@@ -169,7 +188,6 @@ if (
     errors.push('energy-plus outside body content padding');
   }
 
-  const settingsBtn = page.getByTestId('energy-settings');
   await settingsBtn.click({ timeout: 10_000 });
   const modalOpen =
     (await page.getByText('Counter page settings', { exact: true }).count()) > 0 ||

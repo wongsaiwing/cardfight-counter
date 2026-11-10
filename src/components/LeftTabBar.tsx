@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { sideMenuTabLabelInset, useDisplayGutter } from '../layout/display-gutter';
+import { shellHeaderBandCenterY, sideMenuTabLabelInset, useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
 
@@ -21,9 +21,14 @@ interface LeftTabBarProps {
  * 左欄上下各半：寬度跟畫面比例，唔用固定 px。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
-  const { s } = useUiScale();
+  const { s, touch } = useUiScale();
   const gutter = useDisplayGutter();
   const labelInset = useMemo(() => sideMenuTabLabelInset(gutter, s(spacing.sm)), [gutter, s]);
+  const headerBandCenterY = useMemo(
+    () => shellHeaderBandCenterY(gutter, s(spacing.sm), touch(52)),
+    [gutter, s, touch],
+  );
+  const labelLineHeight = s(20);
 
   const styles = useMemo(
     () =>
@@ -34,30 +39,18 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           width: '100%',
           height: '100%',
           flexDirection: 'column',
+          position: 'relative',
         },
         half: {
           flexGrow: 1,
           flexShrink: 0,
           flexBasis: 0,
           alignSelf: 'stretch',
-          flexDirection: 'column',
-          alignItems: 'stretch',
-          justifyContent: 'space-between',
-          paddingHorizontal: labelInset,
+          justifyContent: 'center',
+          alignItems: 'center',
+          position: 'relative',
           minHeight: 0,
-          overflow: 'hidden',
-        },
-        /** 橫向時鏡頭孔在左欄中線。Counter 字靠頂角，Token 字靠底角。 */
-        halfTop: {
-          paddingTop: labelInset,
-          paddingBottom: s(spacing.sm),
-        },
-        halfBottom: {
-          paddingTop: s(spacing.sm),
-          paddingBottom: labelInset,
-        },
-        iconWrap: {
-          alignSelf: 'center',
+          overflow: 'visible',
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -81,10 +74,21 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           color: colors.bg,
         },
         label: {
+          position: 'absolute',
+          left: labelInset,
+          right: labelInset,
           fontSize: s(15),
           fontWeight: '800',
-          textAlign: 'center',
-          width: '100%',
+          textAlign: 'left',
+          lineHeight: labelLineHeight,
+          height: labelLineHeight,
+          zIndex: 1,
+        },
+        labelTop: {
+          top: headerBandCenterY - labelLineHeight / 2,
+        },
+        labelBottom: {
+          bottom: headerBandCenterY - labelLineHeight / 2,
         },
         labelIdle: {
           color: colors.textDim,
@@ -96,7 +100,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [labelInset, s],
+    [headerBandCenterY, labelInset, labelLineHeight, s],
   );
 
   return (
@@ -106,16 +110,6 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         const isLast = index === items.length - 1;
         const pinToStart = index === 0 && !isLast;
         const pinToEnd = isLast && index !== 0;
-        const label = (
-          <Text
-            testID={`rail-tab-label-${item.key}`}
-            style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-          >
-            {item.label}
-          </Text>
-        );
         const icon = (
           <Text style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}>{item.icon}</Text>
         );
@@ -129,24 +123,26 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
             onPress={() => onChange(item.key)}
             style={({ pressed }) => [
               styles.half,
-              pinToStart && styles.halfTop,
-              pinToEnd && styles.halfBottom,
               !isLast && styles.halfDivider,
               isActive ? styles.halfActive : styles.halfIdle,
               pressed && styles.pressed,
             ]}
           >
-            {pinToStart ? (
-              <>
-                {label}
-                <View style={styles.iconWrap}>{icon}</View>
-              </>
-            ) : (
-              <>
-                <View style={styles.iconWrap}>{icon}</View>
-                {label}
-              </>
-            )}
+            {icon}
+            <Text
+              testID={`rail-tab-label-${item.key}`}
+              pointerEvents="none"
+              style={[
+                styles.label,
+                pinToStart && styles.labelTop,
+                pinToEnd && styles.labelBottom,
+                isActive ? styles.labelActive : styles.labelIdle,
+              ]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {item.label}
+            </Text>
           </Pressable>
         );
       })}
