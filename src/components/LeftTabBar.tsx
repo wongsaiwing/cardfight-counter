@@ -38,21 +38,29 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           paddingHorizontal: s(spacing.xs),
         },
         half: {
-          flex: 1,
+          flexGrow: 1,
+          flexShrink: 1,
+          flexBasis: '50%',
+          maxHeight: '50%',
+          flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
-          gap: s(spacing.xs),
           paddingHorizontal: s(spacing.xs),
           minHeight: 0,
+          overflow: 'hidden',
         },
-        /** 橫向時鏡頭孔在左欄中線。Counter 字靠這格頂端，Token 字靠這格底端。 */
-        halfPinStart: {
-          justifyContent: 'flex-start',
+        /** 橫向時鏡頭孔在左欄中線。Counter 字靠頂角，Token 字靠底角；圖示佔滿半格中部。 */
+        halfTop: {
           paddingTop: labelInset,
         },
-        halfPinEnd: {
-          justifyContent: 'flex-end',
+        halfBottom: {
           paddingBottom: labelInset,
+        },
+        iconSlot: {
+          flex: 1,
+          alignSelf: 'stretch',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 0,
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -117,14 +125,15 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         return (
           <Pressable
             key={item.key}
+            testID={`rail-tab-${item.key}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={item.label}
             onPress={() => onChange(item.key)}
             style={({ pressed }) => [
               styles.half,
-              pinToStart && styles.halfPinStart,
-              pinToEnd && styles.halfPinEnd,
+              pinToStart && styles.halfTop,
+              pinToEnd && styles.halfBottom,
               !isLast && styles.halfDivider,
               isActive ? styles.halfActive : styles.halfIdle,
               pressed && styles.pressed,
@@ -133,11 +142,11 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
             {pinToStart ? (
               <>
                 {label}
-                {icon}
+                <View style={styles.iconSlot}>{icon}</View>
               </>
             ) : (
               <>
-                {icon}
+                <View style={styles.iconSlot}>{icon}</View>
                 {label}
               </>
             )}

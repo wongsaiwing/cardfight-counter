@@ -66,10 +66,24 @@ if (
     );
   }
   const halfHeight = railBox.height / 2;
-  const firstTab = page.getByRole('tab').first();
-  const counterTab = await firstTab.boundingBox();
-  if (counterTab && Math.abs(counterTab.height - halfHeight) > 6) {
-    errors.push(`Counter tab not half menu: tabH=${counterTab.height} half=${halfHeight}`);
+  const counterTab = await page.getByTestId('rail-tab-energy').boundingBox();
+  const tokenTab = await page.getByTestId('rail-tab-tokens').boundingBox();
+  for (const [name, tab] of [
+    ['Counter', counterTab],
+    ['Token', tokenTab],
+  ]) {
+    if (!tab) {
+      errors.push(`${name} tab missing bounding box`);
+      continue;
+    }
+    if (Math.abs(tab.height - halfHeight) > 3) {
+      errors.push(`${name} tab height not half menu: tabH=${tab.height} half=${halfHeight}`);
+    }
+  }
+  if (counterTab && tokenTab && Math.abs(counterTab.height - tokenTab.height) > 3) {
+    errors.push(
+      `menu tabs unequal: counterH=${counterTab.height} tokenH=${tokenTab.height}`,
+    );
   }
 
   if (Math.abs(bodyBox.x - menuBox.width) > 4) {
