@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
+import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
 import { useUiScale } from '../layout/ui-scale';
 import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
+import { confirmResetToZero } from '../utils/confirm-reset';
 
 /** 自訂計數頁：字級／間距隨安全區寬度縮放，版面 flex 貼滿右欄。 */
 export function EnergyScreen() {
@@ -17,7 +19,17 @@ export function EnergyScreen() {
   const { s, touch } = useUiScale();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
+  const atCap = energy.energy >= maxEnergy;
+  const atZero = energy.energy <= 0;
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const handleResetEnergy = () => {
+    confirmResetToZero(
+      t,
+      t('common.resetEnergyMessage', { label: settings.energyPageLabel }),
+      resetEnergy,
+    );
+  };
 
   const styles = useMemo(
     () =>
@@ -54,10 +66,10 @@ export function EnergyScreen() {
         pageTitle: {
           flex: 1,
           minWidth: 0,
-          color: colors.textDim,
-          fontSize: s(14),
+          color: colors.text,
+          fontSize: s(17),
           fontWeight: '800',
-          letterSpacing: s(6),
+          letterSpacing: 0,
         },
         smallBtn: {
           minHeight: touch(52),
@@ -103,7 +115,13 @@ export function EnergyScreen() {
           fontVariant: ['tabular-nums'],
         },
         numberFull: {
-          color: colors.accent,
+          color: colors.textDim,
+        },
+        fullBadge: {
+          color: colors.textDim,
+          fontSize: s(17),
+          fontWeight: '800',
+          textTransform: 'uppercase',
         },
         cap: {
           color: colors.textDim,
@@ -153,6 +171,13 @@ export function EnergyScreen() {
           fontSize: s(36),
           fontWeight: '800',
         },
+        stepTextDisabled: {
+          color: colors.textDim,
+        },
+        stepBtnDisabled: {
+          opacity: 0.35,
+          backgroundColor: colors.disabled,
+        },
         pressed: {
           opacity: 0.6,
         },
@@ -168,17 +193,17 @@ export function EnergyScreen() {
         </Text>
         <View style={styles.headerActions}>
           <CounterButton
-            label="↺"
+            label={toolbarGlyph.reset}
             variant="ghost"
             testID="energy-reset"
             accessibilityLabel={t('energy.resetA11y')}
             disabled={energy.energy === 0}
-            onPress={resetEnergy}
+            onPress={handleResetEnergy}
             style={styles.smallBtn}
             compact
           />
           <CounterButton
-            label="⚙"
+            label={toolbarGlyph.settings}
             variant="ghost"
             testID="energy-settings"
             accessibilityLabel={t('energy.settingsA11y')}
@@ -193,12 +218,17 @@ export function EnergyScreen() {
           <View style={styles.center}>
             <View style={styles.numberRow}>
               <Text
-                style={[styles.number, energy.energy >= maxEnergy && styles.numberFull]}
+                style={[styles.number, atCap && styles.numberFull]}
                 adjustsFontSizeToFit
                 numberOfLines={1}
               >
                 {energy.energy}
               </Text>
+              {atCap ? (
+                <Text style={styles.fullBadge} numberOfLines={1}>
+                  {t('energy.full')}
+                </Text>
+              ) : null}
               <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
                 / {maxEnergy}
               </Text>
@@ -211,20 +241,32 @@ export function EnergyScreen() {
             <Pressable
               testID="energy-plus"
               accessibilityRole="button"
+              accessibilityState={{ disabled: atCap }}
               accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
+              disabled={atCap}
               onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
-              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.stepBtn,
+                atCap && styles.stepBtnDisabled,
+                pressed && !atCap && styles.pressed,
+              ]}
             >
-              <Text style={styles.stepText}>＋</Text>
+              <Text style={[styles.stepText, atCap && styles.stepTextDisabled]}>＋</Text>
             </Pressable>
             <Pressable
               testID="energy-minus"
               accessibilityRole="button"
+              accessibilityState={{ disabled: atZero }}
               accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
+              disabled={atZero}
               onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
-              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.stepBtn,
+                atZero && styles.stepBtnDisabled,
+                pressed && !atZero && styles.pressed,
+              ]}
             >
-              <Text style={styles.stepText}>−</Text>
+              <Text style={[styles.stepText, atZero && styles.stepTextDisabled]}>−</Text>
             </Pressable>
           </View>
         </View>

@@ -1,4 +1,11 @@
 export const en = {
+  common: {
+    resetTitle: 'Reset to 0?',
+    resetEnergyMessage: '{{label}} will go back to 0.',
+    resetTokensMessage: 'All token counts in this preset will go back to 0.',
+    resetConfirm: 'Reset',
+    cancel: 'Cancel',
+  },
   tab: {
     tokens: 'Token',
   },
@@ -7,6 +14,7 @@ export const en = {
     settingsA11y: 'Settings',
     incrementA11y: '{{label}} increase',
     decrementA11y: '{{label}} decrease',
+    full: 'Full',
   },
   energySettings: {
     title: 'Counter page settings',

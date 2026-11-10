@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
-import { TokenEditIcon } from '../components/TokenEditIcon';
+import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
@@ -11,6 +11,7 @@ import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
+import { confirmResetToZero } from '../utils/confirm-reset';
 import { buildTokenGridRows } from './token-grid';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
@@ -34,6 +35,10 @@ export function TokensPanel() {
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
+
+  const handleResetTokenCounts = () => {
+    confirmResetToZero(t, t('common.resetTokensMessage'), resetTokenCounts);
+  };
 
   const styles = useMemo(
     () =>
@@ -69,10 +74,10 @@ export function TokensPanel() {
           gap: s(spacing.sm),
         },
         pageTitle: {
-          color: colors.textDim,
-          fontSize: s(14),
+          color: colors.text,
+          fontSize: s(17),
           fontWeight: '800',
-          letterSpacing: s(6),
+          letterSpacing: 0,
           flexShrink: 0,
         },
         presetChip: {
@@ -176,17 +181,17 @@ export function TokensPanel() {
         </View>
         <View style={styles.headerActions}>
           <CounterButton
-            label="↺"
+            label={toolbarGlyph.reset}
             variant="ghost"
             testID="token-reset"
             accessibilityLabel={t('token.resetA11y')}
             disabled={countsAllZero}
-            onPress={resetTokenCounts}
+            onPress={handleResetTokenCounts}
             style={styles.smallBtn}
             compact
           />
           <CounterButton
-            icon={<TokenEditIcon done={editMode} onPrimary={editMode} />}
+            label={editMode ? toolbarGlyph.done : toolbarGlyph.edit}
             variant={editMode ? 'primary' : 'ghost'}
             testID="token-edit"
             accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}

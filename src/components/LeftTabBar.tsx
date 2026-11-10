@@ -7,7 +7,7 @@ import { colors, spacing } from '../theme';
 export interface LeftTabItem {
   key: string;
   label: string;
-  emoji: string;
+  icon: string;
 }
 
 interface LeftTabBarProps {
@@ -44,6 +44,15 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           paddingHorizontal: s(spacing.sm),
           minHeight: 0,
         },
+        /** 橫向時鏡頭孔在左欄中線。Counter 字靠這格頂端，Token 字靠這格底端。 */
+        halfPinStart: {
+          justifyContent: 'flex-start',
+          paddingTop: s(spacing.sm),
+        },
+        halfPinEnd: {
+          justifyContent: 'flex-end',
+          paddingBottom: s(spacing.sm),
+        },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: colors.border,
@@ -54,8 +63,16 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         halfActive: {
           backgroundColor: colors.accent,
         },
-        emoji: {
-          fontSize: s(32),
+        icon: {
+          color: colors.text,
+          fontSize: s(28),
+          fontWeight: '600',
+        },
+        iconIdle: {
+          color: colors.textDim,
+        },
+        iconActive: {
+          color: colors.bg,
         },
         label: {
           fontSize: s(17),
@@ -80,6 +97,21 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
       {items.map((item, index) => {
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
+        const pinToStart = index === 0 && !isLast;
+        const pinToEnd = isLast && index !== 0;
+        const label = (
+          <Text
+            style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {item.label}
+          </Text>
+        );
+        const icon = (
+          <Text style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}>{item.icon}</Text>
+        );
         return (
           <Pressable
             key={item.key}
@@ -89,20 +121,24 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
             onPress={() => onChange(item.key)}
             style={({ pressed }) => [
               styles.half,
+              pinToStart && styles.halfPinStart,
+              pinToEnd && styles.halfPinEnd,
               !isLast && styles.halfDivider,
               isActive ? styles.halfActive : styles.halfIdle,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.emoji}>{item.emoji}</Text>
-            <Text
-              style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
-            >
-              {item.label}
-            </Text>
+            {pinToStart ? (
+              <>
+                {label}
+                {icon}
+              </>
+            ) : (
+              <>
+                {icon}
+                {label}
+              </>
+            )}
           </Pressable>
         );
       })}

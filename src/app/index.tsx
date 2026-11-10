@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
+import { tabGlyph } from '../components/toolbar-glyphs';
 import { UiScaleProvider } from '../layout/ui-scale';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
@@ -22,14 +22,14 @@ export default function HomeShell() {
 
   const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
     () => [
-      { key: 'energy', label: settings.energyPageLabel, emoji: '⚡︎' },
-      { key: 'tokens', label: t('tab.tokens'), emoji: '✚' },
+      { key: 'energy', label: settings.energyPageLabel, icon: tabGlyph.energy },
+      { key: 'tokens', label: t('tab.tokens'), icon: tabGlyph.tokens },
     ],
     [settings.energyPageLabel, t],
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+    <View style={styles.safe}>
       <UiScaleProvider>
         <View style={styles.row}>
           <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
@@ -38,7 +38,7 @@ export default function HomeShell() {
           </View>
         </View>
       </UiScaleProvider>
-    </SafeAreaView>
+    </View>
   );
 }
 

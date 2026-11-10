@@ -7,9 +7,9 @@ export const colors = {
   bg: '#000000',
   surface: '#101010',
   surfaceAlt: '#1c1c1c',
-  border: '#2f2f2f',
+  border: '#48484a',
   text: '#ffffff',
-  textDim: '#8f8f8f',
+  textDim: '#a1a1a6',
   /** 重點色（主按鈕背景、進度條、啟用中 Tab）——白色 */
   accent: '#ffffff',
   accentSoft: '#262626',
