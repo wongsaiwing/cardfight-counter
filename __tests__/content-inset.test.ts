@@ -14,6 +14,7 @@ describe('content inset invariants', () => {
     top: 56,
     headerActionsReserve: 200,
     stepperColumnWidth: 80,
+    headerBandHeight: 56,
     textLeading: TEXT_CORNER_INSET_PT,
     textTop: TEXT_CORNER_INSET_PT,
   };

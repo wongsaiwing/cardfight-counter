@@ -31,6 +31,8 @@ export type DisplayGutter = {
   headerActionsReserve: number;
   /** Reserved width for the right stepper column (counter stage uses this as end padding). */
   stepperColumnWidth: number;
+  /** Top toolbar row height (reset / settings); stepper column starts below this band. */
+  headerBandHeight: number;
   /** Extra margin on text blocks (titles / number row) inside the inset. */
   textLeading: number;
   textTop: number;
@@ -45,6 +47,7 @@ export function useDisplayGutter(): DisplayGutter {
 
   return useMemo(() => {
     const stepperWidth = touch(80);
+    const headerBandHeight = touch(52) + s(spacing.xs);
     const headerActionsReserve = touch(52) * 2 + s(spacing.sm) * 2 + s(spacing.lg) * 4;
     return {
       leading: edge + insets.left + cameraLead + textPad,
@@ -52,6 +55,7 @@ export function useDisplayGutter(): DisplayGutter {
       top: edge + insets.top + textPad,
       headerActionsReserve,
       stepperColumnWidth: stepperWidth,
+      headerBandHeight,
       textLeading: textPad,
       textTop: textPad,
     };

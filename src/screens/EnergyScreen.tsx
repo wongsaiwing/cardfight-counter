@@ -64,7 +64,7 @@ export function EnergyScreen() {
           justifyContent: 'space-between',
           gap: s(spacing.sm),
           paddingLeft: 0,
-          paddingRight: 0,
+          paddingRight: gutter.stepperColumnWidth + s(spacing.sm),
           paddingTop: 0,
           paddingBottom: s(spacing.xs),
           minHeight: touch(52),
@@ -106,7 +106,7 @@ export function EnergyScreen() {
         stepperCol: {
           position: 'absolute',
           right: s(spacing.sm),
-          top: 0,
+          top: gutter.headerBandHeight,
           bottom: 0,
           zIndex: 2,
           pointerEvents: 'box-none',
@@ -196,6 +196,7 @@ export function EnergyScreen() {
       }),
     [
       gutter.headerActionsReserve,
+      gutter.headerBandHeight,
       gutter.stepperColumnWidth,
       gutter.textLeading,
       s,
