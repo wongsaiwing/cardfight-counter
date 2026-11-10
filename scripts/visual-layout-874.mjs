@@ -5,6 +5,7 @@ const VW = 874;
 const VH = 402;
 const MIN_CORNER_INSET = 20;
 const CENTER_TOLERANCE = 36;
+const V_CENTER_TOLERANCE = 28;
 const BODY_PAD = 32;
 
 const browser = await chromium.launch();
@@ -85,6 +86,20 @@ if (
       `menu tabs unequal: counterH=${counterTab.height} tokenH=${tokenTab.height}`,
     );
   }
+  if (counterTab && Math.abs(counterTab.x - railBox.x) > 3) {
+    errors.push(`Counter tab not flush with rail: tabX=${counterTab.x} railX=${railBox.x}`);
+  }
+  if (counterTab && Math.abs(counterTab.width - railBox.width) > 3) {
+    errors.push(
+      `Counter tab must fill rail width: tabW=${counterTab.width} railW=${railBox.width}`,
+    );
+  }
+  if (counterTab && Math.abs(counterTab.y - railBox.y) > 3) {
+    errors.push(`Counter tab must start at rail top: tabY=${counterTab.y} railY=${railBox.y}`);
+  }
+  if (tokenTab && Math.abs(tokenTab.y + tokenTab.height - (railBox.y + railBox.height)) > 3) {
+    errors.push('Token tab must end at rail bottom');
+  }
 
   if (Math.abs(bodyBox.x - menuBox.width) > 4) {
     errors.push(`body-layer should abut menu: bodyX=${bodyBox.x} menuW=${menuBox.width}`);
@@ -101,6 +116,22 @@ if (
   if (Math.abs(digitCenterX - contentCenterX) > CENTER_TOLERANCE) {
     errors.push(
       `Energy digit off center in body content: digitCenterX=${digitCenterX.toFixed(1)} contentCenterX=${contentCenterX.toFixed(1)}`,
+    );
+  }
+
+  const bodyCenterY = bodyBox.y + bodyBox.height / 2;
+  const digitCenterY = digitBox.y + digitBox.height / 2;
+  if (Math.abs(digitCenterY - bodyCenterY) > V_CENTER_TOLERANCE) {
+    errors.push(
+      `Energy digit off vertical center in body: digitCenterY=${digitCenterY.toFixed(1)} bodyCenterY=${bodyCenterY.toFixed(1)}`,
+    );
+  }
+
+  const stage = page.getByTestId('energy-stage');
+  const stageBox = await stage.boundingBox();
+  if (stageBox && Math.abs(stageBox.height - contentBox.height) > 8) {
+    errors.push(
+      `energy stage should span body content height: stageH=${stageBox.height} contentH=${contentBox.height}`,
     );
   }
 

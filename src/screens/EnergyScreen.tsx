@@ -50,8 +50,14 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           minHeight: 0,
           minWidth: 0,
+          position: 'relative',
         },
         header: {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 2,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -61,8 +67,15 @@ export function EnergyScreen() {
           paddingTop: 0,
           paddingBottom: s(spacing.xs),
           minHeight: touch(52),
-          alignSelf: 'stretch',
-          width: '100%',
+        },
+        counterStage: {
+          ...StyleSheet.absoluteFill,
+          zIndex: 0,
+        },
+        centerCluster: {
+          ...StyleSheet.absoluteFill,
+          alignItems: 'center',
+          justifyContent: 'center',
         },
         headerActions: {
           flexDirection: 'row',
@@ -87,23 +100,12 @@ export function EnergyScreen() {
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
         },
-        body: {
-          flex: 1,
-          alignSelf: 'stretch',
-          width: '100%',
-          minHeight: 0,
-          position: 'relative',
-        },
-        counterStage: {
-          ...StyleSheet.absoluteFill,
-          alignItems: 'center',
-          justifyContent: 'center',
-        },
         stepperCol: {
           position: 'absolute',
           right: s(spacing.sm),
           top: 0,
           bottom: 0,
+          zIndex: 2,
           width: gutter.stepperColumnWidth,
           maxWidth: '22%',
           minWidth: touch(56),
@@ -144,12 +146,14 @@ export function EnergyScreen() {
           fontWeight: '700',
         },
         barTrack: {
+          position: 'absolute',
+          bottom: s(spacing.lg),
+          left: '29%',
           width: '42%',
           height: s(8),
           borderRadius: s(4),
           backgroundColor: colors.surfaceAlt,
           overflow: 'hidden',
-          marginTop: s(spacing.md),
         },
         barFill: {
           height: '100%',
@@ -197,6 +201,33 @@ export function EnergyScreen() {
   return (
     <View style={styles.safe}>
       <View style={styles.inset}>
+      <View style={styles.counterStage} pointerEvents="box-none" testID="energy-stage">
+        <View style={styles.centerCluster}>
+          <View style={styles.numberStack}>
+            <Text
+              testID="energy-digit"
+              style={[styles.number, atCap && styles.numberFull]}
+              adjustsFontSizeToFit
+              numberOfLines={1}
+            >
+              {energy.energy}
+            </Text>
+            <View style={styles.capRow}>
+              {atCap ? (
+                <Text style={styles.fullBadge} numberOfLines={1}>
+                  {t('energy.full')}
+                </Text>
+              ) : null}
+              <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
+                / {maxEnergy}
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.barTrack}>
+          <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
+        </View>
+      </View>
       <View style={styles.header}>
         <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>
           {settings.energyPageLabel}
@@ -223,64 +254,37 @@ export function EnergyScreen() {
           />
         </View>
       </View>
-      <View style={styles.body}>
-        <View style={styles.counterStage} pointerEvents="box-none">
-          <View style={styles.numberStack}>
-            <Text
-              testID="energy-digit"
-              style={[styles.number, atCap && styles.numberFull]}
-              adjustsFontSizeToFit
-              numberOfLines={1}
-            >
-              {energy.energy}
-            </Text>
-            <View style={styles.capRow}>
-              {atCap ? (
-                <Text style={styles.fullBadge} numberOfLines={1}>
-                  {t('energy.full')}
-                </Text>
-              ) : null}
-              <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
-                / {maxEnergy}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.barTrack}>
-            <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
-          </View>
-        </View>
-        <View style={styles.stepperCol}>
-            <Pressable
-              testID="energy-plus"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: atCap }}
-              accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
-              disabled={atCap}
-              onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
-              style={({ pressed }) => [
-                styles.stepBtn,
-                atCap && styles.stepBtnDisabled,
-                pressed && !atCap && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.stepText, atCap && styles.stepTextDisabled]}>＋</Text>
-            </Pressable>
-            <Pressable
-              testID="energy-minus"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: atZero }}
-              accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
-              disabled={atZero}
-              onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
-              style={({ pressed }) => [
-                styles.stepBtn,
-                atZero && styles.stepBtnDisabled,
-                pressed && !atZero && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.stepText, atZero && styles.stepTextDisabled]}>−</Text>
-            </Pressable>
-        </View>
+      <View style={styles.stepperCol}>
+        <Pressable
+          testID="energy-plus"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: atCap }}
+          accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
+          disabled={atCap}
+          onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
+          style={({ pressed }) => [
+            styles.stepBtn,
+            atCap && styles.stepBtnDisabled,
+            pressed && !atCap && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.stepText, atCap && styles.stepTextDisabled]}>＋</Text>
+        </Pressable>
+        <Pressable
+          testID="energy-minus"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: atZero }}
+          accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
+          disabled={atZero}
+          onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
+          style={({ pressed }) => [
+            styles.stepBtn,
+            atZero && styles.stepBtnDisabled,
+            pressed && !atZero && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.stepText, atZero && styles.stepTextDisabled]}>−</Text>
+        </Pressable>
       </View>
       </View>
 

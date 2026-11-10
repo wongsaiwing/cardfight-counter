@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     alignSelf: 'stretch',
     minHeight: 0,
+    height: '100%',
     overflow: 'hidden',
   },
   bodyLayer: {
