@@ -157,6 +157,15 @@ if (
   if (plusBox && plusBox.x + plusBox.width > contentRight + 1) {
     errors.push('energy-plus outside body content padding');
   }
+
+  const settingsBtn = page.getByTestId('energy-settings');
+  await settingsBtn.click({ timeout: 10_000 });
+  const modalOpen =
+    (await page.getByText('Counter page settings', { exact: true }).count()) > 0 ||
+    (await page.getByText('計數頁設定', { exact: true }).count()) > 0;
+  if (!modalOpen) {
+    errors.push('energy-settings click did not open settings modal');
+  }
 }
 
 await browser.close();

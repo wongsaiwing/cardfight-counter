@@ -57,7 +57,8 @@ export function EnergyScreen() {
           top: 0,
           left: 0,
           right: 0,
-          zIndex: 2,
+          zIndex: 10,
+          pointerEvents: 'box-none',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -76,12 +77,14 @@ export function EnergyScreen() {
           ...StyleSheet.absoluteFill,
           alignItems: 'center',
           justifyContent: 'center',
+          pointerEvents: 'box-none',
         },
         headerActions: {
           flexDirection: 'row',
           alignItems: 'center',
           gap: s(spacing.sm),
           flexShrink: 0,
+          pointerEvents: 'auto',
         },
         pageTitle: {
           flex: 1,
@@ -106,6 +109,7 @@ export function EnergyScreen() {
           top: 0,
           bottom: 0,
           zIndex: 2,
+          pointerEvents: 'box-none',
           width: gutter.stepperColumnWidth,
           maxWidth: '22%',
           minWidth: touch(56),
@@ -154,6 +158,7 @@ export function EnergyScreen() {
           borderRadius: s(4),
           backgroundColor: colors.surfaceAlt,
           overflow: 'hidden',
+          pointerEvents: 'none',
         },
         barFill: {
           height: '100%',
@@ -228,32 +233,6 @@ export function EnergyScreen() {
           <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
         </View>
       </View>
-      <View style={styles.header}>
-        <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>
-          {settings.energyPageLabel}
-        </Text>
-        <View style={styles.headerActions}>
-          <CounterButton
-            label={toolbarGlyph.reset}
-            variant="ghost"
-            testID="energy-reset"
-            accessibilityLabel={t('energy.resetA11y')}
-            disabled={energy.energy === 0}
-            onPress={handleResetEnergy}
-            style={styles.smallBtn}
-            compact
-          />
-          <CounterButton
-            label={toolbarGlyph.settings}
-            variant="ghost"
-            testID="energy-settings"
-            accessibilityLabel={t('energy.settingsA11y')}
-            onPress={() => setSettingsOpen(true)}
-            style={styles.smallBtn}
-            compact
-          />
-        </View>
-      </View>
       <View style={styles.stepperCol}>
         <Pressable
           testID="energy-plus"
@@ -285,6 +264,32 @@ export function EnergyScreen() {
         >
           <Text style={[styles.stepText, atZero && styles.stepTextDisabled]}>−</Text>
         </Pressable>
+      </View>
+      <View style={styles.header}>
+        <Text style={styles.pageTitle} pointerEvents="none" numberOfLines={1} adjustsFontSizeToFit>
+          {settings.energyPageLabel}
+        </Text>
+        <View style={styles.headerActions}>
+          <CounterButton
+            label={toolbarGlyph.reset}
+            variant="ghost"
+            testID="energy-reset"
+            accessibilityLabel={t('energy.resetA11y')}
+            disabled={energy.energy === 0}
+            onPress={handleResetEnergy}
+            style={styles.smallBtn}
+            compact
+          />
+          <CounterButton
+            label={toolbarGlyph.settings}
+            variant="ghost"
+            testID="energy-settings"
+            accessibilityLabel={t('energy.settingsA11y')}
+            onPress={() => setSettingsOpen(true)}
+            style={styles.smallBtn}
+            compact
+          />
+        </View>
       </View>
       </View>
 
