@@ -1,19 +1,38 @@
-/* Web 預覽：唔顯示捲軸，版面固定一屏 */
+/*
+ * Web: full viewport (no letterbox). Layout authored against iPhone CSS 874×402 pt
+ * (2622×1206 @3x). Not 2556×1179.
+ */
+:root {
+  --iphone-css-width: 874;
+  --iphone-css-height: 402;
+  --iphone-css-aspect: 2.1741293532338308; /* 874 / 402 */
+}
+
 html,
 body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   margin: 0;
+  padding: 0;
   overflow: hidden;
   overscroll-behavior: none;
   background-color: #000000;
 }
 
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  min-height: 100dvh;
+}
+
 #root {
   display: flex;
   flex-direction: column;
-  width: 100%;
   height: 100%;
+  height: 100dvh;
   min-height: 0;
   overflow: hidden;
 }

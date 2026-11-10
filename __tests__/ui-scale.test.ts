@@ -1,4 +1,10 @@
 import {
+  LANDSCAPE_CSS_HEIGHT,
+  LANDSCAPE_CSS_WIDTH,
+  LANDSCAPE_PHYSICAL_HEIGHT,
+  LANDSCAPE_PHYSICAL_WIDTH,
+} from '../src/layout/landscape-aspect';
+import {
   LANDSCAPE_ASPECT_RATIO,
   MIN_TOUCH_TARGET,
   computeUiScale,
@@ -8,8 +14,20 @@ import {
 } from '../src/layout/ui-scale';
 
 describe('ui scale', () => {
-  test('橫向比例常數同 2622/1206 一致', () => {
-    expect(LANDSCAPE_ASPECT_RATIO).toBeCloseTo(2622 / 1206, 5);
+  test('橫向比例常數同 874/402（CSS）一致', () => {
+    expect(LANDSCAPE_CSS_WIDTH).toBe(874);
+    expect(LANDSCAPE_CSS_HEIGHT).toBe(402);
+    expect(LANDSCAPE_ASPECT_RATIO).toBeCloseTo(874 / 402, 5);
+    expect(LANDSCAPE_PHYSICAL_WIDTH / LANDSCAPE_PHYSICAL_HEIGHT).toBeCloseTo(
+      LANDSCAPE_ASPECT_RATIO,
+      5,
+    );
+    expect(LANDSCAPE_PHYSICAL_WIDTH / 3).toBe(LANDSCAPE_CSS_WIDTH);
+    expect(LANDSCAPE_PHYSICAL_HEIGHT / 3).toBe(LANDSCAPE_CSS_HEIGHT);
+  });
+
+  test('874×402 CSS 參考視窗比例為 1', () => {
+    expect(computeUiScale(LANDSCAPE_CSS_WIDTH, LANDSCAPE_CSS_HEIGHT)).toBeCloseTo(1, 5);
   });
 
   test('縮放細過 1 時點按區唔細過 44 pt', () => {

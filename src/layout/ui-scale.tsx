@@ -8,7 +8,11 @@ import {
 } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 
-import { LANDSCAPE_ASPECT_RATIO } from './landscape-aspect';
+import {
+  LANDSCAPE_ASPECT_RATIO,
+  LANDSCAPE_CSS_HEIGHT,
+  LANDSCAPE_CSS_WIDTH,
+} from './landscape-aspect';
 
 /** HIG 建議最小點按區（pt）；縮放後唔會細過呢個數。 */
 export const MIN_TOUCH_TARGET = 44;
@@ -33,19 +37,19 @@ export function landscapeContentSize(
 }
 
 /**
- * 字級／間距比例：依實際安全區寬度相對於「高度 × 橫向比例」；唔鎖固定設計框。
- * 版面 flex 用 onLayout 量到嘅實際寬高，唔縮放視窗。
+ * 字級／間距比例：實測寬度相對 874×402 CSS 參考（= 2622×1206 @3x）。
+ * 版面 flex 鋪滿真實視窗，唔置中設備框、唔 letterbox。
  */
 export function computeUiScale(contentWidth: number, contentHeight: number): number {
   const { width, height } = landscapeContentSize(contentWidth, contentHeight);
   if (width <= 0 || height <= 0) {
     return 1;
   }
-  const widthAtAspect = height * LANDSCAPE_ASPECT_RATIO;
-  if (widthAtAspect <= 0) {
+  const refWidthAtHeight = (height / LANDSCAPE_CSS_HEIGHT) * LANDSCAPE_CSS_WIDTH;
+  if (refWidthAtHeight <= 0) {
     return 1;
   }
-  return width / widthAtAspect;
+  return width / refWidthAtHeight;
 }
 
 interface UiScaleContextValue {
