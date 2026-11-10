@@ -11,15 +11,15 @@ await page.goto(URL, { waitUntil: 'networkidle', timeout: 120_000 });
 const counterLabel = page.getByTestId('rail-tab-label-energy');
 const tokenLabel = page.getByTestId('rail-tab-label-tokens');
 const energyDigit = page.getByTestId('energy-digit');
-const rail = page.getByTestId('left-tab-rail');
+const bodyLayer = page.getByTestId('body-layer');
 
 const counterBox = await counterLabel.boundingBox();
 const tokenBox = await tokenLabel.boundingBox();
 const digitBox = await energyDigit.boundingBox();
-const railBox = await rail.boundingBox();
+const bodyBox = await bodyLayer.boundingBox();
 
 const errors = [];
-if (!counterBox || !tokenBox || !digitBox || !railBox) {
+if (!counterBox || !tokenBox || !digitBox || !bodyBox) {
   errors.push('missing bounding boxes');
 } else {
   if (counterBox.y < MIN_CORNER_INSET) {
@@ -37,9 +37,7 @@ if (!counterBox || !tokenBox || !digitBox || !railBox) {
     errors.push(`Token label may wrap: height=${tokenBox.height}`);
   }
 
-  const contentLeft = railBox.x + railBox.width;
-  const contentWidth = 874 - contentLeft;
-  const contentCenterX = contentLeft + contentWidth / 2;
+  const contentCenterX = bodyBox.x + bodyBox.width / 2;
   const digitCenterX = digitBox.x + digitBox.width / 2;
   if (Math.abs(digitCenterX - contentCenterX) > CENTER_TOLERANCE) {
     errors.push(
@@ -49,7 +47,8 @@ if (!counterBox || !tokenBox || !digitBox || !railBox) {
 
   const plus = page.getByTestId('energy-plus');
   const plusBox = await plus.boundingBox();
-  if (!plusBox || plusBox.x + plusBox.width > 874 - 8) {
+  const bodyRight = bodyBox.x + bodyBox.width;
+  if (!plusBox || plusBox.x + plusBox.width > bodyRight - 8) {
     errors.push('energy-plus clipped on the right');
   }
 }

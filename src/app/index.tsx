@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { tabGlyph } from '../components/toolbar-glyphs';
-import { shellCornerInsets, useDisplayGutter } from '../layout/display-gutter';
+import { bodyShellInsets, sideMenuShellInsets, useDisplayGutter } from '../layout/display-gutter';
 import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
 import { spacing, colors } from '../theme';
 import { EnergyScreen } from '../screens/EnergyScreen';
@@ -49,23 +49,40 @@ function ShellRow({
 }) {
   const gutter = useDisplayGutter();
   const { s } = useUiScale();
-  const shellPad = useMemo(() => shellCornerInsets(gutter, s(spacing.sm)), [gutter, s]);
-  const rowStyle = useMemo(
+  const menuShell = useMemo(() => sideMenuShellInsets(gutter, s(spacing.sm)), [gutter, s]);
+  const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
+  const menuLayerStyle = useMemo(
     () => [
-      styles.row,
+      styles.menuLayer,
       {
-        paddingTop: shellPad.paddingTop,
-        paddingBottom: shellPad.paddingBottom,
-        paddingLeft: shellPad.paddingLeft,
+        flexBasis: '18%',
+        minWidth: s(100),
+        maxWidth: '24%',
+        paddingTop: menuShell.paddingTop,
+        paddingBottom: menuShell.paddingBottom,
+        paddingLeft: menuShell.paddingLeft,
       },
     ],
-    [shellPad.paddingBottom, shellPad.paddingLeft, shellPad.paddingTop],
+    [menuShell.paddingBottom, menuShell.paddingLeft, menuShell.paddingTop, s],
+  );
+  const bodyLayerStyle = useMemo(
+    () => [
+      styles.bodyLayer,
+      {
+        paddingTop: bodyShell.paddingTop,
+        paddingBottom: bodyShell.paddingBottom,
+        paddingRight: bodyShell.paddingRight,
+      },
+    ],
+    [bodyShell.paddingBottom, bodyShell.paddingRight, bodyShell.paddingTop],
   );
 
   return (
-    <View style={rowStyle}>
-      <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
-      <View style={styles.content}>
+    <View style={styles.row}>
+      <View style={menuLayerStyle} testID="side-menu-layer">
+        <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
+      </View>
+      <View style={bodyLayerStyle} testID="body-layer">
         {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
       </View>
     </View>
@@ -89,11 +106,19 @@ const styles = StyleSheet.create({
     minWidth: 0,
     overflow: 'hidden',
   },
-  content: {
+  menuLayer: {
+    flexGrow: 0,
+    flexShrink: 0,
+    alignSelf: 'stretch',
+    minHeight: 0,
+    overflow: 'hidden',
+  },
+  bodyLayer: {
     flex: 1,
     alignSelf: 'stretch',
     minHeight: 0,
     minWidth: 0,
     overflow: 'hidden',
+    backgroundColor: colors.bg,
   },
 });

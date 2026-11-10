@@ -28,13 +28,10 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
     () =>
       StyleSheet.create({
         rail: {
-          flexGrow: 0,
-          flexShrink: 0,
-          flexBasis: '18%',
-          minWidth: s(100),
-          maxWidth: '24%',
+          flex: 1,
           alignSelf: 'stretch',
-          height: '100%',
+          width: '100%',
+          minWidth: s(100),
           flexDirection: 'column',
           backgroundColor: colors.surface,
           paddingHorizontal: s(spacing.xs),

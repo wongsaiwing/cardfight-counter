@@ -1,8 +1,10 @@
 import {
   type DisplayGutter,
   TEXT_CORNER_INSET_PT,
+  bodyPaneContentPadding,
+  bodyShellInsets,
   counterStageContentPadding,
-  shellCornerInsets,
+  sideMenuShellInsets,
 } from '../src/layout/display-gutter';
 
 describe('content inset invariants', () => {
@@ -24,10 +26,23 @@ describe('content inset invariants', () => {
     expect(pad.paddingTop).toBe(gutter.textTop + sm);
   });
 
-  test('shell corner insets pad layout from display corners', () => {
-    const shell = shellCornerInsets(gutter, 8);
-    expect(shell.paddingTop).toBeGreaterThanOrEqual(24);
-    expect(shell.paddingBottom).toBe(shell.paddingTop);
-    expect(shell.paddingLeft).toBeGreaterThanOrEqual(24);
+  test('side menu and body shell insets pad each layer from display corners', () => {
+    const sm = 8;
+    const menu = sideMenuShellInsets(gutter, sm);
+    const body = bodyShellInsets(gutter, sm);
+    expect(menu.paddingTop).toBeGreaterThanOrEqual(24);
+    expect(menu.paddingBottom).toBe(menu.paddingTop);
+    expect(menu.paddingLeft).toBeGreaterThanOrEqual(24);
+    expect(body.paddingTop).toBe(menu.paddingTop);
+    expect(body.paddingBottom).toBe(menu.paddingTop);
+    expect(body.paddingRight).toBeGreaterThanOrEqual(24);
+  });
+
+  test('body pane content padding omits camera-leading', () => {
+    const sm = 8;
+    const pad = bodyPaneContentPadding(gutter, sm);
+    expect(pad.paddingLeft).toBe(gutter.textLeading + sm);
+    expect(pad.paddingRight).toBe(pad.paddingLeft);
+    expect(pad.paddingLeft).toBeLessThan(gutter.leading);
   });
 });

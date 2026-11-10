@@ -72,8 +72,8 @@ export function counterStageContentPadding(
   };
 }
 
-/** Screen shell: inset the whole layout from rounded corners (camera-left). */
-export function shellCornerInsets(
+/** Side menu layer: inset tab labels from display corners (camera-left). */
+export function sideMenuShellInsets(
   gutter: DisplayGutter,
   contentSm: number,
 ): { paddingTop: number; paddingBottom: number; paddingLeft: number } {
@@ -82,4 +82,37 @@ export function shellCornerInsets(
     paddingBottom: gutter.textTop + contentSm,
     paddingLeft: gutter.textLeading + contentSm,
   };
+}
+
+/** Body pane layer: vertical + trailing inset; leading edge is the menu divider. */
+export function bodyShellInsets(
+  gutter: DisplayGutter,
+  contentSm: number,
+): { paddingTop: number; paddingBottom: number; paddingRight: number } {
+  return {
+    paddingTop: gutter.textTop + contentSm,
+    paddingBottom: gutter.textTop + contentSm,
+    paddingRight: gutter.textLeading + contentSm,
+  };
+}
+
+/** Inner content inside the body pane (no camera-leading — menu owns the left edge). */
+export function bodyPaneContentPadding(
+  gutter: DisplayGutter,
+  contentSm: number,
+): { paddingLeft: number; paddingRight: number; paddingTop: number } {
+  const side = gutter.textLeading + contentSm;
+  return {
+    paddingLeft: side,
+    paddingRight: side,
+    paddingTop: contentSm,
+  };
+}
+
+/** @deprecated Use {@link sideMenuShellInsets} on the menu layer only. */
+export function shellCornerInsets(
+  gutter: DisplayGutter,
+  contentSm: number,
+): { paddingTop: number; paddingBottom: number; paddingLeft: number } {
+  return sideMenuShellInsets(gutter, contentSm);
 }

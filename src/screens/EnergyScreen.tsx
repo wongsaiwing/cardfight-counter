@@ -4,7 +4,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CounterButton } from '../components/CounterButton';
 import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
-import { counterStageContentPadding, useDisplayGutter } from '../layout/display-gutter';
+import {
+  bodyPaneContentPadding,
+  counterStageContentPadding,
+  useDisplayGutter,
+} from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
@@ -33,6 +37,7 @@ export function EnergyScreen() {
     );
   };
 
+  const bodyPad = useMemo(() => bodyPaneContentPadding(gutter, s(spacing.sm)), [gutter, s]);
   const counterPad = useMemo(
     () => counterStageContentPadding(gutter, s(spacing.sm)),
     [gutter, s],
@@ -48,7 +53,6 @@ export function EnergyScreen() {
           height: '100%',
           minHeight: 0,
           minWidth: 0,
-          backgroundColor: colors.bg,
           overflow: 'hidden',
         },
         inset: {
@@ -56,9 +60,9 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           minHeight: 0,
           minWidth: 0,
-          paddingLeft: gutter.leading,
-          paddingRight: gutter.trailing,
-          paddingTop: gutter.top,
+          paddingLeft: bodyPad.paddingLeft,
+          paddingRight: bodyPad.paddingRight,
+          paddingTop: bodyPad.paddingTop,
         },
         header: {
           flexDirection: 'row',
@@ -101,15 +105,28 @@ export function EnergyScreen() {
           alignSelf: 'stretch',
           width: '100%',
           minHeight: 0,
-          flexDirection: 'row',
-          alignItems: 'stretch',
+          position: 'relative',
         },
         counterStage: {
-          flex: 1,
-          minWidth: 0,
+          ...StyleSheet.absoluteFill,
           alignItems: 'center',
           justifyContent: 'center',
-          ...counterPad,
+          paddingLeft: counterPad.paddingLeft,
+          paddingRight: counterPad.paddingRight,
+          paddingTop: counterPad.paddingTop,
+          paddingBottom: counterPad.paddingBottom,
+        },
+        stepperCol: {
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: gutter.stepperColumnWidth,
+          maxWidth: '22%',
+          minWidth: touch(56),
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: s(spacing.md),
         },
         numberStack: {
           alignItems: 'center',
@@ -156,16 +173,6 @@ export function EnergyScreen() {
           borderRadius: s(4),
           backgroundColor: colors.accent,
         },
-        stepperCol: {
-          flexShrink: 0,
-          width: gutter.stepperColumnWidth,
-          maxWidth: '22%',
-          minWidth: touch(56),
-          alignSelf: 'stretch',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: s(spacing.md),
-        },
         stepBtn: {
           width: '100%',
           aspectRatio: 1,
@@ -196,12 +203,11 @@ export function EnergyScreen() {
         },
       }),
     [
+      bodyPad,
       counterPad,
       gutter.headerActionsReserve,
-      gutter.leading,
+      gutter.stepperColumnWidth,
       gutter.textLeading,
-      gutter.top,
-      gutter.trailing,
       s,
       touch,
     ],
