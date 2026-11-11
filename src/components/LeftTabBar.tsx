@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { sideMenuTabLabelInset, useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
 
@@ -18,12 +17,10 @@ interface LeftTabBarProps {
 }
 
 /**
- * 左欄上下各半：寬度跟畫面比例，唔用固定 px。
+ * 左欄上下各半。Counter／Token 字同圖示同一列，置中喺半格入面。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   const { s } = useUiScale();
-  const gutter = useDisplayGutter();
-  const labelInset = useMemo(() => sideMenuTabLabelInset(gutter, s(spacing.sm)), [gutter, s]);
 
   const styles = useMemo(
     () =>
@@ -45,13 +42,14 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           minHeight: 0,
           overflow: 'hidden',
         },
-        tabStack: {
+        tabBlock: {
           alignSelf: 'stretch',
           width: '100%',
+          flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'center',
-          gap: s(spacing.xs),
-          paddingHorizontal: labelInset,
+          justifyContent: 'flex-start',
+          gap: s(spacing.sm),
+          paddingHorizontal: s(spacing.md),
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -64,6 +62,8 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           backgroundColor: colors.accent,
         },
         icon: {
+          width: s(28),
+          textAlign: 'center',
           color: colors.text,
           fontSize: s(26),
           fontWeight: '600',
@@ -75,10 +75,10 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           color: colors.bg,
         },
         label: {
+          flexShrink: 1,
           fontSize: s(15),
           fontWeight: '800',
           textAlign: 'left',
-          alignSelf: 'stretch',
         },
         labelIdle: {
           color: colors.textDim,
@@ -90,7 +90,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [labelInset, s],
+    [s],
   );
 
   return (
@@ -98,9 +98,6 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
       {items.map((item, index) => {
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
-        const icon = (
-          <Text style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}>{item.icon}</Text>
-        );
         return (
           <Pressable
             key={item.key}
@@ -116,7 +113,13 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
               pressed && styles.pressed,
             ]}
           >
-            <View style={styles.tabStack} testID={`rail-tab-stack-${item.key}`}>
+            <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
+              <Text
+                testID={`rail-tab-icon-${item.key}`}
+                style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
+              >
+                {item.icon}
+              </Text>
               <Text
                 testID={`rail-tab-label-${item.key}`}
                 style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
@@ -125,7 +128,6 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
               >
                 {item.label}
               </Text>
-              {icon}
             </View>
           </Pressable>
         );

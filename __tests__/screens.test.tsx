@@ -118,8 +118,10 @@ describe('<TokensPanel />', () => {
     screen.getByText('Fool');
 
     await user.press(screen.getByTestId('token-preset-chip'));
+    screen.getByTestId('preset-dropdown-menu');
     screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
+    expect(screen.queryByTestId('preset-menu-backdrop')).toBeNull();
   });
 
   test('Token 重置要先確認；Cancel 保留數量', async () => {

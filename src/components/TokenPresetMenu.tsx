@@ -1,15 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { TokenPreset } from '../domain/token-presets';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
-import { AppModal } from './AppModal';
-import { ModalDismissBackdrop } from './ModalDismissBackdrop';
 
 interface TokenPresetMenuProps {
-  visible: boolean;
   presets: TokenPreset[];
   activePresetId: string;
   onClose: () => void;
@@ -17,8 +14,8 @@ interface TokenPresetMenuProps {
   onCreatePreset: (name: string) => void;
 }
 
+/** Profile list anchored under the token-screen chip. Not a centered modal. */
 export function TokenPresetMenu({
-  visible,
   presets,
   activePresetId,
   onClose,
@@ -32,31 +29,43 @@ export function TokenPresetMenu({
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        backdrop: {
-          flex: 1,
-          backgroundColor: 'rgba(0,0,0,0.55)',
-          justifyContent: 'center',
-          paddingHorizontal: s(spacing.lg),
-        },
-        card: {
+        menu: {
+          position: 'absolute',
+          top: '100%',
+          left: 0,
+          marginTop: s(4),
+          width: s(240),
+          maxWidth: s(280),
           backgroundColor: colors.surface,
-          borderRadius: s(radius.lg),
+          borderRadius: s(radius.md),
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
-          padding: s(spacing.md),
-          gap: s(spacing.sm),
-          maxHeight: '70%',
+          paddingVertical: s(spacing.xs),
+          zIndex: 20,
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOpacity: 0.35,
+          shadowRadius: s(8),
+          shadowOffset: { width: 0, height: s(4) },
         },
         title: {
-          color: colors.text,
-          fontSize: s(16),
-          fontWeight: '800',
+          color: colors.textDim,
+          fontSize: s(12),
+          fontWeight: '700',
+          paddingHorizontal: s(spacing.md),
+          paddingTop: s(spacing.xs),
+          paddingBottom: s(spacing.xs),
+        },
+        options: {
+          maxHeight: s(160),
         },
         option: {
+          marginHorizontal: s(spacing.xs),
+          marginBottom: s(spacing.xs),
           paddingVertical: s(spacing.sm),
           paddingHorizontal: s(spacing.md),
-          minHeight: touch(48),
-          borderRadius: s(radius.md),
+          minHeight: touch(44),
+          borderRadius: s(radius.sm),
           justifyContent: 'center',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
@@ -68,13 +77,15 @@ export function TokenPresetMenu({
         },
         optionText: {
           color: colors.text,
-          fontSize: s(16),
+          fontSize: s(15),
           fontWeight: '600',
         },
         addRow: {
           flexDirection: 'row',
-          gap: s(spacing.sm),
-          marginTop: s(spacing.xs),
+          gap: s(spacing.xs),
+          paddingHorizontal: s(spacing.xs),
+          paddingTop: s(spacing.xs),
+          paddingBottom: s(spacing.xs),
         },
         input: {
           flex: 1,
@@ -83,16 +94,16 @@ export function TokenPresetMenu({
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
-          borderRadius: s(radius.md),
-          paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.sm),
-          fontSize: s(15),
+          borderRadius: s(radius.sm),
+          paddingHorizontal: s(spacing.sm),
+          paddingVertical: s(spacing.xs),
+          fontSize: s(14),
           minHeight: touch(44),
         },
         addBtn: {
           minHeight: touch(44),
-          paddingHorizontal: s(spacing.md),
-          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.sm),
+          borderRadius: s(radius.sm),
           backgroundColor: colors.accent,
           alignItems: 'center',
           justifyContent: 'center',
@@ -100,7 +111,7 @@ export function TokenPresetMenu({
         addBtnText: {
           color: colors.bg,
           fontWeight: '800',
-          fontSize: s(15),
+          fontSize: s(14),
         },
         disabled: { opacity: 0.4 },
         pressed: { opacity: 0.65 },
@@ -123,59 +134,59 @@ export function TokenPresetMenu({
   };
 
   return (
-    <AppModal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <ModalDismissBackdrop style={styles.backdrop} onDismiss={onClose}>
-        <View style={styles.card}>
-          <Text style={styles.title}>{t('token.choosePreset')}</Text>
-          {presets.map((preset) => {
-            const selected = preset.id === activePresetId;
-            return (
-              <Pressable
-                key={preset.id}
-                testID={`preset-option-${preset.id}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => pick(preset.id)}
-                style={({ pressed }) => [
-                  styles.option,
-                  selected && styles.optionActive,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.optionText}>
-                  {preset.name}
-                  {selected ? ' ✓' : ''}
-                </Text>
-              </Pressable>
-            );
-          })}
-          <View style={styles.addRow}>
-            <TextInput
-              testID="preset-name-input"
-              value={draft}
-              onChangeText={setDraft}
-              style={styles.input}
-              placeholder={t('token.newPresetPlaceholder')}
-              placeholderTextColor={colors.textDim}
-              maxLength={24}
-              returnKeyType="done"
-              onSubmitEditing={create}
-            />
+    <View testID="preset-dropdown-menu" accessibilityRole="menu" style={styles.menu}>
+      <Text style={styles.title}>{t('token.choosePreset')}</Text>
+      <ScrollView style={styles.options} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+        {presets.map((preset) => {
+          const selected = preset.id === activePresetId;
+          return (
             <Pressable
-              testID="submit-preset"
-              disabled={draft.trim() === ''}
-              onPress={create}
+              key={preset.id}
+              testID={`preset-option-${preset.id}`}
+              accessibilityRole="menuitem"
+              accessibilityState={{ selected }}
+              onPress={() => pick(preset.id)}
               style={({ pressed }) => [
-                styles.addBtn,
-                draft.trim() === '' && styles.disabled,
+                styles.option,
+                selected && styles.optionActive,
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.addBtnText}>{t('token.addPreset')}</Text>
+              <Text style={styles.optionText} numberOfLines={1}>
+                {preset.name}
+                {selected ? ' ✓' : ''}
+              </Text>
             </Pressable>
-          </View>
-        </View>
-      </ModalDismissBackdrop>
-    </AppModal>
+          );
+        })}
+      </ScrollView>
+      <View style={styles.addRow}>
+        <TextInput
+          testID="preset-name-input"
+          value={draft}
+          onChangeText={setDraft}
+          style={styles.input}
+          placeholder={t('token.newPresetPlaceholder')}
+          placeholderTextColor={colors.textDim}
+          maxLength={24}
+          returnKeyType="done"
+          onSubmitEditing={create}
+        />
+        <Pressable
+          testID="submit-preset"
+          accessibilityRole="button"
+          accessibilityLabel={t('token.addPresetA11y')}
+          disabled={draft.trim() === ''}
+          onPress={create}
+          style={({ pressed }) => [
+            styles.addBtn,
+            draft.trim() === '' && styles.disabled,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.addBtnText}>{t('token.addPreset')}</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }

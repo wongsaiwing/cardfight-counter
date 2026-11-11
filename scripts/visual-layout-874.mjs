@@ -42,13 +42,15 @@ if (
 } else {
   const settingsBtn = page.getByTestId('energy-settings');
 
-  for (const [name, tabId, stackId] of [
-    ['Counter', 'rail-tab-energy', 'rail-tab-stack-energy'],
-    ['Token', 'rail-tab-tokens', 'rail-tab-stack-tokens'],
+  for (const [name, tabId, stackId, iconId] of [
+    ['Counter', 'rail-tab-energy', 'rail-tab-stack-energy', 'rail-tab-icon-energy'],
+    ['Token', 'rail-tab-tokens', 'rail-tab-stack-tokens', 'rail-tab-icon-tokens'],
   ]) {
     const tab = await page.getByTestId(tabId).boundingBox();
     const stack = await page.getByTestId(stackId).boundingBox();
-    if (!tab || !stack) {
+    const icon = await page.getByTestId(iconId).boundingBox();
+    const label = name === 'Counter' ? counterBox : tokenBox;
+    if (!tab || !stack || !icon || !label) {
       errors.push(`${name} tab stack missing bounding box`);
       continue;
     }
@@ -58,6 +60,16 @@ if (
       errors.push(
         `${name} tab content not vertically centered in half: stackCy=${stackCy.toFixed(1)} halfCy=${halfCy.toFixed(1)}`,
       );
+    }
+    const iconMid = icon.y + icon.height / 2;
+    const labelMid = label.y + label.height / 2;
+    if (Math.abs(iconMid - labelMid) > 10) {
+      errors.push(
+        `${name} text is not in the same block as its icon: iconMid=${iconMid.toFixed(1)} labelMid=${labelMid.toFixed(1)}`,
+      );
+    }
+    if (label.x < icon.x + icon.width * 0.5) {
+      errors.push(`${name} text is not beside its icon`);
     }
   }
 

@@ -72,6 +72,9 @@ export function TokensPanel() {
           minHeight: touch(52),
           alignSelf: 'stretch',
           width: '100%',
+          position: 'relative',
+          zIndex: 4,
+          overflow: 'visible',
         },
         titleRow: {
           flex: 1,
@@ -91,12 +94,17 @@ export function TokensPanel() {
           flexShrink: 0,
           textAlign: 'center',
         },
+        presetWrap: {
+          position: 'relative',
+          flexShrink: 1,
+          maxWidth: '55%',
+          zIndex: 5,
+        },
         presetChip: {
           flexDirection: 'row',
           alignItems: 'center',
           gap: s(4),
           flexShrink: 1,
-          maxWidth: '55%',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -162,6 +170,10 @@ export function TokensPanel() {
         pressed: {
           opacity: 0.65,
         },
+        menuDismiss: {
+          ...StyleSheet.absoluteFill,
+          zIndex: 3,
+        },
       }),
     [gutter.headerActionsReserve, gutter.textLeading, s, touch],
   );
@@ -180,18 +192,30 @@ export function TokensPanel() {
           <Text style={styles.pageTitle} numberOfLines={1}>
             {t('tab.tokens')}
           </Text>
-          <Pressable
-            testID="token-preset-chip"
-            accessibilityRole="button"
-            accessibilityLabel={t('token.presetChipA11y', { name: activePreset?.name ?? '' })}
-            onPress={() => setPresetMenuOpen(true)}
-            style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
-          >
-            <Text style={styles.presetName} numberOfLines={1}>
-              {activePreset?.name ?? '—'}
-            </Text>
-            <Text style={styles.presetCaret}>▼</Text>
-          </Pressable>
+          <View style={styles.presetWrap}>
+            <Pressable
+              testID="token-preset-chip"
+              accessibilityRole="button"
+              accessibilityLabel={t('token.presetChipA11y', { name: activePreset?.name ?? '' })}
+              accessibilityState={{ expanded: presetMenuOpen }}
+              onPress={() => setPresetMenuOpen((open) => !open)}
+              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
+            >
+              <Text style={styles.presetName} numberOfLines={1}>
+                {activePreset?.name ?? '—'}
+              </Text>
+              <Text style={styles.presetCaret}>▼</Text>
+            </Pressable>
+            {presetMenuOpen ? (
+              <TokenPresetMenu
+                presets={tokenPresets}
+                activePresetId={activeTokenPresetId}
+                onClose={() => setPresetMenuOpen(false)}
+                onSelect={switchTokenPresetById}
+                onCreatePreset={createTokenPresetByName}
+              />
+            ) : null}
+          </View>
         </View>
         <View style={styles.headerActions}>
           <CounterButton
@@ -248,18 +272,16 @@ export function TokensPanel() {
           ))}
         </HiddenScrollView>
       </View>
+        {presetMenuOpen ? (
+          <Pressable
+            testID="preset-menu-dismiss"
+            accessibilityRole="button"
+            accessibilityLabel={t('common.cancel')}
+            style={styles.menuDismiss}
+            onPress={() => setPresetMenuOpen(false)}
+          />
+        ) : null}
       </View>
-
-      {presetMenuOpen ? (
-        <TokenPresetMenu
-          visible
-          presets={tokenPresets}
-          activePresetId={activeTokenPresetId}
-          onClose={() => setPresetMenuOpen(false)}
-          onSelect={switchTokenPresetById}
-          onCreatePreset={createTokenPresetByName}
-        />
-      ) : null}
     </View>
   );
 }
