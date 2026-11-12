@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { TokenEditIcon } from '../components/TokenEditIcon';
@@ -11,7 +11,7 @@ import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
-import { buildTokenCards, TOKEN_CARD_HEIGHT, TOKEN_CARD_WIDTH } from './token-grid';
+import { buildTokenCards, tokenCardWidthForHeight } from './token-grid';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
@@ -32,8 +32,20 @@ export function TokensPanel() {
   const { s, touch } = useUiScale();
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
+  const [bodyHeight, setBodyHeight] = useState(0);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
+
+  const listPadY = s(spacing.sm);
+  const cardHeight = Math.max(0, bodyHeight - listPadY * 2);
+  const cardWidth = tokenCardWidthForHeight(cardHeight);
+
+  const onBodyLayout = useCallback((event: LayoutChangeEvent) => {
+    const next = Math.round(event.nativeEvent.layout.height);
+    if (next > 0) {
+      setBodyHeight(next);
+    }
+  }, []);
 
   const styles = useMemo(
     () =>
@@ -116,21 +128,35 @@ export function TokensPanel() {
         },
         listContent: {
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: 'stretch',
           gap: s(spacing.sm),
-          paddingVertical: s(spacing.sm),
+          paddingVertical: listPadY,
           paddingRight: s(spacing.sm),
         },
         cardSlot: {
-          width: s(TOKEN_CARD_WIDTH),
-          height: s(TOKEN_CARD_HEIGHT),
           flexShrink: 0,
         },
         pressed: {
           opacity: 0.65,
         },
       }),
-    [s, touch],
+    [listPadY, s, touch],
+  );
+
+  const listContentStyle = useMemo(
+    () =>
+      bodyHeight > 0
+        ? [styles.listContent, { height: bodyHeight }]
+        : styles.listContent,
+    [bodyHeight, styles.listContent],
+  );
+
+  const cardSlotStyle = useMemo(
+    () =>
+      cardHeight > 0 && cardWidth > 0
+        ? [styles.cardSlot, { height: cardHeight, width: cardWidth }]
+        : styles.cardSlot,
+    [cardHeight, cardWidth, styles.cardSlot],
   );
 
   const cards = useMemo(() => buildTokenCards(tokens, editMode), [tokens, editMode]);
@@ -182,16 +208,16 @@ export function TokensPanel() {
         </View>
       </View>
 
-      <View style={styles.body}>
+      <View style={styles.body} onLayout={onBodyLayout} testID="token-body">
         <HiddenScrollView
           horizontal
           style={styles.listScroll}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={listContentStyle}
         >
           {cards.map((cell, index) => {
             const key = cell === 'add' ? `add-${index}` : cell.id;
             return (
-              <View key={key} style={styles.cardSlot}>
+              <View key={key} style={cardSlotStyle} testID="token-card-slot">
                 {cell === 'add' ? (
                   <TokenAddSlot onAdd={addTokenByName} />
                 ) : (

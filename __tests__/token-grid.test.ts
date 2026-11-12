@@ -1,9 +1,17 @@
 import type { Token } from '../src/domain/tokens';
-import { buildTokenCards } from '../src/screens/token-grid';
+import { buildTokenCards, tokenCardWidthForHeight } from '../src/screens/token-grid';
 
 function tok(id: string): Token {
   return { id, name: id, count: 0 };
 }
+
+describe('tokenCardWidthForHeight', () => {
+  test('保持 59:86 比例', () => {
+    expect(tokenCardWidthForHeight(86)).toBe(59);
+    expect(tokenCardWidthForHeight(172)).toBe(118);
+    expect(tokenCardWidthForHeight(0)).toBe(0);
+  });
+});
 
 describe('buildTokenCards', () => {
   test('唔編輯：只列出 Token，順序不變', () => {
