@@ -2,6 +2,7 @@ import { render, userEvent } from '@testing-library/react-native';
 
 import { EnergyScreen } from '../src/screens/EnergyScreen';
 import { TokensPanel } from '../src/screens/TokensPanel';
+import { resetPersistScheduleForTests } from '../src/state/storage';
 import { withAppProviders } from '../src/test-utils/with-app-providers';
 
 describe('<EnergyScreen />', () => {
@@ -25,6 +26,18 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
+  // userEvent.press waits out React Native's 130ms minimum press on the real
+  // clock. Four presses plus typing slip past Jest's 5s limit when the GitHub
+  // runner's event loop is busy. Fake timers advance those waits in-process.
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    resetPersistScheduleForTests();
+    jest.useRealTimers();
+  });
+
   test('編輯模式才顯示 ＋；組合晶片切換；唔再開設定視窗', async () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel />));
