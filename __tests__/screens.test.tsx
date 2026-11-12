@@ -2,6 +2,7 @@ import { render, userEvent } from '@testing-library/react-native';
 
 import { EnergyScreen } from '../src/screens/EnergyScreen';
 import { TokensPanel } from '../src/screens/TokensPanel';
+import { resetPersistScheduleForTests } from '../src/state/storage';
 import { withAppProviders } from '../src/test-utils/with-app-providers';
 
 describe('<EnergyScreen />', () => {
@@ -25,6 +26,20 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
+  // userEvent.press waits out React Native's 130ms minimum press on the real
+  // clock. Fake timers advance those waits in-process. The interaction itself
+  // still takes about 6s of CPU on a GitHub-hosted runner, just over Jest's
+  // 5s default, so this test alone gets a longer limit. A failed assertion
+  // still throws immediately.
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    resetPersistScheduleForTests();
+    jest.useRealTimers();
+  });
+
   test('編輯模式才顯示 ＋；組合晶片切換；唔再開設定視窗', async () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel />));
@@ -48,5 +63,5 @@ describe('<TokensPanel />', () => {
     await user.press(screen.getByTestId('token-preset-chip'));
     screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
-  });
+  }, 15000);
 });
