@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type View as RNView } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { TokenEditIcon } from '../components/TokenEditIcon';
@@ -33,6 +33,7 @@ export function TokensPanel() {
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
+  const listMeasureRef = useRef<RNView>(null);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
 
@@ -47,12 +48,44 @@ export function TokensPanel() {
   const cardHeight = Math.max(0, resolvedListHeight - listPadTotal);
   const cardWidth = tokenCardWidthForHeight(cardHeight);
 
-  const onListLayout = useCallback((event: LayoutChangeEvent) => {
-    const next = Math.round(event.nativeEvent.layout.height);
+  const applyListHeight = useCallback((height: number) => {
+    const next = Math.round(height);
     if (next > 0) {
       setListHeight((prev) => (prev === next ? prev : next));
     }
   }, []);
+
+  const onListLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      applyListHeight(event.nativeEvent.layout.height);
+    },
+    [applyListHeight],
+  );
+
+  const measureListHost = useCallback(() => {
+    const node = listMeasureRef.current;
+    if (!node) {
+      return;
+    }
+    node.measureInWindow((_x, _y, _width, height) => {
+      applyListHeight(height);
+    });
+  }, [applyListHeight]);
+
+  useLayoutEffect(() => {
+    measureListHost();
+    if (Platform.OS !== 'web') {
+      return;
+    }
+    const raf = requestAnimationFrame(measureListHost);
+    const soon = setTimeout(measureListHost, 50);
+    const later = setTimeout(measureListHost, 300);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(soon);
+      clearTimeout(later);
+    };
+  }, [measureListHost, cards.length, editMode]);
 
   const styles = useMemo(
     () =>
@@ -238,7 +271,12 @@ export function TokensPanel() {
       </View>
 
       <View style={styles.body} testID="token-body">
-        <View style={styles.listMeasure} onLayout={onListLayout} collapsable={false}>
+        <View
+          ref={listMeasureRef}
+          style={styles.listMeasure}
+          onLayout={onListLayout}
+          collapsable={false}
+        >
           <HiddenScrollView
             horizontal
             style={listScrollStyle}
