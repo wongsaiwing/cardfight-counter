@@ -39,6 +39,7 @@ export function TokensPanel() {
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
   const listMeasureRef = useRef<View>(null);
+  const didSeedStarterTokenRef = useRef(false);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
 
@@ -253,6 +254,14 @@ export function TokensPanel() {
   );
 
   const cards = useMemo(() => buildTokenCards(tokens), [tokens]);
+
+  useEffect(() => {
+    if (didSeedStarterTokenRef.current || tokens.length > 0) {
+      return;
+    }
+    didSeedStarterTokenRef.current = true;
+    addTokenByName(t('token.starterName'));
+  }, [addTokenByName, t, tokens.length]);
 
   const toggleEditMode = () => {
     setEditMode((on) => !on);

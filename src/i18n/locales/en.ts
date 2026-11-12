@@ -27,6 +27,7 @@ export const en = {
     presetChipA11y: 'Current preset {{name}}, tap to switch',
     deleteTokenTitle: 'Delete token?',
     deleteTokenMessage: 'Remove “{{name}}” from this preset?',
+    starterName: 'Token',
     addA11y: 'Add token',
     addPlaceholder: 'Enter name',
     addSubmit: 'Add',

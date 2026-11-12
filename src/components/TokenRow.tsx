@@ -159,7 +159,11 @@ function TokenRowComponent({
         },
         stepText: {
           color: colors.text,
-          fontSize: s(isGrid ? 24 : 26),
+          fontSize: isGrid
+            ? cardHeight && cardHeight > 0
+              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
+              : s(20)
+            : s(26),
           fontWeight: '700',
         },
         count: {
