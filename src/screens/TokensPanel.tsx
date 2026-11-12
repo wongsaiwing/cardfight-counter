@@ -11,7 +11,7 @@ import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
-import { buildTokenGridRows } from './token-grid';
+import { buildTokenCards, TOKEN_CARD_HEIGHT, TOKEN_CARD_WIDTH } from './token-grid';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
@@ -115,21 +115,16 @@ export function TokensPanel() {
           minHeight: 0,
         },
         listContent: {
-          flexGrow: 1,
-          paddingBottom: s(spacing.sm),
-        },
-        gridRow: {
           flexDirection: 'row',
-          alignItems: 'stretch',
-          width: '100%',
+          alignItems: 'center',
           gap: s(spacing.sm),
-          marginBottom: s(spacing.sm),
+          paddingVertical: s(spacing.sm),
+          paddingRight: s(spacing.sm),
         },
-        gridCell: {
-          flex: 1,
-          flexBasis: 0,
-          minWidth: 0,
-          minHeight: touch(88),
+        cardSlot: {
+          width: s(TOKEN_CARD_WIDTH),
+          height: s(TOKEN_CARD_HEIGHT),
+          flexShrink: 0,
         },
         pressed: {
           opacity: 0.65,
@@ -138,7 +133,7 @@ export function TokensPanel() {
     [s, touch],
   );
 
-  const gridRows = useMemo(() => buildTokenGridRows(tokens, editMode), [tokens, editMode]);
+  const cards = useMemo(() => buildTokenCards(tokens, editMode), [tokens, editMode]);
 
   const toggleEditMode = () => {
     setEditMode((on) => !on);
@@ -188,35 +183,30 @@ export function TokensPanel() {
       </View>
 
       <View style={styles.body}>
-        <HiddenScrollView style={styles.listScroll} contentContainerStyle={styles.listContent}>
-          {gridRows.map((row, rowIndex) => (
-            <View key={rowIndex} style={styles.gridRow}>
-              {row.map((cell, cellIndex) => {
-                const key =
-                  cell === null
-                    ? `empty-${rowIndex}-${cellIndex}`
-                    : cell === 'add'
-                      ? `add-${rowIndex}-${cellIndex}`
-                      : cell.id;
-                return (
-                  <View key={key} style={styles.gridCell}>
-                    {cell === null ? null : cell === 'add' ? (
-                      <TokenAddSlot onAdd={addTokenByName} />
-                    ) : (
-                      <TokenRow
-                        layout="grid"
-                        token={cell}
-                        onIncrement={incrementToken}
-                        onDecrement={decrementToken}
-                        onRename={renameTokenById}
-                        onRemove={removeTokenById}
-                      />
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          ))}
+        <HiddenScrollView
+          horizontal
+          style={styles.listScroll}
+          contentContainerStyle={styles.listContent}
+        >
+          {cards.map((cell, index) => {
+            const key = cell === 'add' ? `add-${index}` : cell.id;
+            return (
+              <View key={key} style={styles.cardSlot}>
+                {cell === 'add' ? (
+                  <TokenAddSlot onAdd={addTokenByName} />
+                ) : (
+                  <TokenRow
+                    layout="grid"
+                    token={cell}
+                    onIncrement={incrementToken}
+                    onDecrement={decrementToken}
+                    onRename={renameTokenById}
+                    onRemove={removeTokenById}
+                  />
+                )}
+              </View>
+            );
+          })}
         </HiddenScrollView>
       </View>
 

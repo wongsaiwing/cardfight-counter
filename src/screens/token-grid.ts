@@ -2,18 +2,18 @@ import type { Token } from '../domain/tokens';
 
 export type GridCell = Token | 'add' | null;
 
-/** 左→右、上→下填滿；每列固定兩格，第二格可為空。編輯時 ＋ 緊接最後一個 Token。 */
-export function buildTokenGridRows(tokens: Token[], editMode: boolean): [GridCell, GridCell][] {
-  const sequence: GridCell[] = [...tokens];
+/** 設計稿 pt：橫向卡片闊度。 */
+export const TOKEN_CARD_WIDTH = 59;
+/** 設計稿 pt：橫向卡片高度（內部分 2.5 行：名稱區 2 行、加減區 0.5 行）。 */
+export const TOKEN_CARD_HEIGHT = 86;
+
+export type TokenCardCell = Token | 'add';
+
+/** 左→右單列卡片；編輯時 ＋ 緊接最後一個 Token。 */
+export function buildTokenCards(tokens: Token[], editMode: boolean): TokenCardCell[] {
+  const cards: TokenCardCell[] = [...tokens];
   if (editMode) {
-    sequence.push('add');
+    cards.push('add');
   }
-  if (sequence.length === 0) {
-    return [];
-  }
-  const rows: [GridCell, GridCell][] = [];
-  for (let i = 0; i < sequence.length; i += 2) {
-    rows.push([sequence[i], sequence[i + 1] ?? null]);
-  }
-  return rows;
+  return cards;
 }
