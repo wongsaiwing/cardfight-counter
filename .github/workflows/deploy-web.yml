@@ -1,0 +1,116 @@
+name: Deploy web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-${{ github.workflow }}-${{ github.ref }}
+  # Queue deploys to main so two rsync --delete runs cannot overlap.
+  # Cancel outdated pull-request checks.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Test and export web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+      - name: Lint
+        run: pnpm lint
+
+      # `expo start` writes this gitignored reference. A clean CI checkout does
+      # not have it, and `tsc` needs it for CSS side-effect imports.
+      - name: Generate Expo TypeScript env
+        run: |
+          printf '%s\n' '/// <reference types="expo/types" />' '' '// NOTE: This file should not be edited and should be in your git ignore' > expo-env.d.ts
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Export web
+        run: pnpm expo export -p web
+
+      # Deploy only after test, typecheck, and export succeed.
+      # Allow push to main and workflow_dispatch on main. Never pull_request.
+      - name: Install SSH key
+        if: >-
+          success() &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VPS_SSH_KEY}" ] || [ -z "${VPS_SSH_KNOWN_HOSTS}" ]; then
+            echo "VPS_SSH_KEY and VPS_SSH_KNOWN_HOSTS must be set" >&2
+            exit 1
+          fi
+          install -m 700 -d "${HOME}/.ssh"
+          printf '%s\n' "${VPS_SSH_KEY}" | tr -d '\r' > "${HOME}/.ssh/id_deploy"
+          chmod 600 "${HOME}/.ssh/id_deploy"
+          printf '%s\n' "${VPS_SSH_KNOWN_HOSTS}" | tr -d '\r' > "${HOME}/.ssh/known_hosts"
+          chmod 644 "${HOME}/.ssh/known_hosts"
+          if ! grep -q "PRIVATE KEY" "${HOME}/.ssh/id_deploy"; then
+            echo "VPS_SSH_KEY is not an OpenSSH private key" >&2
+            exit 1
+          fi
+
+      - name: Deploy static files
+        if: >-
+          success() &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VPS_HOST}" ] || [ -z "${VPS_USER}" ]; then
+            echo "VPS_HOST and VPS_USER must be set" >&2
+            exit 1
+          fi
+          if [[ ! "${VPS_HOST}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "VPS_HOST must be a hostname or IPv4 address" >&2
+            exit 1
+          fi
+          if [[ ! "${VPS_USER}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "VPS_USER contains unexpected characters" >&2
+            exit 1
+          fi
+          test -s dist/index.html
+          # Replace only the files inside the live /counter/ directory.
+          rsync -az --delete \
+            -e "ssh -i ${HOME}/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o ConnectTimeout=20" \
+            dist/ \
+            "${VPS_USER}@${VPS_HOST}:/var/www/swwdomain/counter/"
