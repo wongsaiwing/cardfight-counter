@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type View as RNView } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
@@ -73,19 +73,37 @@ export function TokensPanel() {
   }, [applyListHeight]);
 
   useLayoutEffect(() => {
+    if (Platform.OS === 'web') {
+      return;
+    }
     measureListHost();
+  }, [measureListHost, tokens.length, editMode]);
+
+  useEffect(() => {
     if (Platform.OS !== 'web') {
       return;
     }
-    const raf = requestAnimationFrame(measureListHost);
-    const soon = setTimeout(measureListHost, 50);
-    const later = setTimeout(measureListHost, 300);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(soon);
-      clearTimeout(later);
+    const host = listMeasureRef.current as unknown as HTMLElement | null;
+    if (!host || typeof ResizeObserver === 'undefined') {
+      measureListHost();
+      return;
+    }
+
+    const syncHeight = (height: number) => {
+      if (height > 0) {
+        applyListHeight(height);
+      }
     };
-  }, [measureListHost, tokens.length, editMode]);
+
+    syncHeight(host.getBoundingClientRect().height);
+
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.height ?? 0;
+      syncHeight(next);
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [applyListHeight, measureListHost, tokens.length, editMode]);
 
   const styles = useMemo(
     () =>
