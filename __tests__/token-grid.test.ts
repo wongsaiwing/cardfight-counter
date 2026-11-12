@@ -14,20 +14,14 @@ describe('tokenCardWidthForHeight', () => {
 });
 
 describe('buildTokenCards', () => {
-  test('唔編輯：只列出 Token，順序不變', () => {
-    expect(buildTokenCards([], false)).toEqual([]);
-    expect(buildTokenCards([tok('a')], false)).toEqual([tok('a')]);
-    expect(buildTokenCards([tok('a'), tok('b')], false)).toEqual([tok('a'), tok('b')]);
-    expect(buildTokenCards([tok('a'), tok('b'), tok('c')], false)).toEqual([
+  test('列出 Token 同尾部 ＋', () => {
+    expect(buildTokenCards([])).toEqual(['add']);
+    expect(buildTokenCards([tok('a')])).toEqual([tok('a'), 'add']);
+    expect(buildTokenCards([tok('a'), tok('b'), tok('c')])).toEqual([
       tok('a'),
       tok('b'),
       tok('c'),
+      'add',
     ]);
-  });
-
-  test('編輯：＋ 跟最後一個 Token', () => {
-    expect(buildTokenCards([tok('a')], true)).toEqual([tok('a'), 'add']);
-    expect(buildTokenCards([tok('a'), tok('b')], true)).toEqual([tok('a'), tok('b'), 'add']);
-    expect(buildTokenCards([], true)).toEqual(['add']);
   });
 });

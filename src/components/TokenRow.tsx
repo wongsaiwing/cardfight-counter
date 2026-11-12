@@ -4,6 +4,7 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { Token } from '../domain/tokens';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
+import { TOKEN_CARD_HEIGHT } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
 
 interface TokenRowProps {
@@ -14,6 +15,8 @@ interface TokenRowProps {
   onRemove?: (id: string) => void;
   /** 橫向卡片：名稱置中；底列全闊 ＋／−。 */
   layout?: 'full' | 'grid';
+  /** 量度到嘅卡片高度（pt），用嚟縮放字。 */
+  cardHeight?: number;
 }
 
 function TokenRowComponent({
@@ -23,6 +26,7 @@ function TokenRowComponent({
   onRename,
   onRemove,
   layout = 'full',
+  cardHeight,
 }: TokenRowProps) {
   const { t } = useI18n();
   const { s, touch } = useUiScale();
@@ -68,8 +72,16 @@ function TokenRowComponent({
         },
         name: {
           color: colors.text,
-          fontSize: s(isGrid ? 14 : 20),
-          lineHeight: s(isGrid ? 18 : 24),
+          fontSize: isGrid
+            ? cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 16) / TOKEN_CARD_HEIGHT))
+              : s(16)
+            : s(20),
+          lineHeight: isGrid
+            ? cardHeight && cardHeight > 0
+              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
+              : s(20)
+            : s(24),
           fontWeight: '600',
           textAlign: isGrid ? 'center' : 'left',
         },
@@ -89,8 +101,14 @@ function TokenRowComponent({
         },
         countOnCard: {
           color: colors.text,
-          fontSize: s(22),
-          lineHeight: s(26),
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(16), Math.round((cardHeight * 26) / TOKEN_CARD_HEIGHT))
+              : s(22),
+          lineHeight:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(18), Math.round((cardHeight * 30) / TOKEN_CARD_HEIGHT))
+              : s(26),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
           textAlign: 'center',
@@ -156,7 +174,7 @@ function TokenRowComponent({
           opacity: 0.6,
         },
       }),
-    [isGrid, s, touch],
+    [cardHeight, isGrid, s, touch],
   );
 
   const commitRename = () => {
@@ -225,7 +243,12 @@ function TokenRowComponent({
       delayLongPress={400}
       style={({ pressed }) => [{ width: '100%' }, pressed && styles.pressed]}
     >
-      <Text style={styles.name} numberOfLines={1}>
+      <Text
+        style={styles.name}
+        numberOfLines={3}
+        adjustsFontSizeToFit
+        minimumFontScale={0.55}
+      >
         {token.name}
       </Text>
     </Pressable>
@@ -324,7 +347,8 @@ function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
     prev.onDecrement === next.onDecrement &&
     prev.onRename === next.onRename &&
     prev.onRemove === next.onRemove &&
-    prev.layout === next.layout
+    prev.layout === next.layout &&
+    prev.cardHeight === next.cardHeight
   );
 }
 

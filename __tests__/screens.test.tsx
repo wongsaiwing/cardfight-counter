@@ -48,11 +48,10 @@ describe('<TokensPanel />', () => {
     screen.getByTestId('token-preset-chip');
     screen.getByTestId('token-reset');
     screen.getByTestId('token-edit');
-    expect(screen.queryByTestId('token-add-slot')).toBeNull();
+    screen.getByTestId('token-add-slot');
     expect(screen.queryByTestId('token-settings')).toBeNull();
 
     await user.press(screen.getByTestId('token-edit'));
-    screen.getByTestId('token-add-slot');
 
     await user.press(screen.getByTestId('token-add-slot'));
     const nameInput = screen.getByTestId('token-name-input');

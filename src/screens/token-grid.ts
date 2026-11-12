@@ -16,11 +16,7 @@ export function tokenCardWidthForHeight(height: number): number {
 
 export type TokenCardCell = Token | 'add';
 
-/** 左→右單列卡片；編輯時 ＋ 緊接最後一個 Token。 */
-export function buildTokenCards(tokens: Token[], editMode: boolean): TokenCardCell[] {
-  const cards: TokenCardCell[] = [...tokens];
-  if (editMode) {
-    cards.push('add');
-  }
-  return cards;
+/** 左→右單列卡片；末尾永遠有 ＋，唔使開編輯先有。 */
+export function buildTokenCards(tokens: Token[]): TokenCardCell[] {
+  return [...tokens, 'add'];
 }

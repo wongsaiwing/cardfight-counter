@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type View as RNView } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
 import { TokenEditIcon } from '../components/TokenEditIcon';
@@ -11,7 +11,12 @@ import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
-import { buildTokenCards, tokenCardWidthForHeight } from './token-grid';
+import {
+  buildTokenCards,
+  TOKEN_CARD_HEIGHT,
+  TOKEN_CARD_WIDTH,
+  tokenCardWidthForHeight,
+} from './token-grid';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
 export function TokensPanel() {
@@ -33,7 +38,7 @@ export function TokensPanel() {
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
-  const listMeasureRef = useRef<RNView>(null);
+  const listMeasureRef = useRef<View>(null);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
 
@@ -67,15 +72,17 @@ export function TokensPanel() {
     if (!node) {
       return;
     }
-    node.measureInWindow((_x, _y, _width, height) => {
+    const measurable = node as View & {
+      measureInWindow: (
+        callback: (x: number, y: number, width: number, height: number) => void,
+      ) => void;
+    };
+    measurable.measureInWindow((_x, _y, _width, height) => {
       applyListHeight(height);
     });
   }, [applyListHeight]);
 
   useLayoutEffect(() => {
-    if (Platform.OS === 'web') {
-      return;
-    }
     measureListHost();
   }, [measureListHost, tokens.length, editMode]);
 
@@ -193,12 +200,18 @@ export function TokensPanel() {
         listContent: {
           flexDirection: 'row',
           alignItems: 'stretch',
+          flexGrow: 1,
+          height: '100%',
+          minHeight: '100%',
           gap: s(spacing.sm),
           paddingVertical: listPadY,
           paddingRight: s(spacing.sm),
         },
         cardSlot: {
           flexShrink: 0,
+          height: '100%',
+          aspectRatio: TOKEN_CARD_WIDTH / TOKEN_CARD_HEIGHT,
+          maxHeight: '100%',
         },
         pressed: {
           opacity: 0.65,
@@ -239,7 +252,7 @@ export function TokensPanel() {
     [cardHeight, cardWidth, styles.cardSlot],
   );
 
-  const cards = useMemo(() => buildTokenCards(tokens, editMode), [tokens, editMode]);
+  const cards = useMemo(() => buildTokenCards(tokens), [tokens]);
 
   const toggleEditMode = () => {
     setEditMode((on) => !on);
@@ -290,7 +303,9 @@ export function TokensPanel() {
 
       <View style={styles.body} testID="token-body">
         <View
-          ref={listMeasureRef}
+          ref={(node) => {
+            listMeasureRef.current = node as View | null;
+          }}
           style={styles.listMeasure}
           onLayout={onListLayout}
           collapsable={false}
@@ -300,27 +315,28 @@ export function TokensPanel() {
             style={listScrollStyle}
             contentContainerStyle={listContentStyle}
           >
-            {resolvedListHeight > 0 && cardHeight > 0
-              ? cards.map((cell, index) => {
-                  const key = cell === 'add' ? `add-${index}` : cell.id;
-                  return (
-                    <View key={key} style={cardSlotStyle} testID="token-card-slot">
-                      {cell === 'add' ? (
-                        <TokenAddSlot onAdd={addTokenByName} />
-                      ) : (
-                        <TokenRow
-                          layout="grid"
-                          token={cell}
-                          onIncrement={incrementToken}
-                          onDecrement={decrementToken}
-                          onRename={renameTokenById}
-                          onRemove={removeTokenById}
-                        />
-                      )}
-                    </View>
-                  );
-                })
-              : null}
+            {cards.map((cell, index) => {
+              const key = cell === 'add' ? `add-${index}` : cell.id;
+              const slotStyle =
+                cardHeight > 0 && cardWidth > 0 ? cardSlotStyle : styles.cardSlot;
+              return (
+                <View key={key} style={slotStyle} testID="token-card-slot">
+                  {cell === 'add' ? (
+                    <TokenAddSlot onAdd={addTokenByName} />
+                  ) : (
+                    <TokenRow
+                      layout="grid"
+                      cardHeight={cardHeight > 0 ? cardHeight : undefined}
+                      token={cell}
+                      onIncrement={incrementToken}
+                      onDecrement={decrementToken}
+                      onRename={renameTokenById}
+                      onRemove={removeTokenById}
+                    />
+                  )}
+                </View>
+              );
+            })}
           </HiddenScrollView>
         </View>
       </View>
