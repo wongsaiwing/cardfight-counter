@@ -9,7 +9,12 @@ import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
-import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
+import {
+  useCountersActions,
+  useCountersHydrated,
+  useTokenPresets,
+  useTokens,
+} from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 import {
   buildTokenCards,
@@ -34,6 +39,7 @@ export function TokensPanel() {
     switchTokenPresetById,
   } = useCountersActions();
   const { t } = useI18n();
+  const hydrated = useCountersHydrated();
   const { s, touch } = useUiScale();
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
@@ -256,12 +262,12 @@ export function TokensPanel() {
   const cards = useMemo(() => buildTokenCards(tokens), [tokens]);
 
   useEffect(() => {
-    if (didSeedStarterTokenRef.current || tokens.length > 0) {
+    if (!hydrated || didSeedStarterTokenRef.current || tokens.length > 0) {
       return;
     }
     didSeedStarterTokenRef.current = true;
     addTokenByName(t('token.starterName'));
-  }, [addTokenByName, t, tokens.length]);
+  }, [addTokenByName, hydrated, t, tokens.length]);
 
   const toggleEditMode = () => {
     setEditMode((on) => !on);
