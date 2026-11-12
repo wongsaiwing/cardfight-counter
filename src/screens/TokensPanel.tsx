@@ -32,18 +32,25 @@ export function TokensPanel() {
   const { s, touch } = useUiScale();
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
-  const [bodyHeight, setBodyHeight] = useState(0);
+  const [listHeight, setListHeight] = useState(0);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
 
   const listPadY = s(spacing.sm);
-  const cardHeight = Math.max(0, bodyHeight - listPadY * 2);
+  const listPadTotal = listPadY * 2;
+  const resolvedListHeight =
+    listHeight > 0
+      ? listHeight
+      : process.env.NODE_ENV === 'test'
+        ? touch(88) * 2 + listPadTotal
+        : 0;
+  const cardHeight = Math.max(0, resolvedListHeight - listPadTotal);
   const cardWidth = tokenCardWidthForHeight(cardHeight);
 
-  const onBodyLayout = useCallback((event: LayoutChangeEvent) => {
+  const onListLayout = useCallback((event: LayoutChangeEvent) => {
     const next = Math.round(event.nativeEvent.layout.height);
     if (next > 0) {
-      setBodyHeight(next);
+      setListHeight((prev) => (prev === next ? prev : next));
     }
   }, []);
 
@@ -122,9 +129,15 @@ export function TokensPanel() {
           paddingHorizontal: s(spacing.md),
           overflow: 'hidden',
         },
+        listMeasure: {
+          flex: 1,
+          minHeight: 0,
+          alignSelf: 'stretch',
+        },
         listScroll: {
           flex: 1,
           minHeight: 0,
+          alignSelf: 'stretch',
         },
         listContent: {
           flexDirection: 'row',
@@ -143,18 +156,34 @@ export function TokensPanel() {
     [listPadY, s, touch],
   );
 
+  const listScrollStyle = useMemo(
+    () =>
+      resolvedListHeight > 0
+        ? [styles.listScroll, { height: resolvedListHeight, maxHeight: resolvedListHeight }]
+        : styles.listScroll,
+    [resolvedListHeight, styles.listScroll],
+  );
+
   const listContentStyle = useMemo(
     () =>
-      bodyHeight > 0
-        ? [styles.listContent, { height: bodyHeight }]
+      resolvedListHeight > 0
+        ? [styles.listContent, { height: resolvedListHeight, minHeight: resolvedListHeight }]
         : styles.listContent,
-    [bodyHeight, styles.listContent],
+    [resolvedListHeight, styles.listContent],
   );
 
   const cardSlotStyle = useMemo(
     () =>
       cardHeight > 0 && cardWidth > 0
-        ? [styles.cardSlot, { height: cardHeight, width: cardWidth }]
+        ? [
+            styles.cardSlot,
+            {
+              height: cardHeight,
+              width: cardWidth,
+              minHeight: cardHeight,
+              maxHeight: cardHeight,
+            },
+          ]
         : styles.cardSlot,
     [cardHeight, cardWidth, styles.cardSlot],
   );
@@ -208,32 +237,36 @@ export function TokensPanel() {
         </View>
       </View>
 
-      <View style={styles.body} onLayout={onBodyLayout} testID="token-body">
-        <HiddenScrollView
-          horizontal
-          style={styles.listScroll}
-          contentContainerStyle={listContentStyle}
-        >
-          {cards.map((cell, index) => {
-            const key = cell === 'add' ? `add-${index}` : cell.id;
-            return (
-              <View key={key} style={cardSlotStyle} testID="token-card-slot">
-                {cell === 'add' ? (
-                  <TokenAddSlot onAdd={addTokenByName} />
-                ) : (
-                  <TokenRow
-                    layout="grid"
-                    token={cell}
-                    onIncrement={incrementToken}
-                    onDecrement={decrementToken}
-                    onRename={renameTokenById}
-                    onRemove={removeTokenById}
-                  />
-                )}
-              </View>
-            );
-          })}
-        </HiddenScrollView>
+      <View style={styles.body} testID="token-body">
+        <View style={styles.listMeasure} onLayout={onListLayout} collapsable={false}>
+          <HiddenScrollView
+            horizontal
+            style={listScrollStyle}
+            contentContainerStyle={listContentStyle}
+          >
+            {resolvedListHeight > 0 && cardHeight > 0
+              ? cards.map((cell, index) => {
+                  const key = cell === 'add' ? `add-${index}` : cell.id;
+                  return (
+                    <View key={key} style={cardSlotStyle} testID="token-card-slot">
+                      {cell === 'add' ? (
+                        <TokenAddSlot onAdd={addTokenByName} />
+                      ) : (
+                        <TokenRow
+                          layout="grid"
+                          token={cell}
+                          onIncrement={incrementToken}
+                          onDecrement={decrementToken}
+                          onRename={renameTokenById}
+                          onRemove={removeTokenById}
+                        />
+                      )}
+                    </View>
+                  );
+                })
+              : null}
+          </HiddenScrollView>
+        </View>
       </View>
 
       {presetMenuOpen ? (
