@@ -44,8 +44,8 @@ describe('<TokensPanel />', () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel />));
 
-    screen.getByText('Token');
     screen.getByTestId('token-preset-chip');
+    screen.getByLabelText('Token increase');
     screen.getByTestId('token-reset');
     screen.getByTestId('token-edit');
     screen.getByTestId('token-add-slot');
