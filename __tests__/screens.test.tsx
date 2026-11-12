@@ -27,8 +27,10 @@ describe('<EnergyScreen />', () => {
 
 describe('<TokensPanel />', () => {
   // userEvent.press waits out React Native's 130ms minimum press on the real
-  // clock. Four presses plus typing slip past Jest's 5s limit when the GitHub
-  // runner's event loop is busy. Fake timers advance those waits in-process.
+  // clock. Fake timers advance those waits in-process. The interaction itself
+  // still takes about 6s of CPU on a GitHub-hosted runner, just over Jest's
+  // 5s default, so this test alone gets a longer limit. A failed assertion
+  // still throws immediately.
   beforeEach(() => {
     jest.useFakeTimers();
   });
@@ -61,5 +63,5 @@ describe('<TokensPanel />', () => {
     await user.press(screen.getByTestId('token-preset-chip'));
     screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
-  });
+  }, 15000);
 });
