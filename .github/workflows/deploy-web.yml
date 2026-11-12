@@ -109,11 +109,11 @@ jobs:
             exit 1
           fi
           test -s dist/index.html
-          # Replace only the files inside the live /counter/ directory.
+          # Replace only the files inside the live /cf-counter/ directory.
           # The deploy user can write files here but cannot utime or chmod
           # directories it does not own. -a implies both; those two flags turn
           # them off so a finished copy does not exit 23.
           rsync -az --delete --omit-dir-times --no-perms \
             -e "ssh -i ${HOME}/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o ConnectTimeout=20" \
             dist/ \
-            "${VPS_USER}@${VPS_HOST}:/var/www/swwdomain/counter/"
+            "${VPS_USER}@${VPS_HOST}:/var/www/swwdomain/cf-counter/"
