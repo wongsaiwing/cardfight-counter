@@ -85,7 +85,7 @@ export function TokensPanel() {
       clearTimeout(soon);
       clearTimeout(later);
     };
-  }, [measureListHost, cards.length, editMode]);
+  }, [measureListHost, tokens.length, editMode]);
 
   const styles = useMemo(
     () =>
