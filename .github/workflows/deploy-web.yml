@@ -110,7 +110,10 @@ jobs:
           fi
           test -s dist/index.html
           # Replace only the files inside the live /counter/ directory.
-          rsync -az --delete \
+          # --omit-dir-times: the deploy user can write files here but cannot
+          # set mtimes on directories it does not own. Without this, rsync -a
+          # exits 23 after a successful copy.
+          rsync -az --delete --omit-dir-times \
             -e "ssh -i ${HOME}/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o ConnectTimeout=20" \
             dist/ \
             "${VPS_USER}@${VPS_HOST}:/var/www/swwdomain/counter/"
