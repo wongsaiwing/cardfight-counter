@@ -24,35 +24,21 @@ export function EnergyScreen() {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        safe: {
+        root: {
           flex: 1,
           minHeight: 0,
           minWidth: 0,
           backgroundColor: colors.bg,
           overflow: 'hidden',
         },
-        header: {
+        topBlock: {
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           gap: s(spacing.sm),
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
           minHeight: touch(52),
-        },
-        headerActions: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s(spacing.sm),
-          flexShrink: 0,
-        },
-        pageTitle: {
-          flex: 1,
-          minWidth: 0,
-          color: colors.textDim,
-          fontSize: s(14),
-          fontWeight: '800',
-          letterSpacing: s(6),
         },
         smallBtn: {
           minHeight: touch(52),
@@ -60,18 +46,14 @@ export function EnergyScreen() {
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
         },
-        body: {
-          flex: 1,
-          minHeight: 0,
-          paddingHorizontal: s(spacing.md),
-        },
-        mainRow: {
+        countBlock: {
           flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           minHeight: 0,
+          paddingHorizontal: s(spacing.md),
         },
-        center: {
+        countMain: {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
@@ -148,72 +130,65 @@ export function EnergyScreen() {
   );
 
   return (
-    <View style={styles.safe}>
-      <View style={styles.header}>
-        <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>
-          {settings.energyPageLabel}
-        </Text>
-        <View style={styles.headerActions}>
-          <CounterButton
-            label="↺"
-            variant="ghost"
-            testID="energy-reset"
-            accessibilityLabel={t('energy.resetA11y')}
-            disabled={energy.energy === 0}
-            onPress={resetEnergy}
-            style={styles.smallBtn}
-            compact
-          />
-          <CounterButton
-            label="⚙"
-            variant="ghost"
-            testID="energy-settings"
-            accessibilityLabel={t('energy.settingsA11y')}
-            onPress={() => setSettingsOpen(true)}
-            style={styles.smallBtn}
-            compact
-          />
-        </View>
+    <View style={styles.root}>
+      <View style={styles.topBlock}>
+        <CounterButton
+          label="↺"
+          variant="ghost"
+          testID="energy-reset"
+          accessibilityLabel={t('energy.resetA11y')}
+          disabled={energy.energy === 0}
+          onPress={resetEnergy}
+          style={styles.smallBtn}
+          compact
+        />
+        <CounterButton
+          label="⚙"
+          variant="ghost"
+          testID="energy-settings"
+          accessibilityLabel={t('energy.settingsA11y')}
+          onPress={() => setSettingsOpen(true)}
+          style={styles.smallBtn}
+          compact
+        />
       </View>
-      <View style={styles.body}>
-        <View style={styles.mainRow}>
-          <View style={styles.center}>
-            <View style={styles.numberRow}>
-              <Text
-                style={[styles.number, energy.energy >= maxEnergy && styles.numberFull]}
-                adjustsFontSizeToFit
-                numberOfLines={1}
-              >
-                {energy.energy}
-              </Text>
-              <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
-                / {maxEnergy}
-              </Text>
-            </View>
-            <View style={styles.barTrack}>
-              <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
-            </View>
-          </View>
-          <View style={styles.stepperCol}>
-            <Pressable
-              testID="energy-plus"
-              accessibilityRole="button"
-              accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
-              onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
-              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+      <View style={styles.countBlock}>
+        <View style={styles.countMain}>
+          <View style={styles.numberRow}>
+            <Text
+              style={[styles.number, energy.energy >= maxEnergy && styles.numberFull]}
+              adjustsFontSizeToFit
+              numberOfLines={1}
             >
-              <Text style={styles.stepText}>＋</Text>
-            </Pressable>
-            <Pressable
-              testID="energy-minus"
-              accessibilityRole="button"
-              accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
-              onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
-              style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-            >
-              <Text style={styles.stepText}>−</Text>
-            </Pressable>
+              {energy.energy}
+            </Text>
+            <Text style={styles.cap} adjustsFontSizeToFit numberOfLines={1}>
+              / {maxEnergy}
+            </Text>
           </View>
+          <View style={styles.barTrack}>
+            <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
+          </View>
+        </View>
+        <View style={styles.stepperCol}>
+          <Pressable
+            testID="energy-plus"
+            accessibilityRole="button"
+            accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
+            onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
+            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+          >
+            <Text style={styles.stepText}>＋</Text>
+          </Pressable>
+          <Pressable
+            testID="energy-minus"
+            accessibilityRole="button"
+            accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
+            onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
+            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
+          >
+            <Text style={styles.stepText}>−</Text>
+          </Pressable>
         </View>
       </View>
 

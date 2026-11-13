@@ -9,7 +9,7 @@ describe('<EnergyScreen />', () => {
   test('顯示能量數字、＋/− 同重置，冇新對局或先後攻', async () => {
     const screen = await render(withAppProviders(<EnergyScreen />));
 
-    screen.getByText('Counter');
+    expect(screen.queryByText('Counter')).toBeNull();
     screen.getByText('0');
     screen.getByText('/ 10');
     screen.getByLabelText('Counter increase');
@@ -44,6 +44,7 @@ describe('<TokensPanel />', () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel />));
 
+    expect(screen.queryAllByText('Token', { exact: true }).length).toBe(1);
     screen.getByTestId('token-preset-chip');
     screen.getByLabelText('Token increase');
     screen.getByTestId('token-reset');
