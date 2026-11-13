@@ -1,4 +1,6 @@
-/** Web-only: open a file picker and return a data URL, or null if cancelled / invalid. */
+/** Web-only: file picker → crop → compressed data URL, or null if cancelled. */
+import { runTokenImageCropFlow } from './token-image-crop-session.web';
+
 export const MAX_TOKEN_IMAGE_BYTES = 512 * 1024;
 
 export function pickTokenImageWeb(): Promise<string | null> {
@@ -20,16 +22,7 @@ export function pickTokenImageWeb(): Promise<string | null> {
         resolve(null);
         return;
       }
-      if (file.size > MAX_TOKEN_IMAGE_BYTES) {
-        resolve(null);
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        resolve(typeof reader.result === 'string' ? reader.result : null);
-      };
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
+      void runTokenImageCropFlow(file).then(resolve);
     });
 
     input.click();

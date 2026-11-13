@@ -5,6 +5,7 @@ import { CounterButton } from '../components/CounterButton';
 import { TokenEditIcon } from '../components/TokenEditIcon';
 import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
+import { TokenImageCropModalWeb } from '../components/TokenImageCropModal.web';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
@@ -364,6 +365,8 @@ export function TokensPanel() {
           </HiddenScrollView>
         </View>
       </View>
+
+      {Platform.OS === 'web' ? <TokenImageCropModalWeb /> : null}
 
       {presetMenuOpen ? (
         <TokenPresetMenu
