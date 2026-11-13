@@ -29,7 +29,7 @@ function TokenRowComponent({
   cardHeight,
 }: TokenRowProps) {
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
+  const { s, touch, input } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(token.name);
 
@@ -87,7 +87,7 @@ function TokenRowComponent({
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(isGrid ? 14 : 18),
+          fontSize: input(isGrid ? 14 : 18),
           fontWeight: '600',
           textAlign: isGrid ? 'center' : 'left',
           backgroundColor: colors.surfaceAlt,
@@ -178,7 +178,7 @@ function TokenRowComponent({
           opacity: 0.6,
         },
       }),
-    [cardHeight, isGrid, s, touch],
+    [cardHeight, input, isGrid, s, touch],
   );
 
   const commitRename = () => {

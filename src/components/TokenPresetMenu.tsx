@@ -24,7 +24,7 @@ export function TokenPresetMenu({
   onCreatePreset,
 }: TokenPresetMenuProps) {
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
+  const { s, touch, input } = useUiScale();
   const [draft, setDraft] = useState('');
 
   const styles = useMemo(
@@ -84,7 +84,7 @@ export function TokenPresetMenu({
           borderRadius: s(radius.md),
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
-          fontSize: s(15),
+          fontSize: input(15),
           minHeight: touch(44),
         },
         addBtn: {
@@ -103,7 +103,7 @@ export function TokenPresetMenu({
         disabled: { opacity: 0.4 },
         pressed: { opacity: 0.65 },
       }),
-    [s, touch],
+    [input, s, touch],
   );
 
   const pick = (id: string) => {

@@ -11,7 +11,7 @@ interface TokenAddSlotProps {
 
 export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
+  const { s, touch, input } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
 
@@ -55,7 +55,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           minWidth: 0,
           alignSelf: 'stretch',
           color: colors.text,
-          fontSize: s(16),
+          fontSize: input(16),
           fontWeight: '600',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
@@ -98,7 +98,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           opacity: 0.65,
         },
       }),
-    [s, touch],
+    [input, s, touch],
   );
 
   const reset = () => {
