@@ -1,13 +1,19 @@
 import {
   TOKEN_IMAGE_ASPECT,
+  TOKEN_IMAGE_EXPORT_HEIGHT,
+  TOKEN_IMAGE_EXPORT_WIDTH,
   centerCropRect,
   dataUrlBinaryByteSize,
   fitsTokenImageDataUrl,
 } from '../src/utils/token-image-export';
 
 describe('TOKEN_IMAGE_ASPECT', () => {
-  test('matches token card ratio', () => {
-    expect(TOKEN_IMAGE_ASPECT).toBeCloseTo(59 / 86, 5);
+  test('matches the 35:51 card face', () => {
+    expect(TOKEN_IMAGE_ASPECT).toBeCloseTo(35 / 51, 5);
+    expect(TOKEN_IMAGE_ASPECT).toBeCloseTo(350 / 510, 5);
+    expect(TOKEN_IMAGE_EXPORT_WIDTH).toBe(350);
+    expect(TOKEN_IMAGE_EXPORT_HEIGHT).toBe(510);
+    expect(TOKEN_IMAGE_EXPORT_WIDTH / TOKEN_IMAGE_EXPORT_HEIGHT).toBeCloseTo(35 / 51, 5);
   });
 });
 
@@ -26,6 +32,19 @@ describe('fitsTokenImageDataUrl', () => {
 });
 
 describe('centerCropRect', () => {
+  test('35:51 source is kept whole', () => {
+    const crop = centerCropRect(350, 510);
+    expect(crop).toEqual({ sx: 0, sy: 0, sw: 350, sh: 510 });
+  });
+
+  test('wide photo crops to a centered 35:51 slice', () => {
+    const crop = centerCropRect(1020, 510);
+    expect(crop.sy).toBe(0);
+    expect(crop.sh).toBe(510);
+    expect(crop.sw).toBeCloseTo(350, 5);
+    expect(crop.sx).toBeCloseTo((1020 - 350) / 2, 5);
+  });
+
   test('letterbox: crop height on wide image', () => {
     const crop = centerCropRect(800, 400);
     expect(crop.sy).toBe(0);

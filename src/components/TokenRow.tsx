@@ -16,7 +16,7 @@ import { useUiScale } from '../layout/ui-scale';
 import {
   TOKEN_CARD_HEIGHT,
   tokenCardFitFontSize,
-  tokenCardStripHeight,
+  tokenCardInnerFaceHeight,
 } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
 import { pickTokenImageWeb } from '../utils/pick-token-image';
@@ -68,11 +68,23 @@ function TokenRowComponent({
 
   const hasImage = Boolean(token.imageDataUrl);
   const canManageImages = isGrid && editMode && Platform.OS === 'web';
-  const stripHeight =
-    isGrid && cardHeight && cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
-  const innerWidth = cardWidth && cardWidth > 0 ? cardWidth : s(59);
+  const frame = StyleSheet.hairlineWidth * 2;
   const faceHeight =
-    cardHeight && cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
+    isGrid && cardWidth && cardWidth > 0 ? tokenCardInnerFaceHeight(cardWidth, frame) : 0;
+  const stripHeight =
+    isGrid && cardHeight && cardHeight > 0 && faceHeight > 0
+      ? Math.max(0, cardHeight - frame - faceHeight)
+      : s(32);
+  const innerWidth = cardWidth && cardWidth > 0 ? cardWidth : s(59);
+  const typeHeight = faceHeight > 0 ? faceHeight : 0;
+  const nameDesign =
+    typeHeight > 0 ? Math.max(s(12), Math.round((typeHeight * 16) / TOKEN_CARD_HEIGHT)) : s(16);
+  const nameFont = tokenCardFitFontSize(
+    Math.max(0, innerWidth - s(spacing.xs) * 2),
+    nameDesign,
+    Math.max(token.name.length, 1),
+    faceHeight,
+  );
   const editRowHeight = faceHeight > 0 ? faceHeight / 3 : s(24);
   const uploadLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const deleteImageLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
@@ -101,13 +113,16 @@ function TokenRowComponent({
           overflow: 'hidden',
         },
         nameBody: {
-          flex: 1,
+          flexGrow: faceHeight > 0 ? 0 : 1,
+          flexShrink: 0,
+          height: faceHeight > 0 ? faceHeight : undefined,
           minHeight: 0,
           justifyContent: 'center',
           alignItems: 'center',
           paddingHorizontal: s(spacing.xs),
           position: 'relative',
           width: '100%',
+          overflow: 'hidden',
         },
         nameBodyEditTools: {
           paddingHorizontal: 0,
@@ -189,16 +204,8 @@ function TokenRowComponent({
         },
         name: {
           color: colors.text,
-          fontSize: isGrid
-            ? cardHeight && cardHeight > 0
-              ? Math.max(s(12), Math.round((cardHeight * 16) / TOKEN_CARD_HEIGHT))
-              : s(16)
-            : s(20),
-          lineHeight: isGrid
-            ? cardHeight && cardHeight > 0
-              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
-              : s(20)
-            : s(24),
+          fontSize: isGrid ? nameFont : s(20),
+          lineHeight: isGrid ? Math.round(nameFont * 1.15) : s(24),
           fontWeight: '600',
           textAlign: isGrid ? 'center' : 'left',
         },
@@ -236,12 +243,12 @@ function TokenRowComponent({
         countOnCard: {
           color: colors.text,
           fontSize:
-            cardHeight && cardHeight > 0
-              ? Math.max(s(16), Math.round((cardHeight * 26) / TOKEN_CARD_HEIGHT))
+            typeHeight > 0
+              ? Math.max(s(16), Math.round((typeHeight * 26) / TOKEN_CARD_HEIGHT))
               : s(22),
           lineHeight:
-            cardHeight && cardHeight > 0
-              ? Math.max(s(18), Math.round((cardHeight * 30) / TOKEN_CARD_HEIGHT))
+            typeHeight > 0
+              ? Math.max(s(18), Math.round((typeHeight * 30) / TOKEN_CARD_HEIGHT))
               : s(26),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
@@ -309,8 +316,8 @@ function TokenRowComponent({
         stepText: {
           color: colors.text,
           fontSize: isGrid
-            ? cardHeight && cardHeight > 0
-              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
+            ? typeHeight > 0
+              ? Math.max(s(14), Math.round((typeHeight * 20) / TOKEN_CARD_HEIGHT))
               : s(20)
             : s(26),
           fontWeight: '700',
@@ -337,8 +344,10 @@ function TokenRowComponent({
         },
       }),
     [
-      cardHeight,
       deleteImageLabelFont,
+      faceHeight,
+      nameFont,
+      typeHeight,
       editingName,
       hasImage,
       input,
@@ -503,7 +512,7 @@ function TokenRowComponent({
             testID={`image-${token.id}`}
             source={{ uri: token.imageDataUrl }}
             style={styles.cardImage}
-            resizeMode="cover"
+            resizeMode="contain"
             accessibilityIgnoresInvertColors
           />
         ) : (
@@ -516,7 +525,7 @@ function TokenRowComponent({
           >
             <Text
               style={styles.name}
-              numberOfLines={3}
+              numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.55}
             >

@@ -18,9 +18,9 @@ import {
 import { colors, radius, spacing } from '../theme';
 import {
   buildTokenCards,
-  TOKEN_CARD_HEIGHT,
-  TOKEN_CARD_WIDTH,
-  tokenCardWidthForHeight,
+  TOKEN_CARD_SLOT_ASPECT,
+  layoutTokenCardColumn,
+  tokenCardInnerFaceHeight,
 } from './token-grid';
 
 interface TokensPanelProps {
@@ -55,7 +55,7 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
     setPresetMenuOpen(false);
   }
 
-  const listPadY = s(spacing.sm);
+  const listPadY = 0;
   const listPadTotal = listPadY * 2;
   const resolvedListHeight =
     listHeight > 0
@@ -63,8 +63,12 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
       : process.env.NODE_ENV === 'test'
         ? touch(88) * 2 + listPadTotal
         : 0;
-  const cardHeight = Math.max(0, resolvedListHeight - listPadTotal);
-  const cardWidth = tokenCardWidthForHeight(cardHeight);
+  const cardBudget = Math.max(0, resolvedListHeight - listPadTotal);
+  const column = layoutTokenCardColumn(cardBudget);
+  const frame = StyleSheet.hairlineWidth * 2;
+  const cardWidth = column.width;
+  const innerFaceHeight = tokenCardInnerFaceHeight(cardWidth, frame);
+  const cardHeight = innerFaceHeight + column.stripHeight + frame;
 
   const applyListHeight = useCallback((height: number) => {
     const next = Math.round(height);
@@ -235,7 +239,7 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
         cardSlot: {
           flexShrink: 0,
           height: '100%',
-          aspectRatio: TOKEN_CARD_WIDTH / TOKEN_CARD_HEIGHT,
+          aspectRatio: TOKEN_CARD_SLOT_ASPECT,
           maxHeight: '100%',
         },
         pressed: {
@@ -269,6 +273,8 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
             {
               height: cardHeight,
               width: cardWidth,
+              aspectRatio: cardWidth / cardHeight,
+              alignSelf: 'flex-start' as const,
               minHeight: cardHeight,
               maxHeight: cardHeight,
             },

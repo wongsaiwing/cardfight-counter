@@ -1,17 +1,16 @@
 import {
   MAX_TOKEN_IMAGE_DATA_URL_LENGTH,
 } from '../domain/tokens';
-import { TOKEN_CARD_HEIGHT, TOKEN_CARD_WIDTH } from '../screens/token-grid';
+import { TOKEN_CARD_FACE_HEIGHT, TOKEN_CARD_FACE_WIDTH } from '../screens/token-grid';
 
 import { MAX_TOKEN_IMAGE_BYTES } from './pick-token-image';
 
-export const TOKEN_IMAGE_ASPECT = TOKEN_CARD_WIDTH / TOKEN_CARD_HEIGHT;
+/** Silent center-crop matches the card face (35:51), not the row-plus-strip slot. */
+export const TOKEN_IMAGE_ASPECT = TOKEN_CARD_FACE_WIDTH / TOKEN_CARD_FACE_HEIGHT;
 
-/** Output width for cropped token images (4× design card width). */
-export const TOKEN_IMAGE_EXPORT_WIDTH = TOKEN_CARD_WIDTH * 4;
-export const TOKEN_IMAGE_EXPORT_HEIGHT = Math.round(
-  TOKEN_IMAGE_EXPORT_WIDTH * (TOKEN_CARD_HEIGHT / TOKEN_CARD_WIDTH),
-);
+/** Cropped JPEG is a 350×510 Vanguard portrait (10× the 35:51 face). */
+export const TOKEN_IMAGE_EXPORT_WIDTH = TOKEN_CARD_FACE_WIDTH * 10;
+export const TOKEN_IMAGE_EXPORT_HEIGHT = TOKEN_CARD_FACE_HEIGHT * 10;
 
 export function dataUrlBinaryByteSize(dataUrl: string): number {
   const comma = dataUrl.indexOf(',');
@@ -39,7 +38,7 @@ export type CropRect = {
   sh: number;
 };
 
-/** Largest 59:86-centered source rectangle inside the image (cover-style center crop). */
+/** Largest 35:51-centered source rectangle inside the image (cover-style center crop). */
 export function centerCropRect(naturalW: number, naturalH: number): CropRect {
   if (naturalW <= 0 || naturalH <= 0) {
     return { sx: 0, sy: 0, sw: 1, sh: 1 };
