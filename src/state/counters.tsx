@@ -69,6 +69,11 @@ const EnergyContext = createContext<EnergyState | null>(null);
 const TokensContext = createContext<Token[] | null>(null);
 const TokenPresetsContext = createContext<TokenPresetView | null>(null);
 const ActionsContext = createContext<CountersActions | null>(null);
+const HydratedContext = createContext(false);
+
+export function useCountersHydrated(): boolean {
+  return useContext(HydratedContext);
+}
 
 export function useSettings(): AppSettings {
   const ctx = useContext(SettingsContext);
@@ -327,14 +332,16 @@ export function CountersProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ActionsContext.Provider value={actions}>
-      <SettingsContext.Provider value={settings}>
-        <EnergyContext.Provider value={energy}>
-          <TokenPresetsContext.Provider value={presetView}>
-            <TokensContext.Provider value={tokens}>{children}</TokensContext.Provider>
-          </TokenPresetsContext.Provider>
-        </EnergyContext.Provider>
-      </SettingsContext.Provider>
-    </ActionsContext.Provider>
+    <HydratedContext.Provider value={hydrated}>
+      <ActionsContext.Provider value={actions}>
+        <SettingsContext.Provider value={settings}>
+          <EnergyContext.Provider value={energy}>
+            <TokenPresetsContext.Provider value={presetView}>
+              <TokensContext.Provider value={tokens}>{children}</TokensContext.Provider>
+            </TokenPresetsContext.Provider>
+          </EnergyContext.Provider>
+        </SettingsContext.Provider>
+      </ActionsContext.Provider>
+    </HydratedContext.Provider>
   );
 }

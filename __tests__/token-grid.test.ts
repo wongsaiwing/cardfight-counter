@@ -1,33 +1,27 @@
 import type { Token } from '../src/domain/tokens';
-import { buildTokenGridRows } from '../src/screens/token-grid';
+import { buildTokenCards, tokenCardWidthForHeight } from '../src/screens/token-grid';
 
 function tok(id: string): Token {
   return { id, name: id, count: 0 };
 }
 
-describe('buildTokenGridRows', () => {
-  test('唔編輯：雙欄順序，奇數最後一列右格留空', () => {
-    expect(buildTokenGridRows([], false)).toEqual([]);
-    expect(buildTokenGridRows([tok('a')], false)).toEqual([[tok('a'), null]]);
-    expect(buildTokenGridRows([tok('a'), tok('b')], false)).toEqual([
-      [tok('a'), tok('b')],
-    ]);
-    expect(buildTokenGridRows([tok('a'), tok('b'), tok('c')], false)).toEqual([
-      [tok('a'), tok('b')],
-      [tok('c'), null],
-    ]);
+describe('tokenCardWidthForHeight', () => {
+  test('保持 59:86 比例', () => {
+    expect(tokenCardWidthForHeight(86)).toBe(59);
+    expect(tokenCardWidthForHeight(172)).toBe(118);
+    expect(tokenCardWidthForHeight(0)).toBe(0);
   });
+});
 
-  test('編輯：＋ 跟最後一個 Token；奇數在右、偶數下一列左', () => {
-    expect(buildTokenGridRows([tok('a')], true)).toEqual([[tok('a'), 'add']]);
-    expect(buildTokenGridRows([tok('a'), tok('b')], true)).toEqual([
-      [tok('a'), tok('b')],
-      ['add', null],
+describe('buildTokenCards', () => {
+  test('列出 Token 同尾部 ＋', () => {
+    expect(buildTokenCards([])).toEqual(['add']);
+    expect(buildTokenCards([tok('a')])).toEqual([tok('a'), 'add']);
+    expect(buildTokenCards([tok('a'), tok('b'), tok('c')])).toEqual([
+      tok('a'),
+      tok('b'),
+      tok('c'),
+      'add',
     ]);
-    expect(buildTokenGridRows([tok('a'), tok('b'), tok('c')], true)).toEqual([
-      [tok('a'), tok('b')],
-      [tok('c'), 'add'],
-    ]);
-    expect(buildTokenGridRows([], true)).toEqual([['add', null]]);
   });
 });

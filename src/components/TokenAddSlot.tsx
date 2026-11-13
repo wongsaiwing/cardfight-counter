@@ -20,8 +20,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
       StyleSheet.create({
         cell: {
           width: '100%',
-          height: touch(88),
-          maxHeight: touch(88),
+          height: '100%',
           borderRadius: s(radius.md),
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,

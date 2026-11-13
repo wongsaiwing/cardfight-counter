@@ -99,6 +99,18 @@ pnpm lint        # ESLint（expo 設定）
 npx expo-doctor  # 依賴/設定健康檢查
 ```
 
+## 自動部署
+
+公開網址係 **https://www.swwdomain.hk/cf-counter/**。
+
+Push 去 `main` 會跑 GitHub Actions（`.github/workflows/deploy-web.yml`）：安裝依賴、跑 `pnpm test`、`pnpm lint` 同 `pnpm typecheck`、再 `pnpm expo export -p web`。Export 成功之後先用 rsync over SSH 將 `dist/` 入面嘅檔案同步去 VPS 嘅 `/var/www/swwdomain/cf-counter/`（`--delete` 清走舊資產）。`app.json` 嘅 `experiments.baseUrl` 係 `/cf-counter`，所以靜態資產 URL 會帶呢個前綴。
+
+Pull request 只跑檢查同 export，唔會部署。喺 `main` 手動跑 workflow（`workflow_dispatch`）亦會部署。
+
+SSH 只用 GitHub Actions secrets：`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`、`VPS_SSH_KNOWN_HOSTS`。密鑰唔入庫。部署只替換 `/var/www/swwdomain/cf-counter/` 入面嘅檔案，唔會改 Nginx，亦唔會郁 `/` 同 `/uat/`。
+
+本機 `pnpm web` 仍然係開發伺服器，唔係呢個公開路徑。
+
 ## 專案結構
 
 ```
