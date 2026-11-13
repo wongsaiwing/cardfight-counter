@@ -58,14 +58,18 @@ textarea,
   -webkit-touch-callout: default;
 }
 
-/* Token edit face: obvious free-text field on web */
-.cfc-token-edit-name-input {
+/*
+ * Token edit face: RN Web TextInput does not forward className, so target test ids.
+ */
+[data-testid^='edit-tools-'] input[data-testid^='rename-'] {
   cursor: text;
   caret-color: #ffffff;
   text-align: left !important;
   border-radius: 0 !important;
   -webkit-appearance: none;
   appearance: none;
+  outline: none;
+  box-sizing: border-box;
 }
 
 * {

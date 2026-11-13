@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { render, userEvent } from '@testing-library/react-native';
 
 import { CounterButton } from '../src/components/CounterButton';
@@ -91,5 +91,39 @@ describe('<TokenRow />', () => {
 
     await user.press(screen.getByLabelText('愚者 decrease'));
     expect(onDecrement).toHaveBeenCalledWith('t1');
+  });
+
+  test('grid edit mode shows rename input and delete strip', async () => {
+    const priorOs = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+    const onRemove = jest.fn();
+    const screen = await render(
+      <I18nProvider>
+        <UiScaleProvider>
+          <TokenRow
+            layout="grid"
+            editMode
+            cardHeight={120}
+            cardWidth={82}
+            token={token}
+            onIncrement={jest.fn()}
+            onDecrement={jest.fn()}
+            onRename={jest.fn()}
+            onRemove={onRemove}
+            onSetImage={jest.fn()}
+            onClearImage={jest.fn()}
+          />
+        </UiScaleProvider>
+      </I18nProvider>,
+    );
+
+    screen.getByTestId('edit-tools-t1');
+    expect(screen.getByTestId('rename-t1').props.value).toBe('愚者');
+    screen.getByText('Upload image');
+    screen.getByText('Delete image');
+    screen.getByText('Delete');
+    expect(screen.queryByTestId('increment-t1')).toBeNull();
+    expect(screen.queryByTestId('decrement-t1')).toBeNull();
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: priorOs });
   });
 });
