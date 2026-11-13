@@ -61,6 +61,13 @@ describe('token tab controls', () => {
     expect(within(screen.getByTestId('token-body')).queryByTestId('token-edit')).toBeNull();
 
     const tokenTab = screen.getByTestId('rail-tab-tokens');
+    expect(StyleSheet.flatten(screen.getByLabelText('Token').props.style)).toMatchObject({
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+    });
     const overlay = within(tokenTab).getByTestId('rail-tab-overlay-tokens');
     expect(StyleSheet.flatten(overlay.props.style)).toMatchObject({
       position: 'absolute',
@@ -110,6 +117,7 @@ describe('token tab controls', () => {
     expect(screen.getAllByText('Token').length).toBeGreaterThan(0);
     expect(resetButtonStyle(screen).backgroundColor).not.toBe(TOKEN_RESET_ARMED_COLOR);
     expect(resetButtonStyle(screen).backgroundColor).toBe(colors.surfaceAlt);
+    expect(resetButtonStyle(screen).opacity).toBe(1);
     expect(Alert.alert).not.toHaveBeenCalled();
 
     await user.press(screen.getByLabelText('Counter'));

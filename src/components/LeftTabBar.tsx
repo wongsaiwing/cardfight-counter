@@ -50,11 +50,13 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
           overflow: 'hidden',
         },
         halfFill: {
-          flex: 1,
-          alignSelf: 'stretch',
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
           justifyContent: 'center',
           alignItems: 'center',
-          minHeight: 0,
           zIndex: 1,
         },
         tabOverlay: {
@@ -64,6 +66,8 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
           bottom: 0,
           height: '25%',
           zIndex: 2,
+          justifyContent: 'flex-end',
+          alignItems: 'flex-start',
         },
         tabBlock: {
           alignSelf: 'stretch',

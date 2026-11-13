@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokens } from '../state/counters';
-import { radius, spacing } from '../theme';
+import { colors, radius, spacing } from '../theme';
 import { CounterButton } from './CounterButton';
 import { TokenEditIcon } from './TokenEditIcon';
 import { toolbarGlyph } from './toolbar-glyphs';
@@ -63,6 +63,9 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
       resetTokenCounts();
       return;
     }
+    if (countsAllZero) {
+      return;
+    }
     armedRef.current = true;
     setArmed(true);
     timerRef.current = setTimeout(() => {
@@ -70,15 +73,15 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
       armedRef.current = false;
       setArmed(false);
     }, TOKEN_RESET_ARM_WINDOW_MS);
-  }, [disarm, resetTokenCounts]);
+  }, [countsAllZero, disarm, resetTokenCounts]);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         row: {
-          flex: 1,
           flexDirection: 'row',
-          alignItems: 'stretch',
+          alignItems: 'center',
+          alignSelf: 'flex-start',
           gap: s(spacing.xs),
           paddingTop: s(spacing.xs),
           paddingBottom: s(spacing.xs),
@@ -86,14 +89,19 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           paddingRight: s(spacing.xs),
         },
         button: {
-          flex: 1,
-          flexBasis: 0,
-          minWidth: 0,
+          width: s(44),
+          height: s(34),
+          minWidth: s(44),
           minHeight: 0,
-          height: '100%',
           paddingVertical: 0,
-          paddingHorizontal: s(spacing.xs),
+          paddingHorizontal: 0,
           borderRadius: s(radius.sm),
+          opacity: 1,
+        },
+        resetFace: {
+          opacity: 1,
+          backgroundColor: colors.surfaceAlt,
+          borderColor: colors.border,
         },
         resetGlyph: {
           color: TOKEN_RESET_ICON_COLOR,
@@ -102,6 +110,7 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           lineHeight: s(20),
         },
         armed: {
+          opacity: 1,
           backgroundColor: TOKEN_RESET_ARMED_COLOR,
           borderColor: TOKEN_RESET_ARMED_COLOR,
         },
@@ -116,9 +125,8 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
         variant="secondary"
         testID="token-reset"
         accessibilityLabel={t('token.resetA11y')}
-        disabled={countsAllZero}
         onPress={onResetPress}
-        style={[styles.button, armed && styles.armed]}
+        style={[styles.button, styles.resetFace, armed && styles.armed]}
         compact
       />
       <CounterButton
