@@ -9,8 +9,8 @@ import { UiScaleProvider } from '../src/layout/ui-scale';
 
 describe('<LeftTabBar />', () => {
   const items = [
-    { key: 'energy', label: 'Counter', emoji: '⚡' },
-    { key: 'tokens', label: 'Token', emoji: '🃏' },
+    { key: 'energy', label: 'Counter', icon: '⚡︎' },
+    { key: 'tokens', label: 'Token', icon: '✚' },
   ];
 
   test('顯示兩個分頁掣，選中狀態分明，撳選會回傳 key', async () => {

@@ -137,24 +137,21 @@ export function useCounters(): CountersContextValue {
   };
 }
 
+type TokenPresetState = ReturnType<typeof defaultTokenPresetState>;
+
 export function CountersProvider({ children }: { children: ReactNode }) {
-  const initialPresets = defaultTokenPresetState();
   const [energy, setEnergy] = useState<EnergyState>(() => initialEnergyState(false));
   const [settings, setSettings] = useState<AppSettings>(defaultAppSettings);
-  const [tokenPresets, setTokenPresets] = useState<TokenPreset[]>(initialPresets.tokenPresets);
-  const [activeTokenPresetId, setActiveTokenPresetId] = useState(initialPresets.activeTokenPresetId);
+  const [presetState, setPresetState] = useState<TokenPresetState>(defaultTokenPresetState);
   const [hydrated, setHydrated] = useState(false);
 
+  const { tokenPresets, activeTokenPresetId } = presetState;
+
   const maxEnergyRef = useRef(settings.maxEnergy);
-  const activePresetRef = useRef(activeTokenPresetId);
 
   useEffect(() => {
     maxEnergyRef.current = settings.maxEnergy;
   }, [settings.maxEnergy]);
-
-  useEffect(() => {
-    activePresetRef.current = activeTokenPresetId;
-  }, [activeTokenPresetId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -164,8 +161,10 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       }
       setSettings(loaded.settings);
       setEnergy(loaded.energy);
-      setTokenPresets(loaded.tokenPresets);
-      setActiveTokenPresetId(loaded.activeTokenPresetId);
+      setPresetState({
+        tokenPresets: loaded.tokenPresets,
+        activeTokenPresetId: loaded.activeTokenPresetId,
+      });
       setHydrated(true);
     });
     return () => {
@@ -199,9 +198,14 @@ export function CountersProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const mutateActiveTokens = useCallback((updater: (prev: Token[]) => Token[]) => {
-    setTokenPresets((prev) =>
-      updateActivePresetTokens(prev, activePresetRef.current, updater),
-    );
+    setPresetState((prev) => ({
+      ...prev,
+      tokenPresets: updateActivePresetTokens(
+        prev.tokenPresets,
+        prev.activeTokenPresetId,
+        updater,
+      ),
+    }));
   }, []);
 
   const updateSettings = useCallback((next: AppSettings) => {
@@ -270,37 +274,44 @@ export function CountersProvider({ children }: { children: ReactNode }) {
   }, [mutateActiveTokens]);
 
   const createTokenPresetByName = useCallback((name: string) => {
-    setTokenPresets((prev) => {
-      const created = createTokenPreset(prev, name);
+    setPresetState((prev) => {
+      const created = createTokenPreset(prev.tokenPresets, name);
       if (created === null) {
         return prev;
       }
-      setActiveTokenPresetId(created.activeTokenPresetId);
-      return created.tokenPresets;
+      return {
+        tokenPresets: created.tokenPresets,
+        activeTokenPresetId: created.activeTokenPresetId,
+      };
     });
   }, []);
 
   const renameTokenPresetById = useCallback((id: string, name: string) => {
-    setTokenPresets((prev) => renameTokenPreset(prev, id, name));
+    setPresetState((prev) => ({
+      ...prev,
+      tokenPresets: renameTokenPreset(prev.tokenPresets, id, name),
+    }));
   }, []);
 
   const deleteTokenPresetById = useCallback((id: string) => {
-    setTokenPresets((prev) => {
-      const result = deleteTokenPreset(prev, activePresetRef.current, id);
+    setPresetState((prev) => {
+      const result = deleteTokenPreset(prev.tokenPresets, prev.activeTokenPresetId, id);
       if (result === null) {
         return prev;
       }
-      setActiveTokenPresetId(result.activeTokenPresetId);
-      return result.tokenPresets;
+      return {
+        tokenPresets: result.tokenPresets,
+        activeTokenPresetId: result.activeTokenPresetId,
+      };
     });
   }, []);
 
-  const switchTokenPresetById = useCallback(
-    (id: string) => {
-      setActiveTokenPresetId((prevActive) => switchTokenPreset(tokenPresets, prevActive, id));
-    },
-    [tokenPresets],
-  );
+  const switchTokenPresetById = useCallback((id: string) => {
+    setPresetState((prev) => ({
+      ...prev,
+      activeTokenPresetId: switchTokenPreset(prev.tokenPresets, prev.activeTokenPresetId, id),
+    }));
+  }, []);
 
   const actions = useMemo<CountersActions>(
     () => ({

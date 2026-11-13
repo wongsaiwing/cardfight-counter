@@ -1,4 +1,4 @@
-import { translate } from '../i18n';
+import { CANONICAL_DEFAULT_PRESET_NAME } from '../i18n/preset-display-name';
 import {
   type Token,
   makeId,
@@ -8,7 +8,7 @@ import {
 export const MAX_PRESET_NAME_LENGTH = 24;
 
 export function defaultPresetDisplayName(): string {
-  return translate('preset.defaultName');
+  return CANONICAL_DEFAULT_PRESET_NAME;
 }
 
 export interface TokenPreset {

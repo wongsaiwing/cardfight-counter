@@ -109,7 +109,7 @@ function TokenRowComponent({
           alignItems: 'stretch',
         },
         cardImage: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           width: '100%',
           height: '100%',
         },
@@ -326,7 +326,7 @@ function TokenRowComponent({
           justifyContent: 'center',
         },
         facePressableFull: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           zIndex: 1,
         },
       }),
@@ -521,7 +521,7 @@ function TokenRowComponent({
           </Pressable>
         )}
         <View
-          style={[styles.countOverlay, hasImage && StyleSheet.absoluteFillObject]}
+          style={[styles.countOverlay, hasImage && StyleSheet.absoluteFill]}
           pointerEvents="none"
         >
           <StrokedCountText testID={`count-${token.id}`} style={countStyle}>

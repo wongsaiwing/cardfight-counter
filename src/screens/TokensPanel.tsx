@@ -2,12 +2,15 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
+import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { TokenEditIcon } from '../components/TokenEditIcon';
 import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
 import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
+import { displayPresetName } from '../i18n/preset-display-name';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import {
   useCountersActions,
@@ -16,6 +19,7 @@ import {
   useTokens,
 } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
+import { confirmResetToZero } from '../utils/confirm-reset';
 import {
   buildTokenCards,
   TOKEN_CARD_HEIGHT,
@@ -42,6 +46,7 @@ export function TokensPanel() {
   const { t } = useI18n();
   const hydrated = useCountersHydrated();
   const { s, touch } = useUiScale();
+  const gutter = useDisplayGutter();
   const [editMode, setEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
@@ -49,6 +54,10 @@ export function TokensPanel() {
   const didSeedStarterTokenRef = useRef(false);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
+
+  const handleResetTokenCounts = () => {
+    confirmResetToZero(t, t('common.resetTokensMessage'), resetTokenCounts);
+  };
 
   const listPadY = s(spacing.sm);
   const listPadTotal = listPadY * 2;
@@ -125,33 +134,57 @@ export function TokensPanel() {
       StyleSheet.create({
         safe: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
+          height: '100%',
           minHeight: 0,
           minWidth: 0,
           backgroundColor: colors.bg,
           overflow: 'hidden',
+        },
+        inset: {
+          flex: 1,
+          alignSelf: 'stretch',
+          minHeight: 0,
+          minWidth: 0,
         },
         header: {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: s(spacing.sm),
-          paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.sm),
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingTop: 0,
+          paddingBottom: s(spacing.xs),
           minHeight: touch(52),
+          alignSelf: 'stretch',
+          width: '100%',
+          position: 'relative',
+          zIndex: 4,
+          overflow: 'visible',
         },
         titleRow: {
           flex: 1,
           minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'center',
           gap: s(spacing.sm),
+          paddingLeft: gutter.textLeading,
+          paddingRight: gutter.headerActionsReserve,
+        },
+        presetWrap: {
+          position: 'relative',
+          flexShrink: 1,
+          maxWidth: '55%',
+          zIndex: 5,
         },
         presetChip: {
           flexDirection: 'row',
           alignItems: 'center',
           gap: s(4),
           flexShrink: 1,
-          maxWidth: '55%',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -184,9 +217,16 @@ export function TokensPanel() {
         },
         body: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
           minHeight: 0,
-          paddingHorizontal: s(spacing.md),
+          paddingLeft: gutter.textLeading,
+          paddingRight: gutter.textLeading / 2,
           overflow: 'hidden',
+        },
+        menuDismiss: {
+          ...StyleSheet.absoluteFill,
+          zIndex: 3,
         },
         listMeasure: {
           flex: 1,
@@ -218,7 +258,7 @@ export function TokensPanel() {
           opacity: 0.65,
         },
       }),
-    [listPadY, s, touch],
+    [gutter.headerActionsReserve, gutter.textLeading, listPadY, s, touch],
   );
 
   const listScrollStyle = useMemo(
@@ -269,29 +309,44 @@ export function TokensPanel() {
 
   return (
     <View style={styles.safe}>
+      <View style={styles.inset}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Pressable
-            testID="token-preset-chip"
-            accessibilityRole="button"
-            accessibilityLabel={t('token.presetChipA11y', { name: activePreset?.name ?? '' })}
-            onPress={() => setPresetMenuOpen(true)}
-            style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
-          >
-            <Text style={styles.presetName} numberOfLines={1}>
-              {activePreset?.name ?? '—'}
-            </Text>
-            <Text style={styles.presetCaret}>▼</Text>
-          </Pressable>
+          <View style={styles.presetWrap}>
+            <Pressable
+              testID="token-preset-chip"
+              accessibilityRole="button"
+              accessibilityLabel={t('token.presetChipA11y', {
+              name: activePreset ? displayPresetName(activePreset.name, t) : '',
+            })}
+              accessibilityState={{ expanded: presetMenuOpen }}
+              onPress={() => setPresetMenuOpen((open) => !open)}
+              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
+            >
+              <Text style={styles.presetName} numberOfLines={1}>
+                {activePreset ? displayPresetName(activePreset.name, t) : '—'}
+              </Text>
+              <Text style={styles.presetCaret}>▼</Text>
+            </Pressable>
+            {presetMenuOpen ? (
+              <TokenPresetMenu
+                presets={tokenPresets}
+                activePresetId={activeTokenPresetId}
+                onClose={() => setPresetMenuOpen(false)}
+                onSelect={switchTokenPresetById}
+                onCreatePreset={createTokenPresetByName}
+              />
+            ) : null}
+          </View>
         </View>
         <View style={styles.headerActions}>
           <CounterButton
-            label="↺"
+            label={toolbarGlyph.reset}
             variant="ghost"
             testID="token-reset"
             accessibilityLabel={t('token.resetA11y')}
             disabled={countsAllZero}
-            onPress={resetTokenCounts}
+            onPress={handleResetTokenCounts}
             style={styles.smallBtn}
             compact
           />
@@ -354,17 +409,16 @@ export function TokensPanel() {
           </HiddenScrollView>
         </View>
       </View>
-
-      {presetMenuOpen ? (
-        <TokenPresetMenu
-          visible
-          presets={tokenPresets}
-          activePresetId={activeTokenPresetId}
-          onClose={() => setPresetMenuOpen(false)}
-          onSelect={switchTokenPresetById}
-          onCreatePreset={createTokenPresetByName}
-        />
-      ) : null}
+        {presetMenuOpen ? (
+          <Pressable
+            testID="preset-menu-dismiss"
+            accessibilityRole="button"
+            accessibilityLabel={t('common.cancel')}
+            style={styles.menuDismiss}
+            onPress={() => setPresetMenuOpen(false)}
+          />
+        ) : null}
+      </View>
     </View>
   );
 }

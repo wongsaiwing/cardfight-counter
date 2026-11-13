@@ -5,6 +5,13 @@ export const zhHant: {
     ? string
     : { [P in keyof (typeof en)[K]]: string };
 } = {
+  common: {
+    resetTitle: '重置為 0？',
+    resetEnergyMessage: '{{label}} 會回到 0。',
+    resetTokensMessage: '此組合內所有 Token 數量會回到 0。',
+    resetConfirm: '重置',
+    cancel: '取消',
+  },
   tab: {
     tokens: 'Token',
   },
@@ -13,6 +20,7 @@ export const zhHant: {
     settingsA11y: '設定',
     incrementA11y: '{{label}} 加一',
     decrementA11y: '{{label}} 減一',
+    full: '已滿',
   },
   energySettings: {
     title: '計數頁設定',
@@ -49,12 +57,6 @@ export const zhHant: {
     tokensInPreset: '此組合的 Token',
     tokensInPresetNamed: '此組合的 Token：{{name}}',
     noTokensYet: '尚無 Token',
-    setPicture: '設定圖片',
-    removePicture: '移除圖片',
-    uploadImage: '上傳',
-    uploadImageA11y: '上傳 Token 圖片',
-    deleteImage: '刪除圖片',
-    deleteImageA11y: '刪除 Token 圖片',
     remove: '移除',
     removeA11y: '移除 {{name}}',
     done: '完成',

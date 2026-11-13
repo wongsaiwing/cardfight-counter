@@ -61,7 +61,7 @@ describe('<TokensPanel />', () => {
     screen.getByText('Fool');
 
     await user.press(screen.getByTestId('token-preset-chip'));
-    screen.getByText('Choose profile');
+    screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
   }, 15000);
 });

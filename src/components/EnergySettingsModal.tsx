@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -11,6 +10,8 @@ import {
 } from 'react-native';
 
 import { MAX_CUSTOM_MAX_ENERGY, MIN_CUSTOM_MAX_ENERGY, type AppSettings } from '../domain/settings';
+import { AppModal } from './AppModal';
+import { ModalDismissBackdrop } from './ModalDismissBackdrop';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
@@ -126,13 +127,18 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
   };
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
+    <AppModal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+      <ModalDismissBackdrop
+        style={styles.backdrop}
+        onDismiss={onClose}
+        dismissAccessibilityLabel={t('energySettings.cancelA11y')}
+      >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.avoid}
+          pointerEvents="box-none"
         >
-          <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.card}>
             <Text style={styles.title}>{t('energySettings.title')}</Text>
             <Text style={styles.label}>{t('energySettings.pageName')}</Text>
             <TextInput
@@ -175,9 +181,9 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
                 <Text style={styles.btnPrimaryText}>{t('energySettings.save')}</Text>
               </Pressable>
             </View>
-          </Pressable>
+          </View>
         </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+      </ModalDismissBackdrop>
+    </AppModal>
   );
 }

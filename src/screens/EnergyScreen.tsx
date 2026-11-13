@@ -2,43 +2,89 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CounterButton } from '../components/CounterButton';
+import { toolbarGlyph } from '../components/toolbar-glyphs';
 import { EnergySettingsModal } from '../components/EnergySettingsModal';
+import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
 import { useI18n } from '../i18n';
 import { useCountersActions, useEnergy, useSettings } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
+import { confirmResetToZero } from '../utils/confirm-reset';
 
-/**
- * 自訂計數頁：排版隨畫面縮放（基準 874×402），無固定 px 定位。
- */
+/** 自訂計數頁：字級／間距隨安全區寬度縮放，版面 flex 貼滿右欄。 */
 export function EnergyScreen() {
   const energy = useEnergy();
   const settings = useSettings();
   const { updateSettings, resetEnergy, energyDispatch } = useCountersActions();
   const { t } = useI18n();
   const { s, touch } = useUiScale();
+  const gutter = useDisplayGutter();
   const maxEnergy = settings.maxEnergy;
   const ratio = Math.min(1, Math.max(0, energy.energy / maxEnergy));
+  const atCap = energy.energy >= maxEnergy;
+  const atZero = energy.energy <= 0;
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const handleResetEnergy = () => {
+    confirmResetToZero(
+      t,
+      t('common.resetEnergyMessage', { label: settings.energyPageLabel }),
+      resetEnergy,
+    );
+  };
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        root: {
+        safe: {
           flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
+          height: '100%',
           minHeight: 0,
           minWidth: 0,
-          backgroundColor: colors.bg,
           overflow: 'hidden',
         },
-        topBlock: {
+        inset: {
+          flex: 1,
+          alignSelf: 'stretch',
+          minHeight: 0,
+          minWidth: 0,
+          position: 'relative',
+        },
+        header: {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 10,
+          pointerEvents: 'box-none',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'flex-end',
           gap: s(spacing.sm),
-          paddingHorizontal: s(spacing.md),
-          paddingVertical: s(spacing.sm),
+          paddingLeft: 0,
+          paddingRight: gutter.stepperColumnWidth + s(spacing.sm),
+          paddingTop: 0,
+          paddingBottom: s(spacing.xs),
           minHeight: touch(52),
+        },
+        counterStage: {
+          ...StyleSheet.absoluteFill,
+          zIndex: 0,
+        },
+        centerCluster: {
+          ...StyleSheet.absoluteFill,
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'box-none',
+        },
+        headerActions: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.sm),
+          flexShrink: 0,
+          pointerEvents: 'auto',
         },
         smallBtn: {
           minHeight: touch(52),
@@ -46,21 +92,21 @@ export function EnergyScreen() {
           paddingHorizontal: s(spacing.lg),
           borderRadius: s(radius.md),
         },
-        countBlock: {
-          flex: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          minHeight: 0,
-          paddingHorizontal: s(spacing.md),
-        },
-        countMain: {
-          flex: 1,
+        stepperCol: {
+          position: 'absolute',
+          right: s(spacing.sm),
+          top: gutter.headerBandHeight,
+          bottom: 0,
+          zIndex: 2,
+          pointerEvents: 'box-none',
+          width: gutter.stepperColumnWidth,
+          maxWidth: '22%',
+          minWidth: touch(56),
           alignItems: 'center',
           justifyContent: 'center',
-          minWidth: 0,
-          paddingHorizontal: s(spacing.sm),
+          gap: s(spacing.md),
         },
-        numberRow: {
+        numberStack: {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
@@ -73,7 +119,7 @@ export function EnergyScreen() {
           fontVariant: ['tabular-nums'],
         },
         numberFull: {
-          color: colors.accent,
+          color: colors.textDim,
         },
         cap: {
           color: colors.textDim,
@@ -81,26 +127,20 @@ export function EnergyScreen() {
           fontWeight: '700',
         },
         barTrack: {
+          position: 'absolute',
+          bottom: s(spacing.lg),
+          left: '29%',
           width: '42%',
           height: s(8),
           borderRadius: s(4),
           backgroundColor: colors.surfaceAlt,
           overflow: 'hidden',
-          marginTop: s(spacing.md),
+          pointerEvents: 'none',
         },
         barFill: {
           height: '100%',
           borderRadius: s(4),
           backgroundColor: colors.accent,
-        },
-        stepperCol: {
-          width: '18%',
-          maxWidth: s(96),
-          minWidth: touch(56),
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: s(spacing.md),
-          paddingRight: s(spacing.xs),
         },
         stepBtn: {
           width: '100%',
@@ -120,41 +160,29 @@ export function EnergyScreen() {
           fontSize: s(36),
           fontWeight: '800',
         },
+        stepTextDisabled: {
+          color: colors.textDim,
+        },
+        stepBtnDisabled: {
+          opacity: 0.35,
+          backgroundColor: colors.disabled,
+        },
         pressed: {
           opacity: 0.6,
         },
       }),
-    [s, touch],
+    [gutter.headerBandHeight, gutter.stepperColumnWidth, s, touch],
   );
 
   return (
-    <View style={styles.root}>
-      <View style={styles.topBlock}>
-        <CounterButton
-          label="↺"
-          variant="ghost"
-          testID="energy-reset"
-          accessibilityLabel={t('energy.resetA11y')}
-          disabled={energy.energy === 0}
-          onPress={resetEnergy}
-          style={styles.smallBtn}
-          compact
-        />
-        <CounterButton
-          label="⚙"
-          variant="ghost"
-          testID="energy-settings"
-          accessibilityLabel={t('energy.settingsA11y')}
-          onPress={() => setSettingsOpen(true)}
-          style={styles.smallBtn}
-          compact
-        />
-      </View>
-      <View style={styles.countBlock}>
-        <View style={styles.countMain}>
-          <View style={styles.numberRow}>
+    <View style={styles.safe}>
+      <View style={styles.inset}>
+      <View style={styles.counterStage} pointerEvents="box-none" testID="energy-stage">
+        <View style={styles.centerCluster}>
+          <View style={styles.numberStack}>
             <Text
-              style={[styles.number, energy.energy >= maxEnergy && styles.numberFull]}
+              testID="energy-digit"
+              style={[styles.number, atCap && styles.numberFull]}
               adjustsFontSizeToFit
               numberOfLines={1}
             >
@@ -164,30 +192,66 @@ export function EnergyScreen() {
               / {maxEnergy}
             </Text>
           </View>
-          <View style={styles.barTrack}>
-            <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
-          </View>
         </View>
-        <View style={styles.stepperCol}>
-          <Pressable
-            testID="energy-plus"
-            accessibilityRole="button"
-            accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
-            onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
-            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-          >
-            <Text style={styles.stepText}>＋</Text>
-          </Pressable>
-          <Pressable
-            testID="energy-minus"
-            accessibilityRole="button"
-            accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
-            onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
-            style={({ pressed }) => [styles.stepBtn, pressed && styles.pressed]}
-          >
-            <Text style={styles.stepText}>−</Text>
-          </Pressable>
+        <View style={styles.barTrack}>
+          <View style={[styles.barFill, { width: `${Math.round(ratio * 100)}%` }]} />
         </View>
+      </View>
+      <View style={styles.stepperCol}>
+        <Pressable
+          testID="energy-plus"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: atCap }}
+          accessibilityLabel={t('energy.incrementA11y', { label: settings.energyPageLabel })}
+          disabled={atCap}
+          onPress={() => energyDispatch({ type: 'charge', amount: 1 })}
+          style={({ pressed }) => [
+            styles.stepBtn,
+            atCap && styles.stepBtnDisabled,
+            pressed && !atCap && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.stepText, atCap && styles.stepTextDisabled]}>＋</Text>
+        </Pressable>
+        <Pressable
+          testID="energy-minus"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: atZero }}
+          accessibilityLabel={t('energy.decrementA11y', { label: settings.energyPageLabel })}
+          disabled={atZero}
+          onPress={() => energyDispatch({ type: 'blast', amount: 1 })}
+          style={({ pressed }) => [
+            styles.stepBtn,
+            atZero && styles.stepBtnDisabled,
+            pressed && !atZero && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.stepText, atZero && styles.stepTextDisabled]}>−</Text>
+        </Pressable>
+      </View>
+      <View style={styles.header}>
+        <View style={styles.headerActions}>
+          <CounterButton
+            label={toolbarGlyph.reset}
+            variant="ghost"
+            testID="energy-reset"
+            accessibilityLabel={t('energy.resetA11y')}
+            disabled={energy.energy === 0}
+            onPress={handleResetEnergy}
+            style={styles.smallBtn}
+            compact
+          />
+          <CounterButton
+            label={toolbarGlyph.settings}
+            variant="ghost"
+            testID="energy-settings"
+            accessibilityLabel={t('energy.settingsA11y')}
+            onPress={() => setSettingsOpen(true)}
+            style={styles.smallBtn}
+            compact
+          />
+        </View>
+      </View>
       </View>
 
       {settingsOpen ? (

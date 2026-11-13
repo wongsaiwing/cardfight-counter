@@ -7,7 +7,7 @@ import { colors, spacing } from '../theme';
 export interface LeftTabItem {
   key: string;
   label: string;
-  emoji: string;
+  icon: string;
 }
 
 interface LeftTabBarProps {
@@ -17,29 +17,41 @@ interface LeftTabBarProps {
 }
 
 /**
- * 左欄上下各半：寬度跟畫面比例，唔用固定 px。
+ * 左欄上下各半。Counter／Token 字同圖示同一列，字喺嗰一列入面垂直置中。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   const { s } = useUiScale();
+  const line = s(22);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         rail: {
-          flex: 0.14,
-          minWidth: s(72),
-          maxWidth: '22%',
+          flex: 1,
           alignSelf: 'stretch',
+          width: '100%',
+          height: '100%',
           flexDirection: 'column',
-          backgroundColor: colors.surface,
         },
         half: {
-          flex: 1,
-          alignItems: 'center',
+          flexGrow: 1,
+          flexShrink: 0,
+          flexBasis: 0,
+          alignSelf: 'stretch',
           justifyContent: 'center',
-          gap: s(spacing.sm),
-          paddingHorizontal: s(spacing.sm),
+          alignItems: 'center',
           minHeight: 0,
+          overflow: 'hidden',
+        },
+        tabBlock: {
+          alignSelf: 'stretch',
+          width: '100%',
+          height: line,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          gap: s(spacing.sm),
+          paddingHorizontal: s(spacing.md),
         },
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -51,13 +63,32 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         halfActive: {
           backgroundColor: colors.accent,
         },
-        emoji: {
-          fontSize: s(32),
+        icon: {
+          width: line,
+          height: line,
+          lineHeight: line,
+          textAlign: 'center',
+          textAlignVertical: 'center',
+          includeFontPadding: false,
+          color: colors.text,
+          fontSize: s(20),
+          fontWeight: '600',
+        },
+        iconIdle: {
+          color: colors.textDim,
+        },
+        iconActive: {
+          color: colors.bg,
         },
         label: {
-          fontSize: s(17),
+          flexShrink: 1,
+          height: line,
+          lineHeight: line,
+          fontSize: s(15),
           fontWeight: '800',
-          textAlign: 'center',
+          textAlign: 'left',
+          textAlignVertical: 'center',
+          includeFontPadding: false,
         },
         labelIdle: {
           color: colors.textDim,
@@ -69,17 +100,18 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [s],
+    [line, s],
   );
 
   return (
-    <View style={styles.rail} accessibilityRole="tablist">
+    <View style={styles.rail} accessibilityRole="tablist" testID="left-tab-rail">
       {items.map((item, index) => {
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
         return (
           <Pressable
             key={item.key}
+            testID={`rail-tab-${item.key}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={item.label}
@@ -91,15 +123,22 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.emoji}>{item.emoji}</Text>
-            <Text
-              style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
-            >
-              {item.label}
-            </Text>
+            <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
+              <Text
+                testID={`rail-tab-icon-${item.key}`}
+                style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
+              >
+                {item.icon}
+              </Text>
+              <Text
+                testID={`rail-tab-label-${item.key}`}
+                style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {item.label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
+import { tabGlyph } from '../components/toolbar-glyphs';
+import { bodyShellInsets, useDisplayGutter } from '../layout/display-gutter';
+import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
+import { spacing, colors } from '../theme';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useI18n } from '../i18n';
 import { useSettings } from '../state/counters';
-import { colors } from '../theme';
 
 type TabKey = 'energy' | 'tokens';
 
@@ -21,43 +23,106 @@ export default function HomeShell() {
 
   const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
     () => [
-      { key: 'energy', label: settings.energyPageLabel, emoji: '⚡︎' },
-      { key: 'tokens', label: t('tab.tokens'), emoji: '✚' },
+      { key: 'energy', label: settings.energyPageLabel, icon: tabGlyph.energy },
+      { key: 'tokens', label: t('tab.tokens'), icon: tabGlyph.tokens },
     ],
     [settings.energyPageLabel, t],
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
-      <View style={styles.row}>
+    <View style={styles.safe}>
+      <UiScaleProvider>
+        <ShellRow tabs={tabs} tab={tab} setTab={setTab} />
+      </UiScaleProvider>
+    </View>
+  );
+}
+
+function ShellRow({
+  tabs,
+  tab,
+  setTab,
+}: {
+  tabs: (LeftTabItem & { key: TabKey })[];
+  tab: TabKey;
+  setTab: (key: TabKey) => void;
+}) {
+  const gutter = useDisplayGutter();
+  const { s } = useUiScale();
+  const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
+  const menuLayerStyle = useMemo(
+    () => [
+      styles.menuLayer,
+      {
+        flexBasis: '18%',
+        minWidth: s(100),
+        maxWidth: '24%',
+      },
+    ],
+    [s],
+  );
+  const bodyLayerStyle = useMemo(
+    () => [
+      styles.bodyLayer,
+      {
+        paddingTop: bodyShell.paddingTop,
+        paddingBottom: bodyShell.paddingBottom,
+        paddingRight: bodyShell.paddingRight,
+      },
+    ],
+    [bodyShell.paddingBottom, bodyShell.paddingRight, bodyShell.paddingTop],
+  );
+
+  return (
+    <View style={styles.row}>
+      <View style={menuLayerStyle} testID="side-menu-layer">
         <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
-        <View style={styles.content}>
-          {tab === 'energy' ? (
-            <EnergyScreen />
-          ) : (
-            <TokensPanel />
-          )}
+      </View>
+      <View style={bodyLayerStyle} testID="body-layer">
+        <View style={styles.bodyContent} testID="body-content">
+          {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
+    alignSelf: 'stretch',
+    width: '100%',
+    height: '100%',
     backgroundColor: colors.bg,
     overflow: 'hidden',
   },
   row: {
     flex: 1,
+    alignSelf: 'stretch',
     flexDirection: 'row',
     minHeight: 0,
     minWidth: 0,
     overflow: 'hidden',
   },
-  content: {
+  menuLayer: {
+    flexGrow: 0,
+    flexShrink: 0,
+    alignSelf: 'stretch',
+    minHeight: 0,
+    height: '100%',
+    overflow: 'hidden',
+  },
+  bodyLayer: {
     flex: 1,
+    alignSelf: 'stretch',
+    minHeight: 0,
+    minWidth: 0,
+    overflow: 'hidden',
+    backgroundColor: colors.bg,
+  },
+  bodyContent: {
+    flex: 1,
+    alignSelf: 'stretch',
     minHeight: 0,
     minWidth: 0,
     overflow: 'hidden',

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -18,6 +17,8 @@ import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { colors, radius, spacing } from '../theme';
 import { HiddenScrollView } from './HiddenScrollView';
+import { AppModal } from './AppModal';
+import { ModalDismissBackdrop } from './ModalDismissBackdrop';
 
 interface TokenSettingsModalProps {
   visible: boolean;
@@ -352,13 +353,14 @@ export function TokenSettingsModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
-      <Pressable style={styles.backdrop} onPress={handleClose}>
+    <AppModal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
+      <ModalDismissBackdrop style={styles.backdrop} onDismiss={handleClose}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.avoid}
+          pointerEvents="box-none"
         >
-          <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.card}>
               <View style={styles.titleRow}>
                 <Text style={styles.title}>{t('token.settingsTitle')}</Text>
                 <View style={styles.dropdownWrap}>
@@ -558,9 +560,9 @@ export function TokenSettingsModal({
                   </Pressable>
                 </View>
               </HiddenScrollView>
-          </Pressable>
+          </View>
         </KeyboardAvoidingView>
-      </Pressable>
-    </Modal>
+      </ModalDismissBackdrop>
+    </AppModal>
   );
 }
