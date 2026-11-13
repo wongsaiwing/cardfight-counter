@@ -61,11 +61,9 @@ export function EnergyScreen() {
           paddingHorizontal: s(spacing.sm),
         },
         numberRow: {
-          flexDirection: 'row',
-          alignItems: 'baseline',
+          flexDirection: 'column',
+          alignItems: 'center',
           justifyContent: 'center',
-          flexWrap: 'wrap',
-          gap: s(spacing.sm),
           maxWidth: '100%',
         },
         number: {
