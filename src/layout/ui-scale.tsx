@@ -17,8 +17,15 @@ import {
 /** HIG 建議最小點按區（pt）；縮放後唔會細過呢個數。 */
 export const MIN_TOUCH_TARGET = 44;
 
+/** iOS Safari 聚焦 input 時唔會縮放嘅最小字級（px）。 */
+export const MIN_INPUT_FONT_SIZE = 16;
+
 export function scaleValue(value: number, scale: number): number {
   return Math.max(1, Math.round(value * scale));
+}
+
+export function inputFontSize(value: number, scale: number): number {
+  return Math.max(MIN_INPUT_FONT_SIZE, scaleValue(value, scale));
 }
 
 export function touchTarget(value: number, scale: number): number {
@@ -60,6 +67,8 @@ interface UiScaleContextValue {
   touch: (value: number) => number;
   /** 目前量到嘅安全區內容寬高（pt）。 */
   layout: { width: number; height: number };
+  /** TextInput／textarea：縮放後仍至少 {@link MIN_INPUT_FONT_SIZE}px。 */
+  input: (value: number) => number;
 }
 
 const defaultValue: UiScaleContextValue = {
@@ -67,6 +76,7 @@ const defaultValue: UiScaleContextValue = {
   s: (value) => value,
   touch: (value) => Math.max(MIN_TOUCH_TARGET, value),
   layout: { width: 0, height: 0 },
+  input: (value) => Math.max(MIN_INPUT_FONT_SIZE, value),
 };
 
 const UiScaleContext = createContext<UiScaleContextValue>(defaultValue);
@@ -92,6 +102,7 @@ export function UiScaleProvider({ children }: { children: ReactNode }) {
       s: (n: number) => scaleValue(n, scale),
       touch: (n: number) => touchTarget(n, scale),
       layout: { width: size.width, height: size.height },
+      input: (n: number) => inputFontSize(n, scale),
     };
   }, [size.height, size.width]);
 

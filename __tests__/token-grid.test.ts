@@ -30,6 +30,7 @@ describe('tokenCardStripHeight', () => {
   test('係卡片高度兩成，最少 28px', () => {
     expect(tokenCardStripHeight(86)).toBe(28);
     expect(tokenCardStripHeight(318)).toBe(64);
+    expect(tokenCardStripHeight(86)).toBeGreaterThanOrEqual(28);
     expect(tokenCardStripHeight(0)).toBe(0);
   });
 });

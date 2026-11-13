@@ -317,8 +317,8 @@ export function TokensPanel() {
               testID="token-preset-chip"
               accessibilityRole="button"
               accessibilityLabel={t('token.presetChipA11y', {
-              name: activePreset ? displayPresetName(activePreset.name, t) : '',
-            })}
+                name: activePreset ? displayPresetName(activePreset.name, t) : '',
+              })}
               accessibilityState={{ expanded: presetMenuOpen }}
               onPress={() => setPresetMenuOpen((open) => !open)}
               style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}

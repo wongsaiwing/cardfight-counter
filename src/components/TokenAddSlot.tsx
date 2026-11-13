@@ -14,14 +14,14 @@ interface TokenAddSlotProps {
 
 export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddSlotProps) {
   const { t } = useI18n();
-  const { s } = useUiScale();
+  const { s, input } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
 
   const stripHeight = cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
   const innerWidth = cardWidth > 0 ? cardWidth : s(59);
   const faceHeight = cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
-  const inputFont = tokenCardFitFontSize(innerWidth, s(12), 10, faceHeight);
+  const inputFont = input(tokenCardFitFontSize(innerWidth, s(12), 10, faceHeight));
   const addFont = tokenCardFitFontSize(innerWidth / 2, s(11), 3, stripHeight);
   const cancelFont = tokenCardFitFontSize(innerWidth / 2, s(11), 6, stripHeight);
 

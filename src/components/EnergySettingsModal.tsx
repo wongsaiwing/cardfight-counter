@@ -25,7 +25,7 @@ interface EnergySettingsModalProps {
 
 export function EnergySettingsModal({ visible, settings, onClose, onSave }: EnergySettingsModalProps) {
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
+  const { s, touch, input } = useUiScale();
   const [labelDraft, setLabelDraft] = useState(settings.energyPageLabel);
   const [maxDraft, setMaxDraft] = useState(String(settings.maxEnergy));
 
@@ -70,7 +70,7 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
           borderRadius: s(radius.md),
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
-          fontSize: s(16),
+          fontSize: input(16),
           minHeight: touch(48),
         },
         hint: {
@@ -110,7 +110,7 @@ export function EnergySettingsModal({ visible, settings, onClose, onSave }: Ener
           opacity: 0.65,
         },
       }),
-    [s, touch],
+    [input, s, touch],
   );
 
   const handleSave = () => {

@@ -6,8 +6,10 @@ import {
 } from '../src/layout/landscape-aspect';
 import {
   LANDSCAPE_ASPECT_RATIO,
+  MIN_INPUT_FONT_SIZE,
   MIN_TOUCH_TARGET,
   computeUiScale,
+  inputFontSize,
   landscapeContentSize,
   scaleValue,
   touchTarget,
@@ -28,6 +30,12 @@ describe('ui scale', () => {
 
   test('874×402 CSS 參考視窗比例為 1', () => {
     expect(computeUiScale(LANDSCAPE_CSS_WIDTH, LANDSCAPE_CSS_HEIGHT)).toBeCloseTo(1, 5);
+  });
+
+  test('輸入框字級唔會細過 16px', () => {
+    expect(inputFontSize(14, 1)).toBe(MIN_INPUT_FONT_SIZE);
+    expect(inputFontSize(16, 0.8)).toBe(MIN_INPUT_FONT_SIZE);
+    expect(inputFontSize(18, 1)).toBe(18);
   });
 
   test('縮放細過 1 時點按區唔細過 44 pt', () => {

@@ -46,7 +46,7 @@ export function TokenSettingsModal({
   onRemoveToken,
 }: TokenSettingsModalProps) {
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
+  const { s, touch, input } = useUiScale();
   const [presetDraft, setPresetDraft] = useState('');
   const [renamingPresetId, setRenamingPresetId] = useState<string | null>(null);
   const [presetRenameDraft, setPresetRenameDraft] = useState('');
@@ -218,7 +218,7 @@ export function TokenSettingsModal({
           borderRadius: s(radius.md),
           paddingHorizontal: s(spacing.md),
           paddingVertical: s(spacing.sm),
-          fontSize: s(16),
+          fontSize: input(16),
           minHeight: touch(48),
         },
         addInput: {
@@ -311,7 +311,7 @@ export function TokenSettingsModal({
           marginTop: s(spacing.md),
         },
       }),
-    [s, touch, modalMaxHeight, bodyMaxHeight],
+    [input, s, touch, modalMaxHeight, bodyMaxHeight],
   );
 
   const confirmDeletePreset = (preset: TokenPreset) => {
