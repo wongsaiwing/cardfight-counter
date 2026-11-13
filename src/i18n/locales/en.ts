@@ -45,7 +45,7 @@ export const en = {
     noTokensYet: 'No tokens yet',
     setPicture: 'Set picture',
     removePicture: 'Remove picture',
-    uploadImage: 'Upload',
+    uploadImage: 'Upload image',
     uploadImageA11y: 'Upload token picture',
     deleteImage: 'Delete image',
     deleteImageA11y: 'Delete token picture',
