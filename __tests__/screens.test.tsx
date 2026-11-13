@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, userEvent } from '@testing-library/react-native';
 
 import { EnergyScreen } from '../src/screens/EnergyScreen';
@@ -31,7 +32,8 @@ describe('<TokensPanel />', () => {
   // still takes about 6s of CPU on a GitHub-hosted runner, just over Jest's
   // 5s default, so this test alone gets a longer limit. A failed assertion
   // still throws immediately.
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
     jest.useFakeTimers();
   });
 
@@ -42,17 +44,17 @@ describe('<TokensPanel />', () => {
 
   test('編輯模式才顯示 ＋；組合晶片切換；唔再開設定視窗', async () => {
     const user = userEvent.setup();
-    const screen = await render(withAppProviders(<TokensPanel />));
+    const screen = await render(withAppProviders(<TokensPanel editMode={false} />));
 
     expect(screen.queryAllByText('Token', { exact: true }).length).toBe(1);
     expect(screen.queryByTestId('token-preset-chip')).toBeNull();
     screen.getByLabelText('Token increase');
-    screen.getByTestId('token-reset');
-    screen.getByTestId('token-edit');
+    expect(screen.queryByTestId('token-reset')).toBeNull();
+    expect(screen.queryByTestId('token-edit')).toBeNull();
     screen.getByTestId('token-add-slot');
     expect(screen.queryByTestId('token-settings')).toBeNull();
 
-    await user.press(screen.getByTestId('token-edit'));
+    await screen.rerender(withAppProviders(<TokensPanel editMode />));
 
     screen.getByTestId('token-preset-chip');
 

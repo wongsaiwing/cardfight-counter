@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
+import { TokenTabControls } from '../components/TokenTabControls';
 import { tabGlyph } from '../components/toolbar-glyphs';
 import { bodyShellInsets, useDisplayGutter } from '../layout/display-gutter';
 import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
@@ -49,6 +50,7 @@ function ShellRow({
 }) {
   const gutter = useDisplayGutter();
   const { s } = useUiScale();
+  const [tokenEditMode, setTokenEditMode] = useState(false);
   const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
   const menuLayerStyle = useMemo(
     () => [
@@ -73,14 +75,38 @@ function ShellRow({
     [bodyShell.paddingBottom, bodyShell.paddingRight, bodyShell.paddingTop],
   );
 
+  const changeTab = (key: TabKey) => {
+    if (key !== 'tokens') {
+      setTokenEditMode(false);
+    }
+    setTab(key);
+  };
+
   return (
     <View style={styles.row}>
       <View style={menuLayerStyle} testID="side-menu-layer">
-        <LeftTabBar items={tabs} activeKey={tab} onChange={(key) => setTab(key as TabKey)} />
+        <LeftTabBar
+          items={tabs}
+          activeKey={tab}
+          onChange={(key) => changeTab(key as TabKey)}
+          tabOverlay={
+            tab === 'tokens'
+              ? {
+                  key: 'tokens',
+                  content: (
+                    <TokenTabControls
+                      editMode={tokenEditMode}
+                      onToggleEdit={() => setTokenEditMode((on) => !on)}
+                    />
+                  ),
+                }
+              : null
+          }
+        />
       </View>
       <View style={bodyLayerStyle} testID="body-layer">
         <View style={styles.bodyContent} testID="body-content">
-          {tab === 'energy' ? <EnergyScreen /> : <TokensPanel />}
+          {tab === 'energy' ? <EnergyScreen /> : <TokensPanel editMode={tokenEditMode} />}
         </View>
       </View>
     </View>

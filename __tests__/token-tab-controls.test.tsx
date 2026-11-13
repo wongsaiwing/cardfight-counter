@@ -1,0 +1,165 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert, StyleSheet } from 'react-native';
+import { act, render, userEvent, within } from '@testing-library/react-native';
+
+import HomeShell from '../src/app/index';
+import {
+  TOKEN_RESET_ARMED_COLOR,
+  TOKEN_RESET_ARM_WINDOW_MS,
+  TOKEN_RESET_ICON_COLOR,
+} from '../src/components/TokenTabControls';
+import { toolbarGlyph } from '../src/components/toolbar-glyphs';
+import { colors } from '../src/theme';
+import { resetPersistScheduleForTests } from '../src/state/storage';
+import { withAppProviders } from '../src/test-utils/with-app-providers';
+
+async function openTokenTab(screen: Awaited<ReturnType<typeof render>>) {
+  const user = userEvent.setup();
+  await user.press(screen.getByLabelText('Token'));
+  screen.getByLabelText('Token increase');
+  return user;
+}
+
+function resetButtonStyle(screen: Awaited<ReturnType<typeof render>>) {
+  return StyleSheet.flatten(screen.getByTestId('token-reset').props.style);
+}
+
+function resetIconColor(screen: Awaited<ReturnType<typeof render>>) {
+  const icon = within(screen.getByTestId('token-reset')).getByText(toolbarGlyph.reset);
+  return StyleSheet.flatten(icon.props.style).color;
+}
+
+describe('token tab controls', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    jest.useFakeTimers();
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    resetPersistScheduleForTests();
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test('token header has no reset or edit; overlay sits on the token tab only while it is active', async () => {
+    const screen = await render(withAppProviders(<HomeShell />));
+
+    screen.getByTestId('energy-reset');
+    screen.getByTestId('energy-settings');
+    expect(screen.queryByTestId('token-reset')).toBeNull();
+    expect(screen.queryByTestId('token-edit')).toBeNull();
+    expect(screen.queryByTestId('rail-tab-overlay-tokens')).toBeNull();
+
+    await openTokenTab(screen);
+
+    const header = screen.getByTestId('token-header');
+    expect(within(header).queryByTestId('token-reset')).toBeNull();
+    expect(within(header).queryByTestId('token-edit')).toBeNull();
+    expect(within(screen.getByTestId('token-body')).queryByTestId('token-reset')).toBeNull();
+    expect(within(screen.getByTestId('token-body')).queryByTestId('token-edit')).toBeNull();
+
+    const tokenTab = screen.getByTestId('rail-tab-tokens');
+    const overlay = within(tokenTab).getByTestId('rail-tab-overlay-tokens');
+    expect(StyleSheet.flatten(overlay.props.style)).toMatchObject({
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: '25%',
+      zIndex: 2,
+    });
+    within(overlay).getByTestId('token-reset');
+    within(overlay).getByTestId('token-edit');
+    const controlsStyle = StyleSheet.flatten(screen.getByTestId('token-tab-controls').props.style);
+    expect(controlsStyle.paddingTop).toBeGreaterThan(0);
+    expect(controlsStyle.paddingBottom).toBeGreaterThan(0);
+    expect(controlsStyle.paddingLeft).toBeGreaterThan(0);
+    expect(controlsStyle.paddingRight).toBeGreaterThan(0);
+
+    const user = userEvent.setup();
+    await user.press(screen.getByLabelText('Counter'));
+
+    screen.getByTestId('energy-reset');
+    screen.getByTestId('energy-settings');
+    expect(screen.queryByTestId('token-reset')).toBeNull();
+    expect(screen.queryByTestId('token-edit')).toBeNull();
+    expect(screen.queryByTestId('rail-tab-overlay-tokens')).toBeNull();
+  }, 15000);
+
+  test('first press arms reset without zeroing; second press within 2s zeros token counts only', async () => {
+    const screen = await render(withAppProviders(<HomeShell />));
+    const user = userEvent.setup();
+
+    await user.press(screen.getByTestId('energy-plus'));
+    expect(screen.getByTestId('energy-digit')).toHaveTextContent('1');
+
+    await openTokenTab(screen);
+    await user.press(screen.getByLabelText('Token increase'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+
+    await user.press(screen.getByTestId('token-reset'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+    expect(resetIconColor(screen)).toBe(TOKEN_RESET_ICON_COLOR);
+    expect(Alert.alert).not.toHaveBeenCalled();
+
+    await user.press(screen.getByTestId('token-reset'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('0');
+    expect(screen.getAllByText('Token').length).toBeGreaterThan(0);
+    expect(resetButtonStyle(screen).backgroundColor).not.toBe(TOKEN_RESET_ARMED_COLOR);
+    expect(resetButtonStyle(screen).backgroundColor).toBe(colors.surfaceAlt);
+    expect(Alert.alert).not.toHaveBeenCalled();
+
+    await user.press(screen.getByLabelText('Counter'));
+    expect(screen.getByTestId('energy-digit')).toHaveTextContent('1');
+  }, 15000);
+
+  test('a press after the arm window expires does not zero counts', async () => {
+    const screen = await render(withAppProviders(<HomeShell />));
+    const user = await openTokenTab(screen);
+
+    await user.press(screen.getByLabelText('Token increase'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+
+    await user.press(screen.getByTestId('token-reset'));
+    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+
+    await act(async () => {
+      jest.advanceTimersByTime(TOKEN_RESET_ARM_WINDOW_MS);
+    });
+
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+    expect(resetButtonStyle(screen).backgroundColor).toBe(colors.surfaceAlt);
+
+    await user.press(screen.getByTestId('token-reset'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+  }, 15000);
+
+  test('edit toggles edit mode and does not count as the second reset tap', async () => {
+    const screen = await render(withAppProviders(<HomeShell />));
+    const user = await openTokenTab(screen);
+
+    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    await user.press(screen.getByLabelText('Token increase'));
+
+    await user.press(screen.getByTestId('token-reset'));
+    await user.press(screen.getByTestId('token-edit'));
+
+    screen.getByTestId('token-preset-chip');
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+
+    await user.press(screen.getByLabelText('Token'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+
+    await user.press(screen.getByTestId('token-edit'));
+    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+
+    await user.press(screen.getByTestId('token-reset'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('0');
+  }, 15000);
+});
