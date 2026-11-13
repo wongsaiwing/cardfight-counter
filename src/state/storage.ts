@@ -1,8 +1,9 @@
 /**
- * 狀態持久化（AsyncStorage）＋載入資料嘅消毒/驗證。
+ * 狀態持久化（AsyncStorage / Web localStorage）＋載入資料嘅消毒/驗證。
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 import { EnergyState, clampEnergy, initialEnergyState } from '../domain/energy';
 import { type AppSettings, defaultAppSettings, sanitizeAppSettings } from '../domain/settings';
@@ -13,6 +14,8 @@ import {
 import { sanitizeTokenList } from '../domain/tokens';
 
 export const STORAGE_KEY = 'cardfight-counter/v1';
+/** Web：每個 profile 嘅 token 組合（名稱、數量、圖片）獨立寫入 localStorage。 */
+export const WEB_PROFILES_STORAGE_KEY = 'cardfight-counter/profiles/v1';
 export const SCHEMA_VERSION = 3;
 /** 合併連續寫入，減少 AsyncStorage I/O（打牌時慳電）。 */
 export const PERSIST_DEBOUNCE_MS = 500;
@@ -34,6 +37,26 @@ export function defaultPersistedState(): PersistedState {
     tokenPresets,
     activeTokenPresetId,
   };
+}
+
+function mergePersistedState(
+  core: Partial<PersistedState> & { version?: number },
+  profileBundle?: { tokenPresets?: unknown; activeTokenPresetId?: unknown },
+): PersistedState {
+  const merged = {
+    version: core.version ?? SCHEMA_VERSION,
+    energy: core.energy,
+    settings: core.settings,
+    tokenPresets: core.tokenPresets,
+    activeTokenPresetId: core.activeTokenPresetId,
+    ...(profileBundle
+      ? {
+          tokenPresets: profileBundle.tokenPresets,
+          activeTokenPresetId: profileBundle.activeTokenPresetId,
+        }
+      : {}),
+  };
+  return sanitizePersisted(merged);
 }
 
 /**
@@ -92,8 +115,48 @@ export function sanitizePersisted(raw: unknown): PersistedState {
   };
 }
 
+function loadFromWebLocalStorage(): PersistedState | null {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return null;
+  }
+  try {
+    const coreRaw = window.localStorage.getItem(STORAGE_KEY);
+    const profilesRaw = window.localStorage.getItem(WEB_PROFILES_STORAGE_KEY);
+    if (coreRaw === null && profilesRaw === null) {
+      return null;
+    }
+    const coreParsed = coreRaw !== null ? (JSON.parse(coreRaw) as Record<string, unknown>) : {};
+    const profilesParsed =
+      profilesRaw !== null ? (JSON.parse(profilesRaw) as Record<string, unknown>) : null;
+    return mergePersistedState(coreParsed as Partial<PersistedState>, profilesParsed ?? undefined);
+  } catch {
+    return null;
+  }
+}
+
+function saveToWebLocalStorage(state: PersistedState): void {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  const snapshot = JSON.stringify(state);
+  const profilesPayload = JSON.stringify({
+    version: state.version,
+    tokenPresets: state.tokenPresets,
+    activeTokenPresetId: state.activeTokenPresetId,
+  });
+  window.localStorage.setItem(STORAGE_KEY, snapshot);
+  window.localStorage.setItem(WEB_PROFILES_STORAGE_KEY, profilesPayload);
+}
+
 export async function loadPersistedState(): Promise<PersistedState> {
   try {
+    if (Platform.OS === 'web') {
+      const webState = loadFromWebLocalStorage();
+      if (webState !== null) {
+        return webState;
+      }
+      return defaultPersistedState();
+    }
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (raw === null) {
       return defaultPersistedState();
@@ -106,6 +169,10 @@ export async function loadPersistedState(): Promise<PersistedState> {
 
 export async function savePersistedState(state: PersistedState): Promise<void> {
   try {
+    if (Platform.OS === 'web') {
+      saveToWebLocalStorage(state);
+      return;
+    }
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // 儲存失敗唔應該整冧個 App；下一次成功寫入會覆蓋。

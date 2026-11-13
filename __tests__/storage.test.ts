@@ -180,6 +180,25 @@ describe('sanitizePersisted', () => {
     expect(sanitized.tokenPresets[0].tokens).toEqual([{ id: 'ok', name: '死神', count: 3 }]);
   });
 
+  test('profile token 圖片會保留', () => {
+    const presetId = 'preset-img';
+    const imageDataUrl = 'data:image/png;base64,abc';
+    const sanitized = sanitizePersisted({
+      version: SCHEMA_VERSION,
+      energy: { energy: 0, isSecond: false, drawUsedThisTurn: false },
+      settings: defaultAppSettings(),
+      tokenPresets: [
+        {
+          id: presetId,
+          name: 'Battle',
+          tokens: [{ id: 't1', name: 'Fool', count: 2, imageDataUrl }],
+        },
+      ],
+      activeTokenPresetId: presetId,
+    });
+    expect(sanitized.tokenPresets[0].tokens[0].imageDataUrl).toBe(imageDataUrl);
+  });
+
   test('token 名稱 trim + 截斷；數量 clamp', () => {
     const base = defaultPersistedState();
     const presetId = base.tokenPresets[0].id;

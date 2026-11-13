@@ -49,11 +49,13 @@ function TokenRowComponent({
 }: TokenRowProps) {
   const { t } = useI18n();
   const { s, touch } = useUiScale();
-  const [editing, setEditing] = useState(false);
+  const [editingName, setEditingName] = useState(false);
   const [draft, setDraft] = useState(token.name);
+  const [imagePanelOpen, setImagePanelOpen] = useState(false);
 
   const isGrid = layout === 'grid';
   const hasImage = Boolean(token.imageDataUrl);
+  const canManageImages = isGrid && editMode && Platform.OS === 'web';
 
   const styles = useMemo(
     () =>
@@ -102,6 +104,51 @@ function TokenRowComponent({
           alignItems: 'center',
           justifyContent: 'center',
         },
+        imagePanel: {
+          ...StyleSheet.absoluteFillObject,
+          zIndex: 4,
+          flexDirection: 'column',
+        },
+        editTapCatcher: {
+          ...StyleSheet.absoluteFillObject,
+          zIndex: 3,
+        },
+        imagePanelBtn: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '100%',
+        },
+        imagePanelUpload: {
+          backgroundColor: colors.accent,
+        },
+        imagePanelDelete: {
+          backgroundColor: colors.surfaceAlt,
+        },
+        imagePanelUploadText: {
+          color: colors.bg,
+          fontWeight: '800',
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
+              : s(14),
+        },
+        imagePanelDeleteText: {
+          color: colors.text,
+          fontWeight: '700',
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
+              : s(14),
+        },
+        imagePanelDeleteTextDisabled: {
+          color: colors.textDim,
+        },
+        hDivider: {
+          height: StyleSheet.hairlineWidth,
+          backgroundColor: colors.border,
+          alignSelf: 'stretch',
+        },
         name: {
           color: colors.text,
           fontSize: isGrid
@@ -144,7 +191,7 @@ function TokenRowComponent({
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
           textAlign: 'center',
-          marginTop: hasImage || editing ? 0 : s(2),
+          marginTop: hasImage || editingName ? 0 : s(2),
         },
         stepperRow: {
           flex: 1,
@@ -225,8 +272,17 @@ function TokenRowComponent({
         pressed: {
           opacity: 0.6,
         },
+        facePressable: {
+          width: '100%',
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        facePressableFull: {
+          ...StyleSheet.absoluteFillObject,
+          zIndex: 1,
+        },
       }),
-    [cardHeight, editing, hasImage, isGrid, s, touch],
+    [cardHeight, editingName, hasImage, isGrid, s, touch],
   );
 
   const countStyle = styles.countOnCard;
@@ -238,11 +294,11 @@ function TokenRowComponent({
     } else {
       setDraft(token.name);
     }
-    setEditing(false);
+    setEditingName(false);
   };
 
   const pickImage = useCallback(async () => {
-    if (Platform.OS !== 'web' || !onSetImage) {
+    if (!onSetImage) {
       return;
     }
     const dataUrl = await pickTokenImageWeb();
@@ -252,6 +308,9 @@ function TokenRowComponent({
   }, [onSetImage, token.id]);
 
   const showGridActions = useCallback(() => {
+    if (editMode) {
+      return;
+    }
     const buttons: {
       text: string;
       onPress?: () => void;
@@ -261,25 +320,11 @@ function TokenRowComponent({
         text: t('preset.rename'),
         onPress: () => {
           setDraft(token.name);
-          setEditing(true);
+          setEditingName(true);
         },
       },
     ];
 
-    if (Platform.OS === 'web' && onSetImage) {
-      buttons.push({
-        text: t('token.setPicture'),
-        onPress: () => {
-          void pickImage();
-        },
-      });
-    }
-    if (token.imageDataUrl && onClearImage) {
-      buttons.push({
-        text: t('token.removePicture'),
-        onPress: () => onClearImage(token.id),
-      });
-    }
     if (onRemove) {
       buttons.push({
         text: t('token.remove'),
@@ -290,9 +335,30 @@ function TokenRowComponent({
     buttons.push({ text: t('preset.cancel'), style: 'cancel' });
 
     Alert.alert(token.name, undefined, buttons);
-  }, [onClearImage, onRemove, onSetImage, pickImage, t, token.id, token.imageDataUrl, token.name]);
+  }, [editMode, onRemove, t, token.id, token.name]);
 
-  const nameBlock = editing ? (
+  const toggleImagePanel = useCallback(() => {
+    if (!canManageImages || editingName) {
+      return;
+    }
+    setImagePanelOpen((open) => !open);
+  }, [canManageImages, editingName]);
+
+  const handleUpload = useCallback(() => {
+    void pickImage().finally(() => {
+      setImagePanelOpen(false);
+    });
+  }, [pickImage]);
+
+  const handleDeleteImage = useCallback(() => {
+    if (!hasImage || !onClearImage) {
+      return;
+    }
+    onClearImage(token.id);
+    setImagePanelOpen(false);
+  }, [hasImage, onClearImage, token.id]);
+
+  const nameBlock = editingName ? (
     <TextInput
       testID={`rename-${token.id}`}
       style={styles.nameInput}
@@ -307,10 +373,21 @@ function TokenRowComponent({
   ) : isGrid && !hasImage ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
-      onLongPress={showGridActions}
+      accessibilityLabel={
+        canManageImages
+          ? t('token.uploadImageA11y')
+          : t('tokenRow.actionsA11y', { name: token.name })
+      }
+      onLongPress={
+        canManageImages
+          ? () => {
+              setDraft(token.name);
+              setEditingName(true);
+            }
+          : showGridActions
+      }
       delayLongPress={400}
-      style={({ pressed }) => [{ width: '100%' }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.facePressable, pressed && styles.pressed]}
     >
       <Text
         style={styles.name}
@@ -325,9 +402,16 @@ function TokenRowComponent({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
-      onLongPress={showGridActions}
+      onLongPress={
+        canManageImages
+          ? () => {
+              setDraft(token.name);
+              setEditingName(true);
+            }
+          : showGridActions
+      }
       delayLongPress={400}
-      style={({ pressed }) => [StyleSheet.absoluteFillObject, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.facePressableFull, pressed && styles.pressed]}
     />
   ) : (
     <Pressable
@@ -335,7 +419,7 @@ function TokenRowComponent({
       accessibilityLabel={t('tokenRow.editNameA11y', { name: token.name })}
       onPress={() => {
         setDraft(token.name);
-        setEditing(true);
+        setEditingName(true);
       }}
       style={({ pressed }) => [pressed && styles.pressed]}
     >
@@ -345,15 +429,62 @@ function TokenRowComponent({
     </Pressable>
   );
 
+  const imagePanelVisible = canManageImages && imagePanelOpen;
+
   const countBlock =
-    !editing ? (
-      <View style={[styles.countOverlay, hasImage && StyleSheet.absoluteFillObject]}>
-        <StrokedCountText
-          testID={`count-${token.id}`}
-          style={countStyle}
-        >
+    !editingName && !imagePanelVisible ? (
+      <View
+        style={[
+          styles.countOverlay,
+          hasImage && StyleSheet.absoluteFillObject,
+        ]}
+        pointerEvents={hasImage ? 'none' : 'auto'}
+      >
+        <StrokedCountText testID={`count-${token.id}`} style={countStyle}>
           {token.count}
         </StrokedCountText>
+      </View>
+    ) : null;
+
+  const imagePanel =
+    imagePanelVisible ? (
+      <View style={styles.imagePanel} testID={`image-panel-${token.id}`}>
+        <Pressable
+          testID={`upload-image-${token.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={t('token.uploadImageA11y')}
+          onPress={handleUpload}
+          style={({ pressed }) => [
+            styles.imagePanelBtn,
+            styles.imagePanelUpload,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.imagePanelUploadText}>{t('token.uploadImage')}</Text>
+        </Pressable>
+        <View style={styles.hDivider} />
+        <Pressable
+          testID={`delete-image-${token.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={t('token.deleteImageA11y')}
+          disabled={!hasImage}
+          onPress={handleDeleteImage}
+          style={({ pressed }) => [
+            styles.imagePanelBtn,
+            styles.imagePanelDelete,
+            !hasImage && styles.imagePanelDeleteTextDisabled,
+            pressed && hasImage && styles.pressed,
+          ]}
+        >
+          <Text
+            style={[
+              styles.imagePanelDeleteText,
+              !hasImage && styles.imagePanelDeleteTextDisabled,
+            ]}
+          >
+            {t('token.deleteImage')}
+          </Text>
+        </Pressable>
       </View>
     ) : null;
 
@@ -407,7 +538,7 @@ function TokenRowComponent({
       {isGrid ? (
         <>
           <View style={styles.nameBody}>
-            {hasImage && !editing ? (
+            {hasImage && !editingName ? (
               <Image
                 testID={`image-${token.id}`}
                 source={{ uri: token.imageDataUrl }}
@@ -416,8 +547,22 @@ function TokenRowComponent({
                 accessibilityIgnoresInvertColors
               />
             ) : null}
-            {!hasImage || editing ? <View style={styles.nameWrap}>{nameBlock}</View> : null}
+            {!hasImage || editingName ? (
+              <View style={styles.nameWrap}>{nameBlock}</View>
+            ) : (
+              nameBlock
+            )}
             {countBlock}
+            {canManageImages && !imagePanelVisible && !editingName ? (
+              <Pressable
+                testID={`edit-tap-${token.id}`}
+                style={styles.editTapCatcher}
+                onPress={toggleImagePanel}
+                accessibilityRole="button"
+                accessibilityLabel={t('token.uploadImageA11y')}
+              />
+            ) : null}
+            {imagePanel}
           </View>
           {bottomStrip}
         </>
