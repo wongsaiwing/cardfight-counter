@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-export const MAX_TOKEN_IMAGE_BYTES = 512 * 1024;
+export { MAX_TOKEN_IMAGE_BYTES } from '../domain/tokens';
 
 export async function pickTokenImageWeb(): Promise<string | null> {
   if (Platform.OS !== 'web') {

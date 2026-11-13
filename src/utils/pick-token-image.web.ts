@@ -1,7 +1,7 @@
 /** Web-only: file picker → center crop (59:86) → compressed JPEG data URL, or null if cancelled. */
 import { buildTokenImageDataUrlFromFile } from './token-image-export';
 
-export const MAX_TOKEN_IMAGE_BYTES = 512 * 1024;
+export { MAX_TOKEN_IMAGE_BYTES } from '../domain/tokens';
 
 export function pickTokenImageWeb(): Promise<string | null> {
   return new Promise((resolve) => {

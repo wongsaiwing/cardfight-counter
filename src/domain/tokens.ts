@@ -8,6 +8,7 @@ export const MAX_TOKEN_COUNT = 999;
 export const MIN_TOKEN_COUNT = 0;
 export const MAX_NAME_LENGTH = 40;
 /** Cap persisted data URLs (~512KB binary as base64). */
+export const MAX_TOKEN_IMAGE_BYTES = 512 * 1024;
 export const MAX_TOKEN_IMAGE_DATA_URL_LENGTH = 700_000;
 
 export interface Token {
@@ -83,12 +84,23 @@ export function resetTokens(): Token[] {
   return [];
 }
 
+function estimatedDataUrlBytes(dataUrl: string): number {
+  const comma = dataUrl.indexOf(',');
+  if (comma < 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const base64 = dataUrl.slice(comma + 1);
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
+}
+
 /** 保留名稱，全部數量歸零。 */
 function isValidImageDataUrl(value: string): boolean {
   return (
     value.startsWith('data:image/') &&
     value.includes('base64,') &&
-    value.length <= MAX_TOKEN_IMAGE_DATA_URL_LENGTH
+    value.length <= MAX_TOKEN_IMAGE_DATA_URL_LENGTH &&
+    estimatedDataUrlBytes(value) <= MAX_TOKEN_IMAGE_BYTES
   );
 }
 

@@ -122,6 +122,14 @@ describe('setTokenImage', () => {
     expect(setTokenImage(seed, 'a', 'http://x')).toBe(seed);
     expect(setTokenImage(seed, 'a', 'data:text/plain;base64,abc')).toBe(seed);
   });
+
+  test('rejects data URLs over byte or char caps', () => {
+    const overChars = `data:image/jpeg;base64,${'A'.repeat(700_001)}`;
+    expect(setTokenImage(seed, 'a', overChars)).toBe(seed);
+    const overBytes = `data:image/jpeg;base64,${'A'.repeat(699_200)}`;
+    expect(overBytes.length).toBeLessThanOrEqual(700_000);
+    expect(setTokenImage(seed, 'a', overBytes)).toBe(seed);
+  });
 });
 
 describe('resetTokenCounts', () => {
