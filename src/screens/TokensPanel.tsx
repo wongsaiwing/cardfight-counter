@@ -23,7 +23,8 @@ import { confirmResetToZero } from '../utils/confirm-reset';
 import {
   buildTokenCards,
   TOKEN_CARD_SLOT_ASPECT,
-  tokenCardWidthForHeight,
+  layoutTokenCardColumn,
+  tokenCardInnerFaceHeight,
 } from './token-grid';
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
@@ -58,7 +59,7 @@ export function TokensPanel() {
     confirmResetToZero(t, t('common.resetTokensMessage'), resetTokenCounts);
   };
 
-  const listPadY = s(spacing.sm);
+  const listPadY = 0;
   const listPadTotal = listPadY * 2;
   const resolvedListHeight =
     listHeight > 0
@@ -66,8 +67,12 @@ export function TokensPanel() {
       : process.env.NODE_ENV === 'test'
         ? touch(88) * 2 + listPadTotal
         : 0;
-  const cardHeight = Math.max(0, resolvedListHeight - listPadTotal);
-  const cardWidth = tokenCardWidthForHeight(cardHeight);
+  const cardBudget = Math.max(0, resolvedListHeight - listPadTotal);
+  const column = layoutTokenCardColumn(cardBudget);
+  const frame = StyleSheet.hairlineWidth * 2;
+  const cardWidth = column.width;
+  const innerFaceHeight = tokenCardInnerFaceHeight(cardWidth, frame);
+  const cardHeight = innerFaceHeight + column.stripHeight + frame;
 
   const applyListHeight = useCallback((height: number) => {
     const next = Math.round(height);
@@ -285,6 +290,7 @@ export function TokensPanel() {
               height: cardHeight,
               width: cardWidth,
               aspectRatio: cardWidth / cardHeight,
+              alignSelf: 'flex-start' as const,
               minHeight: cardHeight,
               maxHeight: cardHeight,
             },

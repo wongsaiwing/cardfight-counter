@@ -5,8 +5,10 @@ import {
   TOKEN_CARD_FACE_WIDTH,
   TOKEN_CARD_HEIGHT,
   TOKEN_CARD_WIDTH,
+  layoutTokenCardColumn,
   tokenCardFaceHeight,
   tokenCardFitFontSize,
+  tokenCardInnerFaceHeight,
   tokenCardStripHeight,
   tokenCardWidthForHeight,
 } from '../src/screens/token-grid';
@@ -16,27 +18,38 @@ function tok(id: string): Token {
 }
 
 describe('token card face ratio', () => {
-  test('face is 35:51 and the strip stays the bottom of the old row', () => {
+  test('35:51 matches the old 59:86 row width', () => {
     expect(TOKEN_CARD_FACE_WIDTH).toBe(35);
     expect(TOKEN_CARD_FACE_HEIGHT).toBe(51);
     expect(TOKEN_CARD_FACE_WIDTH / TOKEN_CARD_FACE_HEIGHT).toBeCloseTo(350 / 510, 5);
     expect(TOKEN_CARD_WIDTH).toBe(59);
     expect(TOKEN_CARD_HEIGHT).toBe(86);
-
-    for (const height of [86, 172, 318]) {
-      const strip = tokenCardStripHeight(height);
-      const face = tokenCardFaceHeight(height);
-      expect(face).toBe(height - strip);
-      expect(tokenCardWidthForHeight(height)).toBe(
-        Math.max(1, Math.round((face * 35) / 51)),
-      );
-      expect(tokenCardWidthForHeight(height) / face).toBeCloseTo(35 / 51, 2);
-    }
-
+    expect(tokenCardWidthForHeight(86)).toBe(59);
+    expect(tokenCardWidthForHeight(172)).toBe(118);
+    expect(tokenCardWidthForHeight(0)).toBe(0);
     expect(tokenCardStripHeight(86)).toBe(28);
     expect(tokenCardStripHeight(318)).toBe(64);
-    expect(tokenCardWidthForHeight(0)).toBe(0);
-    expect(tokenCardFaceHeight(0)).toBe(0);
+  });
+
+  test('face is 35:51 and the strip sits below it inside the budget', () => {
+    for (const budget of [86, 172, 266, 314, 318]) {
+      const column = layoutTokenCardColumn(budget);
+      expect(column.width / column.faceHeight).toBeCloseTo(35 / 51, 5);
+      expect(column.faceHeight + column.stripHeight).toBeLessThanOrEqual(budget + 0.01);
+      expect(column.stripHeight).toBe(tokenCardStripHeight(column.faceHeight));
+      expect(column.stripHeight).toBeGreaterThanOrEqual(28);
+      const again = layoutTokenCardColumn(column.faceHeight + column.stripHeight);
+      expect(again.width).toBe(column.width);
+      expect(tokenCardFaceHeight(budget)).toBe(column.faceHeight);
+    }
+    expect(layoutTokenCardColumn(0)).toEqual({ width: 0, faceHeight: 0, stripHeight: 0 });
+  });
+
+  test('inner face is exactly 35:51 after the border', () => {
+    const frame = 2;
+    const height = tokenCardInnerFaceHeight(179, frame);
+    expect((179 - frame) / height).toBeCloseTo(35 / 51, 8);
+    expect(tokenCardInnerFaceHeight(0, frame)).toBe(0);
   });
 });
 

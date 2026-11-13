@@ -66,11 +66,11 @@ function ShellRow({
       styles.bodyLayer,
       {
         paddingTop: bodyShell.paddingTop,
-        paddingBottom: bodyShell.paddingBottom,
+        paddingBottom: tab === 'tokens' ? 0 : bodyShell.paddingBottom,
         paddingRight: bodyShell.paddingRight,
       },
     ],
-    [bodyShell.paddingBottom, bodyShell.paddingRight, bodyShell.paddingTop],
+    [bodyShell.paddingBottom, bodyShell.paddingRight, bodyShell.paddingTop, tab],
   );
 
   return (

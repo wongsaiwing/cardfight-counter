@@ -2,10 +2,7 @@ import type { Token } from '../domain/tokens';
 
 export type GridCell = Token | 'add' | null;
 
-/**
- * Old full-row design size (pt). The +/− strip is still the bottom slice of this
- * row height. Type scale still uses the row height. The face is no longer this box.
- */
+/** Old full-row design size (pt). Type scale for the face still uses this height. */
 export const TOKEN_CARD_WIDTH = 59;
 export const TOKEN_CARD_HEIGHT = 86;
 
@@ -13,29 +10,63 @@ export const TOKEN_CARD_HEIGHT = 86;
 export const TOKEN_CARD_FACE_WIDTH = 35;
 export const TOKEN_CARD_FACE_HEIGHT = 51;
 
-/**
- * Full-slot width/height when the strip is 20% of the row (phone sizes above the 28px floor).
- * The face itself is 35:51; the slot is taller by that strip.
- */
-export const TOKEN_CARD_SLOT_ASPECT =
-  (TOKEN_CARD_FACE_WIDTH / TOKEN_CARD_FACE_HEIGHT) * 0.8;
-
-/** Height of the picture face: row height minus the unchanged bottom strip. */
-export function tokenCardFaceHeight(cardHeight: number): number {
-  if (cardHeight <= 0) {
-    return 0;
-  }
-  return Math.max(0, cardHeight - tokenCardStripHeight(cardHeight));
-}
-
-/** Slot width so the face above the strip is 35:51. */
+/** Width of a 35:51 row. At the old design heights this matches 59:86. */
 export function tokenCardWidthForHeight(height: number): number {
-  const faceHeight = tokenCardFaceHeight(height);
-  if (faceHeight <= 0) {
+  if (height <= 0) {
     return 0;
   }
-  return Math.max(1, Math.round((faceHeight * TOKEN_CARD_FACE_WIDTH) / TOKEN_CARD_FACE_HEIGHT));
+  return Math.max(1, Math.round((height * TOKEN_CARD_FACE_WIDTH) / TOKEN_CARD_FACE_HEIGHT));
 }
+
+export type TokenCardColumn = {
+  width: number;
+  faceHeight: number;
+  stripHeight: number;
+};
+
+/**
+ * Widest 35:51 face that fits in `budgetHeight` with the +/− strip under it.
+ * The strip is the bottom slice of that face and does not cover the picture.
+ */
+export function layoutTokenCardColumn(budgetHeight: number): TokenCardColumn {
+  if (budgetHeight <= 0) {
+    return { width: 0, faceHeight: 0, stripHeight: 0 };
+  }
+  let width = tokenCardWidthForHeight(budgetHeight);
+  while (width > 0) {
+    const faceHeight = (width * TOKEN_CARD_FACE_HEIGHT) / TOKEN_CARD_FACE_WIDTH;
+    const stripHeight = tokenCardStripHeight(faceHeight);
+    if (faceHeight + stripHeight <= budgetHeight + 0.01) {
+      return { width, faceHeight, stripHeight };
+    }
+    width -= 1;
+  }
+  return { width: 0, faceHeight: 0, stripHeight: 0 };
+}
+
+/** Picture-face height for a column budget (35:51, strip below). */
+export function tokenCardFaceHeight(cardHeight: number): number {
+  return layoutTokenCardColumn(cardHeight).faceHeight;
+}
+
+/**
+ * Face height inside a slot of `slotWidth`, after the left/right border.
+ * The inner box is exactly 35:51 so a standard card fills it.
+ */
+export function tokenCardInnerFaceHeight(slotWidth: number, frame: number): number {
+  const faceWidth = slotWidth - frame;
+  if (faceWidth <= 0) {
+    return 0;
+  }
+  return (faceWidth * TOKEN_CARD_FACE_HEIGHT) / TOKEN_CARD_FACE_WIDTH;
+}
+
+const TOKEN_CARD_COLUMN_NOMINAL = layoutTokenCardColumn(300);
+
+/** Slot width/height for a 35:51 face with the strip underneath. */
+export const TOKEN_CARD_SLOT_ASPECT =
+  TOKEN_CARD_COLUMN_NOMINAL.width /
+  (TOKEN_CARD_COLUMN_NOMINAL.faceHeight + TOKEN_CARD_COLUMN_NOMINAL.stripHeight);
 
 /** Bottom +/− strip: still the last 0.5/2.5 of the full row height (min 28px). */
 export function tokenCardStripHeight(cardHeight: number): number {
