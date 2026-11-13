@@ -68,7 +68,6 @@ function TokenRowComponent({
   const faceHeight =
     cardHeight && cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
   const editRowHeight = faceHeight > 0 ? faceHeight / 3 : s(24);
-  const renameLabelFont = tokenCardFitFontSize(innerWidth, s(11), 6, editRowHeight);
   const uploadLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const deleteImageLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const stripDeleteFont = tokenCardFitFontSize(innerWidth, s(11), 6, stripHeight);
@@ -138,7 +137,13 @@ function TokenRowComponent({
           paddingHorizontal: 2,
           overflow: 'hidden',
         },
-        editToolRename: {
+        editNameRow: {
+          flex: 1,
+          minHeight: 0,
+          alignSelf: 'stretch',
+          justifyContent: 'center',
+          paddingHorizontal: s(spacing.xs),
+          paddingVertical: s(2),
           backgroundColor: colors.surface,
         },
         editToolUpload: {
@@ -146,13 +151,6 @@ function TokenRowComponent({
         },
         editToolDeleteImage: {
           backgroundColor: colors.surfaceAlt,
-        },
-        editToolRenameText: {
-          color: colors.text,
-          fontWeight: '700',
-          fontSize: renameLabelFont,
-          lineHeight: Math.round(renameLabelFont * 1.15),
-          textAlign: 'center',
         },
         editToolUploadText: {
           color: colors.bg,
@@ -172,11 +170,8 @@ function TokenRowComponent({
           color: colors.textDim,
         },
         gridNameInput: {
-          flex: 1,
-          alignSelf: 'stretch',
           width: '100%',
-          justifyContent: 'center',
-          paddingHorizontal: s(spacing.xs),
+          minHeight: 0,
         },
         hDivider: {
           height: StyleSheet.hairlineWidth,
@@ -207,10 +202,13 @@ function TokenRowComponent({
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           borderRadius: s(radius.sm),
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.xs),
-          minHeight: touch(40),
+          paddingHorizontal: isGrid ? s(spacing.xs) : s(spacing.sm),
+          paddingVertical: isGrid ? s(2) : s(spacing.xs),
+          minHeight: isGrid ? 0 : touch(40),
           width: isGrid ? '100%' : undefined,
+        },
+        gridEditNameInput: {
+          backgroundColor: colors.surfaceAlt,
         },
         countOnCard: {
           color: colors.text,
@@ -322,7 +320,6 @@ function TokenRowComponent({
       hasImage,
       isGrid,
       renameInputFont,
-      renameLabelFont,
       s,
       stripDeleteFont,
       stripHeight,
@@ -340,7 +337,9 @@ function TokenRowComponent({
     } else {
       setDraft(token.name);
     }
-    setEditingName(false);
+    if (!isGrid) {
+      setEditingName(false);
+    }
   };
 
   const pickImage = useCallback(async () => {
@@ -412,43 +411,21 @@ function TokenRowComponent({
     </Pressable>
   ) : null;
 
-  const gridFace =
-    canManageImages && editingName ? (
-      <View style={styles.gridNameInput}>
-        <TextInput
-          testID={`rename-${token.id}`}
-          style={styles.nameInput}
-          value={draft}
-          onChangeText={setDraft}
-          autoFocus
-          returnKeyType="done"
-          onSubmitEditing={commitRename}
-          onBlur={commitRename}
-          maxLength={40}
-        />
-      </View>
-    ) : canManageImages ? (
+  const gridFace = canManageImages ? (
       <View style={styles.editToolsFace} testID={`edit-tools-${token.id}`}>
-        <Pressable
-          testID={`rename-${token.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={t('preset.renameA11y', { name: token.name })}
-          onPress={beginRename}
-          style={({ pressed }) => [
-            styles.editToolBtn,
-            styles.editToolRename,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text
-            style={styles.editToolRenameText}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.35}
-          >
-            {t('preset.rename')}
-          </Text>
-        </Pressable>
+        <View style={styles.editNameRow}>
+          <TextInput
+            testID={`rename-${token.id}`}
+            style={[styles.nameInput, styles.gridEditNameInput]}
+            value={draft}
+            onChangeText={setDraft}
+            returnKeyType="done"
+            onSubmitEditing={commitRename}
+            onBlur={commitRename}
+            maxLength={40}
+            accessibilityLabel={t('preset.renameA11y', { name: token.name })}
+          />
+        </View>
         <View style={styles.hDivider} />
         <Pressable
           testID={`upload-image-${token.id}`}
