@@ -71,7 +71,7 @@ function TokenRowComponent({
   const uploadLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const deleteImageLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const stripDeleteFont = tokenCardFitFontSize(innerWidth, s(11), 6, stripHeight);
-  const renameInputFont = tokenCardFitFontSize(innerWidth, s(12), 16, faceHeight);
+  const renameInputFont = tokenCardFitFontSize(innerWidth, s(12), 16, editRowHeight);
 
   const styles = useMemo(
     () =>
@@ -138,13 +138,9 @@ function TokenRowComponent({
           overflow: 'hidden',
         },
         editNameRow: {
-          flex: 1,
-          minHeight: 0,
-          alignSelf: 'stretch',
-          justifyContent: 'center',
-          paddingHorizontal: s(spacing.xs),
-          paddingVertical: s(2),
           backgroundColor: colors.surface,
+          alignItems: 'stretch',
+          justifyContent: 'center',
         },
         editToolUpload: {
           backgroundColor: colors.accent,
@@ -168,10 +164,6 @@ function TokenRowComponent({
         },
         editToolDeleteImageTextDisabled: {
           color: colors.textDim,
-        },
-        gridNameInput: {
-          width: '100%',
-          minHeight: 0,
         },
         hDivider: {
           height: StyleSheet.hairlineWidth,
@@ -203,12 +195,16 @@ function TokenRowComponent({
           borderColor: colors.border,
           borderRadius: s(radius.sm),
           paddingHorizontal: isGrid ? s(spacing.xs) : s(spacing.sm),
-          paddingVertical: isGrid ? s(2) : s(spacing.xs),
-          minHeight: isGrid ? 0 : touch(40),
+          paddingVertical: isGrid ? 0 : s(spacing.xs),
+          minHeight: isGrid ? undefined : touch(40),
           width: isGrid ? '100%' : undefined,
         },
         gridEditNameInput: {
+          flex: 1,
+          alignSelf: 'stretch',
+          height: '100%',
           backgroundColor: colors.surfaceAlt,
+          textAlignVertical: 'center',
         },
         countOnCard: {
           color: colors.text,
@@ -413,7 +409,7 @@ function TokenRowComponent({
 
   const gridFace = canManageImages ? (
       <View style={styles.editToolsFace} testID={`edit-tools-${token.id}`}>
-        <View style={styles.editNameRow}>
+        <View style={[styles.editToolBtn, styles.editNameRow]}>
           <TextInput
             testID={`rename-${token.id}`}
             style={[styles.nameInput, styles.gridEditNameInput]}
