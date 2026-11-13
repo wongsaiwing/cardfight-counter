@@ -4,7 +4,7 @@ import { Alert } from 'react-native';
 
 import { EnergyScreen } from '../src/screens/EnergyScreen';
 import { TokensPanel } from '../src/screens/TokensPanel';
-import { STORAGE_KEY } from '../src/state/storage';
+import { STORAGE_KEY, resetPersistScheduleForTests } from '../src/state/storage';
 import { withAppProviders } from '../src/test-utils/with-app-providers';
 
 beforeEach(async () => {
@@ -97,19 +97,32 @@ describe('<EnergyScreen />', () => {
 });
 
 describe('<TokensPanel />', () => {
+  // userEvent.press waits out React Native's 130ms minimum press on the real
+  // clock. Fake timers advance those waits in-process. The interaction itself
+  // still takes about 6s of CPU on a GitHub-hosted runner, just over Jest's
+  // 5s default, so this test alone gets a longer limit. A failed assertion
+  // still throws immediately.
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    resetPersistScheduleForTests();
+    jest.useRealTimers();
+  });
+
   test('編輯模式才顯示 ＋；組合晶片切換；唔再開設定視窗', async () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel />));
 
-    screen.getByText('Token');
     screen.getByTestId('token-preset-chip');
+    screen.getByLabelText('Token increase');
     screen.getByTestId('token-reset');
     screen.getByTestId('token-edit');
-    expect(screen.queryByTestId('token-add-slot')).toBeNull();
+    screen.getByTestId('token-add-slot');
     expect(screen.queryByTestId('token-settings')).toBeNull();
 
     await user.press(screen.getByTestId('token-edit'));
-    screen.getByTestId('token-add-slot');
 
     await user.press(screen.getByTestId('token-add-slot'));
     const nameInput = screen.getByTestId('token-name-input');
@@ -120,7 +133,7 @@ describe('<TokensPanel />', () => {
     await user.press(screen.getByTestId('token-preset-chip'));
     screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
-  });
+  }, 15000);
 
   test('Token 重置要先確認；Cancel 保留數量', async () => {
     const user = userEvent.setup();

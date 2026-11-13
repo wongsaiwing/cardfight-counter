@@ -41,6 +41,7 @@ export const zhHant: {
     presetChipA11y: '目前組合 {{name}}，點擊切換',
     deleteTokenTitle: '刪除 Token？',
     deleteTokenMessage: '確定從此組合移除「{{name}}」？',
+    starterName: 'Token',
     addA11y: '新增 Token',
     addPlaceholder: '輸入名稱',
     addSubmit: '加入',

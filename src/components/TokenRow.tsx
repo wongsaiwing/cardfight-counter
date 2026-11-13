@@ -5,6 +5,7 @@ import { Token } from '../domain/tokens';
 import { useI18n } from '../i18n';
 import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
+import { TOKEN_CARD_HEIGHT } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
 
 interface TokenRowProps {
@@ -13,8 +14,10 @@ interface TokenRowProps {
   onDecrement: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onRemove?: (id: string) => void;
-  /** 雙欄列表：左側名稱；加減區左邊靠右顯示數量；右側 ＋／−。 */
+  /** 橫向卡片：名稱置中；底列全闊 ＋／−。 */
   layout?: 'full' | 'grid';
+  /** 量度到嘅卡片高度（pt），用嚟縮放字。 */
+  cardHeight?: number;
 }
 
 function TokenRowComponent({
@@ -24,6 +27,7 @@ function TokenRowComponent({
   onRename,
   onRemove,
   layout = 'full',
+  cardHeight,
 }: TokenRowProps) {
   const { t } = useI18n();
   const { s, touch } = useUiScale();
@@ -38,58 +42,57 @@ function TokenRowComponent({
     () =>
       StyleSheet.create({
         row: {
-          flexDirection: 'row',
+          flexDirection: isGrid ? 'column' : 'row',
           alignItems: isGrid ? 'stretch' : 'center',
           justifyContent: isGrid ? 'flex-start' : 'space-between',
           backgroundColor: colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           borderRadius: s(radius.md),
-          paddingLeft: s(isGrid ? spacing.sm : spacing.md) + gridNameInset,
+          paddingLeft: isGrid ? 0 : s(spacing.md),
           paddingRight: isGrid ? 0 : s(spacing.md),
           paddingVertical: isGrid ? 0 : s(spacing.md),
           marginBottom: isGrid ? 0 : s(spacing.sm),
           gap: isGrid ? 0 : s(spacing.sm),
           minWidth: 0,
-          minHeight: isGrid ? touch(88) : undefined,
-          height: isGrid ? touch(88) : undefined,
           width: isGrid ? '100%' : undefined,
+          height: isGrid ? '100%' : undefined,
           overflow: 'hidden',
         },
-        leftCol: {
-          flex: 1,
-          minWidth: 0,
-          justifyContent: 'center',
-          paddingVertical: s(spacing.sm),
-          paddingRight: s(spacing.sm),
-          paddingLeft: isGrid ? gutter.textLeading / 2 : 0,
-        },
-        countCol: {
-          alignSelf: 'stretch',
+        nameBody: {
+          flex: 4,
+          minHeight: 0,
           justifyContent: 'center',
           alignItems: 'center',
-          minWidth: s(52),
-          flexShrink: 0,
           paddingHorizontal: s(spacing.xs),
         },
         nameWrap: {
           flex: isGrid ? undefined : 1,
           minWidth: 0,
           justifyContent: 'center',
-          alignItems: isGrid ? 'flex-start' : 'flex-start',
+          alignItems: isGrid ? 'center' : 'flex-start',
+          width: isGrid ? '100%' : undefined,
         },
         name: {
           color: colors.text,
-          fontSize: s(isGrid ? 24 : 20),
-          lineHeight: s(isGrid ? 30 : 24),
+          fontSize: isGrid
+            ? cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 16) / TOKEN_CARD_HEIGHT))
+              : s(16)
+            : s(20),
+          lineHeight: isGrid
+            ? cardHeight && cardHeight > 0
+              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
+              : s(20)
+            : s(24),
           fontWeight: '600',
-          textAlign: 'left',
+          textAlign: isGrid ? 'center' : 'left',
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(isGrid ? 24 : 18),
+          fontSize: s(isGrid ? 14 : 18),
           fontWeight: '600',
-          textAlign: 'left',
+          textAlign: isGrid ? 'center' : 'left',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -99,42 +102,46 @@ function TokenRowComponent({
           minHeight: touch(40),
           width: isGrid ? '100%' : undefined,
         },
-        countBesideStepper: {
+        countOnCard: {
           color: colors.text,
-          fontSize: s(38),
-          lineHeight: s(42),
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(16), Math.round((cardHeight * 26) / TOKEN_CARD_HEIGHT))
+              : s(22),
+          lineHeight:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(18), Math.round((cardHeight * 30) / TOKEN_CARD_HEIGHT))
+              : s(26),
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
           textAlign: 'center',
+          marginTop: s(2),
+        },
+        stepperRow: {
+          flex: 1,
+          minHeight: 0,
+          flexDirection: 'row',
+          alignSelf: 'stretch',
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: colors.border,
+          backgroundColor: colors.surfaceAlt,
+        },
+        halfBtn: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.surfaceAlt,
+        },
+        halfBtnLeft: {
+          borderBottomLeftRadius: s(radius.md),
+        },
+        halfBtnRight: {
+          borderBottomRightRadius: s(radius.md),
         },
         vDivider: {
           width: StyleSheet.hairlineWidth,
           backgroundColor: colors.border,
           alignSelf: 'stretch',
-        },
-        stepperPanel: {
-          width: s(52),
-          minWidth: touch(44),
-          flexDirection: 'column',
-          alignSelf: 'stretch',
-          backgroundColor: colors.surfaceAlt,
-        },
-        halfBtn: {
-          flex: 1,
-          minHeight: touch(44),
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.surfaceAlt,
-        },
-        halfBtnTop: {
-          borderTopRightRadius: s(radius.md),
-        },
-        halfBtnBottom: {
-          borderBottomRightRadius: s(radius.md),
-        },
-        hDivider: {
-          height: StyleSheet.hairlineWidth,
-          backgroundColor: colors.border,
         },
         controls: {
           flexDirection: 'row',
@@ -155,7 +162,11 @@ function TokenRowComponent({
         },
         stepText: {
           color: colors.text,
-          fontSize: s(isGrid ? 24 : 26),
+          fontSize: isGrid
+            ? cardHeight && cardHeight > 0
+              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
+              : s(20)
+            : s(26),
           fontWeight: '700',
         },
         count: {
@@ -170,7 +181,7 @@ function TokenRowComponent({
           opacity: 0.6,
         },
       }),
-    [gridNameInset, gutter.textLeading, isGrid, s, touch],
+    [cardHeight, gridNameInset, isGrid, s, touch],
   );
 
   const commitRename = () => {
@@ -239,7 +250,12 @@ function TokenRowComponent({
       delayLongPress={400}
       style={({ pressed }) => [{ width: '100%' }, pressed && styles.pressed]}
     >
-      <Text style={styles.name} numberOfLines={1}>
+      <Text
+        style={styles.name}
+        numberOfLines={3}
+        adjustsFontSizeToFit
+        minimumFontScale={0.55}
+      >
         {token.name}
       </Text>
     </Pressable>
@@ -263,14 +279,11 @@ function TokenRowComponent({
     <View style={styles.row}>
       {isGrid ? (
         <>
-          <View style={styles.leftCol}>
+          <View style={styles.nameBody}>
             <View style={styles.nameWrap}>{nameBlock}</View>
+            {!editing ? <Text style={styles.countOnCard}>{token.count}</Text> : null}
           </View>
-          <View style={styles.countCol}>
-            <Text style={styles.countBesideStepper}>{token.count}</Text>
-          </View>
-          <View style={styles.vDivider} />
-          <View style={styles.stepperPanel}>
+          <View style={styles.stepperRow}>
             <Pressable
               testID={`increment-${token.id}`}
               accessibilityRole="button"
@@ -278,13 +291,13 @@ function TokenRowComponent({
               onPress={() => onIncrement(token.id)}
               style={({ pressed }) => [
                 styles.halfBtn,
-                styles.halfBtnTop,
+                styles.halfBtnLeft,
                 pressed && styles.pressed,
               ]}
             >
               <Text style={styles.stepText}>＋</Text>
             </Pressable>
-            <View style={styles.hDivider} />
+            <View style={styles.vDivider} />
             <Pressable
               testID={`decrement-${token.id}`}
               accessibilityRole="button"
@@ -292,7 +305,7 @@ function TokenRowComponent({
               onPress={() => onDecrement(token.id)}
               style={({ pressed }) => [
                 styles.halfBtn,
-                styles.halfBtnBottom,
+                styles.halfBtnRight,
                 pressed && styles.pressed,
               ]}
             >
@@ -341,7 +354,8 @@ function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
     prev.onDecrement === next.onDecrement &&
     prev.onRename === next.onRename &&
     prev.onRemove === next.onRemove &&
-    prev.layout === next.layout
+    prev.layout === next.layout &&
+    prev.cardHeight === next.cardHeight
   );
 }
 
