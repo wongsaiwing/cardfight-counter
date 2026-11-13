@@ -1,16 +1,18 @@
 import { Platform, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
-import { colors } from '../theme';
-
 const STROKE_OFFSETS = [
+  { left: -2, top: 0 },
+  { left: 2, top: 0 },
+  { left: 0, top: -2 },
+  { left: 0, top: 2 },
+  { left: -2, top: -2 },
+  { left: 2, top: -2 },
+  { left: -2, top: 2 },
+  { left: 2, top: 2 },
   { left: -1, top: 0 },
   { left: 1, top: 0 },
   { left: 0, top: -1 },
   { left: 0, top: 1 },
-  { left: -1, top: -1 },
-  { left: 1, top: -1 },
-  { left: -1, top: 1 },
-  { left: 1, top: 1 },
 ] as const;
 
 interface StrokedCountTextProps {
@@ -21,22 +23,6 @@ interface StrokedCountTextProps {
 
 export function StrokedCountText({ children, style, testID }: StrokedCountTextProps) {
   const label = String(children);
-
-  if (Platform.OS === 'web') {
-    return (
-      <Text
-        testID={testID}
-        style={[
-          style,
-          styles.webStroke,
-          // RN Web passes through vendor-prefixed text stroke.
-          { color: colors.text, WebkitTextStroke: '1px #000' } as TextStyle,
-        ]}
-      >
-        {label}
-      </Text>
-    );
-  }
 
   return (
     <View style={styles.stack}>
@@ -54,7 +40,11 @@ export function StrokedCountText({ children, style, testID }: StrokedCountTextPr
           {label}
         </Text>
       ))}
-      <Text testID={testID} style={style}>
+      <Text
+        testID={testID}
+        style={style}
+        {...(Platform.OS === 'web' ? { className: 'cfc-stroked-count' } : undefined)}
+      >
         {label}
       </Text>
     </View>
@@ -68,8 +58,5 @@ const styles = StyleSheet.create({
   },
   strokeLayer: {
     position: 'absolute',
-  },
-  webStroke: {
-    paintOrder: 'stroke fill',
   },
 });

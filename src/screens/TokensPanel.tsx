@@ -341,6 +341,7 @@ export function TokensPanel() {
                     <TokenAddSlot
                       onAdd={addTokenByName}
                       cardHeight={cardHeight > 0 ? cardHeight : undefined}
+                      cardWidth={cardWidth > 0 ? cardWidth : undefined}
                     />
                   ) : (
                     <TokenRow

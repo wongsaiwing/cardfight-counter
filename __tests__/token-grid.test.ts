@@ -1,5 +1,9 @@
 import type { Token } from '../src/domain/tokens';
-import { buildTokenCards, tokenCardWidthForHeight } from '../src/screens/token-grid';
+import {
+  buildTokenCards,
+  tokenCardStripHeight,
+  tokenCardWidthForHeight,
+} from '../src/screens/token-grid';
 
 function tok(id: string): Token {
   return { id, name: id, count: 0 };
@@ -10,6 +14,14 @@ describe('tokenCardWidthForHeight', () => {
     expect(tokenCardWidthForHeight(86)).toBe(59);
     expect(tokenCardWidthForHeight(172)).toBe(118);
     expect(tokenCardWidthForHeight(0)).toBe(0);
+  });
+});
+
+describe('tokenCardStripHeight', () => {
+  test('係卡片高度兩成，最少 28px', () => {
+    expect(tokenCardStripHeight(86)).toBe(28);
+    expect(tokenCardStripHeight(318)).toBe(64);
+    expect(tokenCardStripHeight(0)).toBe(0);
   });
 });
 

@@ -20,6 +20,11 @@ body {
   -webkit-touch-callout: none;
 }
 
+.cfc-stroked-count {
+  -webkit-text-stroke: 2px #000000;
+  paint-order: stroke fill;
+}
+
 input,
 textarea,
 [contenteditable='true'] {

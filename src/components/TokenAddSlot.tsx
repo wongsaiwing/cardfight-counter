@@ -3,20 +3,24 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
-import { TOKEN_CARD_HEIGHT } from '../screens/token-grid';
-import { colors, radius, spacing } from '../theme';
+import { tokenCardFaceFontSize, tokenCardStripHeight } from '../screens/token-grid';
+import { colors, radius } from '../theme';
 
 interface TokenAddSlotProps {
   onAdd: (name: string) => void;
-  /** Measured card height (pt), for scaling type like token cards. */
   cardHeight?: number;
+  cardWidth?: number;
 }
 
-export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
+export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddSlotProps) {
   const { t } = useI18n();
   const { s } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+
+  const stripHeight = cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
+  const inputFont = cardWidth > 0 ? tokenCardFaceFontSize(cardHeight, 14) : s(14);
+  const stripFont = cardHeight > 0 ? tokenCardFaceFontSize(cardHeight, 13) : s(13);
 
   const styles = useMemo(
     () =>
@@ -31,15 +35,15 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
           borderStyle: 'dashed',
           backgroundColor: colors.surface,
           alignItems: 'stretch',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
           overflow: 'hidden',
         },
         cellEditing: {
-          justifyContent: 'flex-start',
           borderStyle: 'solid',
         },
         cellIdle: {
           alignItems: 'center',
+          justifyContent: 'center',
         },
         plus: {
           color: colors.textDim,
@@ -48,33 +52,29 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
           lineHeight: s(36),
         },
         nameBody: {
-          flex: 4,
+          flex: 1,
           minHeight: 0,
           justifyContent: 'center',
           alignItems: 'center',
-          paddingHorizontal: s(spacing.xs),
+          paddingHorizontal: 2,
+          width: '100%',
         },
         input: {
           width: '100%',
           minWidth: 0,
           color: colors.text,
-          fontSize:
-            cardHeight && cardHeight > 0
-              ? Math.max(s(12), Math.round((cardHeight * 16) / TOKEN_CARD_HEIGHT))
-              : s(16),
-          lineHeight:
-            cardHeight && cardHeight > 0
-              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
-              : s(20),
+          fontSize: inputFont,
+          lineHeight: Math.round(inputFont * 1.2),
           fontWeight: '600',
           textAlign: 'center',
           backgroundColor: 'transparent',
-          paddingHorizontal: s(spacing.xs),
+          paddingHorizontal: 2,
           paddingVertical: 0,
         },
         actionRow: {
-          flex: 1,
-          minHeight: 0,
+          height: stripHeight,
+          flexGrow: 0,
+          flexShrink: 0,
           flexDirection: 'row',
           alignSelf: 'stretch',
           borderTopWidth: StyleSheet.hairlineWidth,
@@ -83,8 +83,11 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
         },
         halfBtn: {
           flex: 1,
+          minWidth: 0,
           alignItems: 'center',
           justifyContent: 'center',
+          paddingHorizontal: 2,
+          overflow: 'hidden',
         },
         halfBtnLeft: {
           borderBottomLeftRadius: s(radius.md),
@@ -102,18 +105,14 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
         addText: {
           color: colors.bg,
           fontWeight: '800',
-          fontSize:
-            cardHeight && cardHeight > 0
-              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
-              : s(14),
+          fontSize: stripFont,
+          textAlign: 'center',
         },
         cancelText: {
           color: colors.text,
           fontWeight: '700',
-          fontSize:
-            cardHeight && cardHeight > 0
-              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
-              : s(14),
+          fontSize: stripFont,
+          textAlign: 'center',
         },
         disabled: {
           opacity: 0.4,
@@ -122,7 +121,7 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
           opacity: 0.65,
         },
       }),
-    [cardHeight, s],
+    [inputFont, s, stripFont, stripHeight],
   );
 
   const reset = () => {
@@ -172,7 +171,14 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.addText}>{t('token.addSubmit')}</Text>
+            <Text
+              style={styles.addText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.55}
+            >
+              {t('token.addSubmit')}
+            </Text>
           </Pressable>
           <View style={styles.vDivider} />
           <Pressable
@@ -186,7 +192,14 @@ export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.cancelText}>{t('token.addCancel')}</Text>
+            <Text
+              style={styles.cancelText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.55}
+            >
+              {t('token.addCancel')}
+            </Text>
           </Pressable>
         </View>
       </View>
