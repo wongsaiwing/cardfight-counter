@@ -1,5 +1,5 @@
-/** Web-only: file picker → crop → compressed data URL, or null if cancelled. */
-import { runTokenImageCropFlow } from './token-image-crop-session.web';
+/** Web-only: file picker → center crop (59:86) → compressed JPEG data URL, or null if cancelled. */
+import { buildTokenImageDataUrlFromFile } from './token-image-export';
 
 export const MAX_TOKEN_IMAGE_BYTES = 512 * 1024;
 
@@ -22,7 +22,7 @@ export function pickTokenImageWeb(): Promise<string | null> {
         resolve(null);
         return;
       }
-      void runTokenImageCropFlow(file).then(resolve);
+      void buildTokenImageDataUrlFromFile(file).then(resolve);
     });
 
     input.click();

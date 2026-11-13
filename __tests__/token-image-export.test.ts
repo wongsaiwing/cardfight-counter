@@ -1,6 +1,6 @@
 import {
   TOKEN_IMAGE_ASPECT,
-  cropRectFromPanZoom,
+  centerCropRect,
   dataUrlBinaryByteSize,
   fitsTokenImageDataUrl,
 } from '../src/utils/token-image-export';
@@ -25,17 +25,20 @@ describe('fitsTokenImageDataUrl', () => {
   });
 });
 
-describe('cropRectFromPanZoom', () => {
-  test('full frame when image covers crop area at identity offset', () => {
-    const naturalW = 400;
-    const naturalH = 300;
-    const frameW = 118;
-    const frameH = Math.round(118 / TOKEN_IMAGE_ASPECT);
-    const scale = Math.max(frameW / naturalW, frameH / naturalH);
-    const crop = cropRectFromPanZoom(naturalW, naturalH, frameW, frameH, scale, 0, 0);
-    expect(crop.sw).toBeGreaterThan(0);
-    expect(crop.sh).toBeGreaterThan(0);
-    expect(crop.sx).toBeGreaterThanOrEqual(0);
-    expect(crop.sy).toBeGreaterThanOrEqual(0);
+describe('centerCropRect', () => {
+  test('letterbox: crop height on wide image', () => {
+    const crop = centerCropRect(800, 400);
+    expect(crop.sy).toBe(0);
+    expect(crop.sh).toBe(400);
+    expect(crop.sw / crop.sh).toBeCloseTo(TOKEN_IMAGE_ASPECT, 5);
+    expect(crop.sx).toBeGreaterThan(0);
+  });
+
+  test('pillarbox: crop width on tall image', () => {
+    const crop = centerCropRect(400, 800);
+    expect(crop.sx).toBe(0);
+    expect(crop.sw).toBe(400);
+    expect(crop.sw / crop.sh).toBeCloseTo(TOKEN_IMAGE_ASPECT, 5);
+    expect(crop.sy).toBeGreaterThan(0);
   });
 });

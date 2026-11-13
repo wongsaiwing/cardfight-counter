@@ -39,34 +39,29 @@ export type CropRect = {
   sh: number;
 };
 
-/**
- * Map viewport pan/zoom state to a source rectangle in natural image pixels.
- * The crop frame is `frameW`×`frameH`; the image is centered then offset, scaled by `scale`.
- */
-export function cropRectFromPanZoom(
-  naturalW: number,
-  naturalH: number,
-  frameW: number,
-  frameH: number,
-  scale: number,
-  offsetX: number,
-  offsetY: number,
-): CropRect {
-  const drawW = naturalW * scale;
-  const drawH = naturalH * scale;
-  const imgLeft = frameW / 2 - drawW / 2 + offsetX;
-  const imgTop = frameH / 2 - drawH / 2 + offsetY;
-
-  const sx = Math.max(0, (0 - imgLeft) / scale);
-  const sy = Math.max(0, (0 - imgTop) / scale);
-  const sw = Math.min(naturalW - sx, frameW / scale);
-  const sh = Math.min(naturalH - sy, frameH / scale);
-
+/** Largest 59:86-centered source rectangle inside the image (cover-style center crop). */
+export function centerCropRect(naturalW: number, naturalH: number): CropRect {
+  if (naturalW <= 0 || naturalH <= 0) {
+    return { sx: 0, sy: 0, sw: 1, sh: 1 };
+  }
+  const imageAspect = naturalW / naturalH;
+  if (imageAspect > TOKEN_IMAGE_ASPECT) {
+    const sh = naturalH;
+    const sw = sh * TOKEN_IMAGE_ASPECT;
+    return {
+      sx: Math.max(0, (naturalW - sw) / 2),
+      sy: 0,
+      sw,
+      sh,
+    };
+  }
+  const sw = naturalW;
+  const sh = sw / TOKEN_IMAGE_ASPECT;
   return {
-    sx: Math.max(0, sx),
-    sy: Math.max(0, sy),
-    sw: Math.max(1, sw),
-    sh: Math.max(1, sh),
+    sx: 0,
+    sy: Math.max(0, (naturalH - sh) / 2),
+    sw,
+    sh,
   };
 }
 
@@ -154,14 +149,19 @@ export function loadHtmlImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function buildTokenImageDataUrlFromCrop(
-  src: string,
-  crop: CropRect,
-): Promise<string | null> {
-  const img = await loadHtmlImage(src);
-  const canvas = renderCropToCanvas(img, crop);
-  if (!canvas) {
+export async function buildTokenImageDataUrlFromFile(file: File): Promise<string | null> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadHtmlImage(objectUrl);
+    const crop = centerCropRect(img.naturalWidth, img.naturalHeight);
+    const canvas = renderCropToCanvas(img, crop);
+    if (!canvas) {
+      return null;
+    }
+    return encodeCanvasAsTokenJpeg(canvas);
+  } catch {
     return null;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
   }
-  return encodeCanvasAsTokenJpeg(canvas);
 }
