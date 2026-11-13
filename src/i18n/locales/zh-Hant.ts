@@ -49,6 +49,8 @@ export const zhHant: {
     tokensInPreset: '此組合的 Token',
     tokensInPresetNamed: '此組合的 Token：{{name}}',
     noTokensYet: '尚無 Token',
+    setPicture: '設定圖片',
+    removePicture: '移除圖片',
     remove: '移除',
     removeA11y: '移除 {{name}}',
     done: '完成',
@@ -72,5 +74,6 @@ export const zhHant: {
     editNameA11y: '編輯 {{name}} 名稱',
     incrementA11y: '{{name}} 加一',
     decrementA11y: '{{name}} 減一',
+    deleteA11y: '刪除 {{name}}',
   },
 };

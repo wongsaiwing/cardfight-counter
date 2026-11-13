@@ -33,6 +33,7 @@ export function TokensPanel() {
     addTokenByName,
     renameTokenById,
     removeTokenById,
+    setTokenImageById,
     incrementToken,
     decrementToken,
     createTokenPresetByName,
@@ -344,12 +345,15 @@ export function TokensPanel() {
                   ) : (
                     <TokenRow
                       layout="grid"
+                      editMode={editMode}
                       cardHeight={cardHeight > 0 ? cardHeight : undefined}
                       token={cell}
                       onIncrement={incrementToken}
                       onDecrement={decrementToken}
                       onRename={renameTokenById}
                       onRemove={removeTokenById}
+                      onSetImage={(id, imageDataUrl) => setTokenImageById(id, imageDataUrl)}
+                      onClearImage={(id) => setTokenImageById(id, null)}
                     />
                   )}
                 </View>

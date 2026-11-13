@@ -33,6 +33,7 @@ import {
   removeToken,
   renameToken,
   resetTokenCounts as resetAllTokenCounts,
+  setTokenImage,
   type Token,
 } from '../domain/tokens';
 import {
@@ -50,6 +51,7 @@ interface CountersActions {
   addTokenByName: (name: string) => void;
   renameTokenById: (id: string, name: string) => void;
   removeTokenById: (id: string) => void;
+  setTokenImageById: (id: string, imageDataUrl: string | null) => void;
   incrementToken: (id: string) => void;
   decrementToken: (id: string) => void;
   resetTokenCounts: () => void;
@@ -242,6 +244,13 @@ export function CountersProvider({ children }: { children: ReactNode }) {
     [mutateActiveTokens],
   );
 
+  const setTokenImageById = useCallback(
+    (id: string, imageDataUrl: string | null) => {
+      mutateActiveTokens((prev) => setTokenImage(prev, id, imageDataUrl));
+    },
+    [mutateActiveTokens],
+  );
+
   const incrementToken = useCallback(
     (id: string) => {
       mutateActiveTokens((prev) => changeTokenCount(prev, id, 1));
@@ -301,6 +310,7 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       addTokenByName,
       renameTokenById,
       removeTokenById,
+      setTokenImageById,
       incrementToken,
       decrementToken,
       resetTokenCounts,
@@ -316,6 +326,7 @@ export function CountersProvider({ children }: { children: ReactNode }) {
       addTokenByName,
       renameTokenById,
       removeTokenById,
+      setTokenImageById,
       incrementToken,
       decrementToken,
       resetTokenCounts,

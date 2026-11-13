@@ -7,11 +7,15 @@
 export const MAX_TOKEN_COUNT = 999;
 export const MIN_TOKEN_COUNT = 0;
 export const MAX_NAME_LENGTH = 40;
+/** Cap persisted data URLs (~512KB binary as base64). */
+export const MAX_TOKEN_IMAGE_DATA_URL_LENGTH = 700_000;
 
 export interface Token {
   id: string;
   name: string;
   count: number;
+  /** Web: `data:image/...;base64,...` shown on the token card face. */
+  imageDataUrl?: string;
 }
 
 /** 產生一個足以喺本機清單內唯一嘅 id（非安全用途）。 */
@@ -80,6 +84,30 @@ export function resetTokens(): Token[] {
 }
 
 /** 保留名稱，全部數量歸零。 */
+function isValidImageDataUrl(value: string): boolean {
+  return (
+    value.startsWith('data:image/') &&
+    value.includes('base64,') &&
+    value.length <= MAX_TOKEN_IMAGE_DATA_URL_LENGTH
+  );
+}
+
+export function setTokenImage(tokens: Token[], id: string, imageDataUrl: string | null): Token[] {
+  if (imageDataUrl !== null && !isValidImageDataUrl(imageDataUrl)) {
+    return tokens;
+  }
+  return tokens.map((t) => {
+    if (t.id !== id) {
+      return t;
+    }
+    if (imageDataUrl === null) {
+      const { imageDataUrl: _removed, ...rest } = t;
+      return rest;
+    }
+    return { ...t, imageDataUrl };
+  });
+}
+
 export function resetTokenCounts(tokens: Token[]): Token[] {
   if (tokens.every((t) => t.count === 0)) {
     return tokens;
@@ -104,11 +132,16 @@ export function sanitizeTokenList(raw: unknown): Token[] {
     if (name === '') {
       return [];
     }
+    const count = clampCount(Number.isFinite(token.count) ? Number(token.count) : 0);
+    const imageRaw = token.imageDataUrl;
+    const imageDataUrl =
+      typeof imageRaw === 'string' && isValidImageDataUrl(imageRaw) ? imageRaw : undefined;
     return [
       {
         id: token.id,
         name,
-        count: clampCount(Number.isFinite(token.count) ? Number(token.count) : 0),
+        count,
+        ...(imageDataUrl !== undefined ? { imageDataUrl } : {}),
       },
     ];
   });

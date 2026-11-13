@@ -83,7 +83,7 @@ describe('<TokenRow />', () => {
     );
 
     screen.getByText('愚者');
-    screen.getByText('4');
+    expect(screen.getByTestId('count-t1')).toHaveTextContent('4');
     expect(screen.queryByLabelText('移除 愚者')).toBeNull();
 
     await user.press(screen.getByLabelText('愚者 increase'));

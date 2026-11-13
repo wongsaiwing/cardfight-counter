@@ -43,6 +43,8 @@ export const en = {
     tokensInPreset: 'Tokens in this preset',
     tokensInPresetNamed: 'Tokens in this preset: {{name}}',
     noTokensYet: 'No tokens yet',
+    setPicture: 'Set picture',
+    removePicture: 'Remove picture',
     remove: 'Remove',
     removeA11y: 'Remove {{name}}',
     done: 'Done',
@@ -66,5 +68,6 @@ export const en = {
     editNameA11y: 'Edit {{name}} name',
     incrementA11y: '{{name}} increase',
     decrementA11y: '{{name}} decrease',
+    deleteA11y: 'Delete {{name}}',
   },
 } as const;

@@ -10,6 +10,7 @@ import {
   resetTokenCounts,
   resetTokens,
   setTokenCount,
+  setTokenImage,
   type Token,
 } from '../src/domain/tokens';
 
@@ -100,6 +101,26 @@ describe('changeTokenCount / setTokenCount', () => {
 describe('resetTokens', () => {
   test('清空所有 token', () => {
     expect(resetTokens()).toEqual([]);
+  });
+});
+
+describe('setTokenImage', () => {
+  test('stores a valid data URL on the token', () => {
+    const dataUrl = 'data:image/png;base64,abc';
+    const next = setTokenImage(seed, 'a', dataUrl);
+    expect(next[0].imageDataUrl).toBe(dataUrl);
+    expect(next[1].imageDataUrl).toBeUndefined();
+  });
+
+  test('clears image when null', () => {
+    const withImg = setTokenImage(seed, 'a', 'data:image/png;base64,abc');
+    const cleared = setTokenImage(withImg, 'a', null);
+    expect(cleared[0].imageDataUrl).toBeUndefined();
+  });
+
+  test('rejects invalid data URLs', () => {
+    expect(setTokenImage(seed, 'a', 'http://x')).toBe(seed);
+    expect(setTokenImage(seed, 'a', 'data:text/plain;base64,abc')).toBe(seed);
   });
 });
 

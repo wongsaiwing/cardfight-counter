@@ -1,11 +1,23 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { Token } from '../domain/tokens';
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import { TOKEN_CARD_HEIGHT } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
+import { pickTokenImageWeb } from '../utils/pick-token-image';
+
+import { StrokedCountText } from './StrokedCountText';
 
 interface TokenRowProps {
   token: Token;
@@ -13,10 +25,14 @@ interface TokenRowProps {
   onDecrement: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onRemove?: (id: string) => void;
+  onSetImage?: (id: string, imageDataUrl: string) => void;
+  onClearImage?: (id: string) => void;
   /** 橫向卡片：名稱置中；底列全闊 ＋／−。 */
   layout?: 'full' | 'grid';
   /** 量度到嘅卡片高度（pt），用嚟縮放字。 */
   cardHeight?: number;
+  /** Edit mode: bottom strip becomes Delete instead of +/−. */
+  editMode?: boolean;
 }
 
 function TokenRowComponent({
@@ -25,8 +41,11 @@ function TokenRowComponent({
   onDecrement,
   onRename,
   onRemove,
+  onSetImage,
+  onClearImage,
   layout = 'full',
   cardHeight,
+  editMode = false,
 }: TokenRowProps) {
   const { t } = useI18n();
   const { s, touch } = useUiScale();
@@ -34,6 +53,7 @@ function TokenRowComponent({
   const [draft, setDraft] = useState(token.name);
 
   const isGrid = layout === 'grid';
+  const hasImage = Boolean(token.imageDataUrl);
 
   const styles = useMemo(
     () =>
@@ -62,6 +82,12 @@ function TokenRowComponent({
           justifyContent: 'center',
           alignItems: 'center',
           paddingHorizontal: s(spacing.xs),
+          position: 'relative',
+        },
+        cardImage: {
+          ...StyleSheet.absoluteFillObject,
+          width: '100%',
+          height: '100%',
         },
         nameWrap: {
           flex: isGrid ? undefined : 1,
@@ -69,6 +95,12 @@ function TokenRowComponent({
           justifyContent: 'center',
           alignItems: isGrid ? 'center' : 'flex-start',
           width: isGrid ? '100%' : undefined,
+          zIndex: 1,
+        },
+        countOverlay: {
+          zIndex: 2,
+          alignItems: 'center',
+          justifyContent: 'center',
         },
         name: {
           color: colors.text,
@@ -112,7 +144,7 @@ function TokenRowComponent({
           fontWeight: '800',
           fontVariant: ['tabular-nums'],
           textAlign: 'center',
-          marginTop: s(2),
+          marginTop: hasImage || editing ? 0 : s(2),
         },
         stepperRow: {
           flex: 1,
@@ -134,6 +166,22 @@ function TokenRowComponent({
         },
         halfBtnRight: {
           borderBottomRightRadius: s(radius.md),
+        },
+        deleteBtn: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#3a1212',
+          borderBottomLeftRadius: s(radius.md),
+          borderBottomRightRadius: s(radius.md),
+        },
+        deleteText: {
+          color: '#ff6b6b',
+          fontWeight: '800',
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
+              : s(14),
         },
         vDivider: {
           width: StyleSheet.hairlineWidth,
@@ -178,8 +226,10 @@ function TokenRowComponent({
           opacity: 0.6,
         },
       }),
-    [cardHeight, isGrid, s, touch],
+    [cardHeight, editing, hasImage, isGrid, s, touch],
   );
+
+  const countStyle = styles.countOnCard;
 
   const commitRename = () => {
     const trimmed = draft.trim();
@@ -191,26 +241,22 @@ function TokenRowComponent({
     setEditing(false);
   };
 
-  const confirmRemove = useCallback(() => {
-    if (!onRemove) {
+  const pickImage = useCallback(async () => {
+    if (Platform.OS !== 'web' || !onSetImage) {
       return;
     }
-    Alert.alert(
-      t('token.deleteTokenTitle'),
-      t('token.deleteTokenMessage', { name: token.name }),
-      [
-        { text: t('preset.cancel'), style: 'cancel' },
-        {
-          text: t('preset.delete'),
-          style: 'destructive',
-          onPress: () => onRemove(token.id),
-        },
-      ],
-    );
-  }, [onRemove, t, token.id, token.name]);
+    const dataUrl = await pickTokenImageWeb();
+    if (dataUrl) {
+      onSetImage(token.id, dataUrl);
+    }
+  }, [onSetImage, token.id]);
 
   const showGridActions = useCallback(() => {
-    Alert.alert(token.name, undefined, [
+    const buttons: {
+      text: string;
+      onPress?: () => void;
+      style?: 'cancel' | 'default' | 'destructive';
+    }[] = [
       {
         text: t('preset.rename'),
         onPress: () => {
@@ -218,14 +264,33 @@ function TokenRowComponent({
           setEditing(true);
         },
       },
-      {
+    ];
+
+    if (Platform.OS === 'web' && onSetImage) {
+      buttons.push({
+        text: t('token.setPicture'),
+        onPress: () => {
+          void pickImage();
+        },
+      });
+    }
+    if (token.imageDataUrl && onClearImage) {
+      buttons.push({
+        text: t('token.removePicture'),
+        onPress: () => onClearImage(token.id),
+      });
+    }
+    if (onRemove) {
+      buttons.push({
         text: t('token.remove'),
         style: 'destructive',
-        onPress: confirmRemove,
-      },
-      { text: t('preset.cancel'), style: 'cancel' },
-    ]);
-  }, [confirmRemove, t, token.name]);
+        onPress: () => onRemove(token.id),
+      });
+    }
+    buttons.push({ text: t('preset.cancel'), style: 'cancel' });
+
+    Alert.alert(token.name, undefined, buttons);
+  }, [onClearImage, onRemove, onSetImage, pickImage, t, token.id, token.imageDataUrl, token.name]);
 
   const nameBlock = editing ? (
     <TextInput
@@ -239,7 +304,7 @@ function TokenRowComponent({
       onBlur={commitRename}
       maxLength={40}
     />
-  ) : isGrid ? (
+  ) : isGrid && !hasImage ? (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
@@ -256,6 +321,14 @@ function TokenRowComponent({
         {token.name}
       </Text>
     </Pressable>
+  ) : isGrid && hasImage ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
+      onLongPress={showGridActions}
+      delayLongPress={400}
+      style={({ pressed }) => [StyleSheet.absoluteFillObject, pressed && styles.pressed]}
+    />
   ) : (
     <Pressable
       accessibilityRole="button"
@@ -272,43 +345,81 @@ function TokenRowComponent({
     </Pressable>
   );
 
+  const countBlock =
+    !editing ? (
+      <View style={[styles.countOverlay, hasImage && StyleSheet.absoluteFillObject]}>
+        <StrokedCountText
+          testID={`count-${token.id}`}
+          style={countStyle}
+        >
+          {token.count}
+        </StrokedCountText>
+      </View>
+    ) : null;
+
+  const bottomStrip =
+    isGrid && editMode && onRemove ? (
+      <View style={styles.stepperRow}>
+        <Pressable
+          testID={`delete-${token.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={t('tokenRow.deleteA11y', { name: token.name })}
+          onPress={() => onRemove(token.id)}
+          style={({ pressed }) => [styles.deleteBtn, pressed && styles.pressed]}
+        >
+          <Text style={styles.deleteText}>{t('preset.delete')}</Text>
+        </Pressable>
+      </View>
+    ) : isGrid ? (
+      <View style={styles.stepperRow}>
+        <Pressable
+          testID={`increment-${token.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={t('tokenRow.incrementA11y', { name: token.name })}
+          onPress={() => onIncrement(token.id)}
+          style={({ pressed }) => [
+            styles.halfBtn,
+            styles.halfBtnLeft,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.stepText}>＋</Text>
+        </Pressable>
+        <View style={styles.vDivider} />
+        <Pressable
+          testID={`decrement-${token.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={t('tokenRow.decrementA11y', { name: token.name })}
+          onPress={() => onDecrement(token.id)}
+          style={({ pressed }) => [
+            styles.halfBtn,
+            styles.halfBtnRight,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.stepText}>−</Text>
+        </Pressable>
+      </View>
+    ) : null;
+
   return (
     <View style={styles.row}>
       {isGrid ? (
         <>
           <View style={styles.nameBody}>
-            <View style={styles.nameWrap}>{nameBlock}</View>
-            {!editing ? <Text style={styles.countOnCard}>{token.count}</Text> : null}
+            {hasImage && !editing ? (
+              <Image
+                testID={`image-${token.id}`}
+                source={{ uri: token.imageDataUrl }}
+                style={styles.cardImage}
+                resizeMode="cover"
+                accessibilityIgnoresInvertColors
+              />
+            ) : null}
+            {!hasImage || editing ? <View style={styles.nameWrap}>{nameBlock}</View> : null}
+            {countBlock}
           </View>
-          <View style={styles.stepperRow}>
-            <Pressable
-              testID={`increment-${token.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={t('tokenRow.incrementA11y', { name: token.name })}
-              onPress={() => onIncrement(token.id)}
-              style={({ pressed }) => [
-                styles.halfBtn,
-                styles.halfBtnLeft,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.stepText}>＋</Text>
-            </Pressable>
-            <View style={styles.vDivider} />
-            <Pressable
-              testID={`decrement-${token.id}`}
-              accessibilityRole="button"
-              accessibilityLabel={t('tokenRow.decrementA11y', { name: token.name })}
-              onPress={() => onDecrement(token.id)}
-              style={({ pressed }) => [
-                styles.halfBtn,
-                styles.halfBtnRight,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.stepText}>−</Text>
-            </Pressable>
-          </View>
+          {bottomStrip}
         </>
       ) : (
         <>
@@ -326,7 +437,9 @@ function TokenRowComponent({
           >
             <Text style={styles.stepText}>−</Text>
           </Pressable>
-          <Text style={styles.count}>{token.count}</Text>
+          <StrokedCountText testID={`count-${token.id}`} style={styles.count}>
+            {token.count}
+          </StrokedCountText>
           <Pressable
             testID={`increment-${token.id}`}
             accessibilityRole="button"
@@ -347,12 +460,16 @@ function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
     prev.token.id === next.token.id &&
     prev.token.name === next.token.name &&
     prev.token.count === next.token.count &&
+    prev.token.imageDataUrl === next.token.imageDataUrl &&
     prev.onIncrement === next.onIncrement &&
     prev.onDecrement === next.onDecrement &&
     prev.onRename === next.onRename &&
     prev.onRemove === next.onRemove &&
+    prev.onSetImage === next.onSetImage &&
+    prev.onClearImage === next.onClearImage &&
     prev.layout === next.layout &&
-    prev.cardHeight === next.cardHeight
+    prev.cardHeight === next.cardHeight &&
+    prev.editMode === next.editMode
   );
 }
 
