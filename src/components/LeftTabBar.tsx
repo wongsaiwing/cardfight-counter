@@ -17,10 +17,11 @@ interface LeftTabBarProps {
 }
 
 /**
- * 左欄上下各半。Counter／Token 字同圖示同一列，置中喺半格入面。
+ * 左欄上下各半。Counter／Token 字同圖示同一列，字喺嗰一列入面垂直置中。
  */
 export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
   const { s } = useUiScale();
+  const line = s(22);
 
   const styles = useMemo(
     () =>
@@ -45,6 +46,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         tabBlock: {
           alignSelf: 'stretch',
           width: '100%',
+          height: line,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'flex-start',
@@ -62,10 +64,14 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           backgroundColor: colors.accent,
         },
         icon: {
-          width: s(28),
+          width: line,
+          height: line,
+          lineHeight: line,
           textAlign: 'center',
+          textAlignVertical: 'center',
+          includeFontPadding: false,
           color: colors.text,
-          fontSize: s(26),
+          fontSize: s(20),
           fontWeight: '600',
         },
         iconIdle: {
@@ -76,9 +82,13 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
         },
         label: {
           flexShrink: 1,
+          height: line,
+          lineHeight: line,
           fontSize: s(15),
           fontWeight: '800',
           textAlign: 'left',
+          textAlignVertical: 'center',
+          includeFontPadding: false,
         },
         labelIdle: {
           color: colors.textDim,
@@ -90,7 +100,7 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           opacity: 0.85,
         },
       }),
-    [s],
+    [line, s],
   );
 
   return (

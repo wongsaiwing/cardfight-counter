@@ -63,9 +63,14 @@ if (
     }
     const iconMid = icon.y + icon.height / 2;
     const labelMid = label.y + label.height / 2;
-    if (Math.abs(iconMid - labelMid) > 10) {
+    if (Math.abs(iconMid - labelMid) > 4) {
       errors.push(
-        `${name} text is not in the same block as its icon: iconMid=${iconMid.toFixed(1)} labelMid=${labelMid.toFixed(1)}`,
+        `${name} text is not vertically centered with its icon: iconMid=${iconMid.toFixed(1)} labelMid=${labelMid.toFixed(1)}`,
+      );
+    }
+    if (Math.abs(labelMid - halfCy) > 8) {
+      errors.push(
+        `${name} label is not vertically centered in its half: labelMid=${labelMid.toFixed(1)} halfCy=${halfCy.toFixed(1)}`,
       );
     }
     if (label.x < icon.x + icon.width * 0.5) {
