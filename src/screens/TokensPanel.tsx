@@ -22,8 +22,7 @@ import { colors, radius, spacing } from '../theme';
 import { confirmResetToZero } from '../utils/confirm-reset';
 import {
   buildTokenCards,
-  TOKEN_CARD_HEIGHT,
-  TOKEN_CARD_WIDTH,
+  TOKEN_CARD_SLOT_ASPECT,
   tokenCardWidthForHeight,
 } from './token-grid';
 
@@ -251,7 +250,7 @@ export function TokensPanel() {
         cardSlot: {
           flexShrink: 0,
           height: '100%',
-          aspectRatio: TOKEN_CARD_WIDTH / TOKEN_CARD_HEIGHT,
+          aspectRatio: TOKEN_CARD_SLOT_ASPECT,
           maxHeight: '100%',
         },
         pressed: {
@@ -285,6 +284,7 @@ export function TokensPanel() {
             {
               height: cardHeight,
               width: cardWidth,
+              aspectRatio: cardWidth / cardHeight,
               minHeight: cardHeight,
               maxHeight: cardHeight,
             },

@@ -1,4 +1,4 @@
-/** Web-only: file picker → center crop (59:86) → compressed JPEG data URL, or null if cancelled. */
+/** Web-only: file picker → silent center crop (35:51) → compressed JPEG data URL, or null if cancelled. */
 import { buildTokenImageDataUrlFromFile } from './token-image-export';
 
 export { MAX_TOKEN_IMAGE_BYTES } from '../domain/tokens';

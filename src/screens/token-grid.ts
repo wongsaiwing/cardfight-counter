@@ -2,19 +2,42 @@ import type { Token } from '../domain/tokens';
 
 export type GridCell = Token | 'add' | null;
 
-/** 設計稿 pt：橫向卡片闊度。 */
+/**
+ * Old full-row design size (pt). The +/− strip is still the bottom slice of this
+ * row height. Type scale still uses the row height. The face is no longer this box.
+ */
 export const TOKEN_CARD_WIDTH = 59;
-/** 設計稿 pt：橫向卡片高度（內部分 2.5 行：名稱區 2 行、加減區 0.5 行）。 */
 export const TOKEN_CARD_HEIGHT = 86;
 
-export function tokenCardWidthForHeight(height: number): number {
-  if (height <= 0) {
+/** Card face (picture) is a standard portrait Vanguard card: 350:510 = 35:51. */
+export const TOKEN_CARD_FACE_WIDTH = 35;
+export const TOKEN_CARD_FACE_HEIGHT = 51;
+
+/**
+ * Full-slot width/height when the strip is 20% of the row (phone sizes above the 28px floor).
+ * The face itself is 35:51; the slot is taller by that strip.
+ */
+export const TOKEN_CARD_SLOT_ASPECT =
+  (TOKEN_CARD_FACE_WIDTH / TOKEN_CARD_FACE_HEIGHT) * 0.8;
+
+/** Height of the picture face: row height minus the unchanged bottom strip. */
+export function tokenCardFaceHeight(cardHeight: number): number {
+  if (cardHeight <= 0) {
     return 0;
   }
-  return Math.max(1, Math.round((height * TOKEN_CARD_WIDTH) / TOKEN_CARD_HEIGHT));
+  return Math.max(0, cardHeight - tokenCardStripHeight(cardHeight));
 }
 
-/** Bottom strip height: 0.5 / 2.5 of the card (min 28px so labels are not clipped). */
+/** Slot width so the face above the strip is 35:51. */
+export function tokenCardWidthForHeight(height: number): number {
+  const faceHeight = tokenCardFaceHeight(height);
+  if (faceHeight <= 0) {
+    return 0;
+  }
+  return Math.max(1, Math.round((faceHeight * TOKEN_CARD_FACE_WIDTH) / TOKEN_CARD_FACE_HEIGHT));
+}
+
+/** Bottom +/− strip: still the last 0.5/2.5 of the full row height (min 28px). */
 export function tokenCardStripHeight(cardHeight: number): number {
   if (cardHeight <= 0) {
     return 0;
