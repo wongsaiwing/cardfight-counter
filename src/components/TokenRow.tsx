@@ -215,15 +215,16 @@ function TokenRowComponent({
           alignSelf: 'stretch',
           height: '100%',
           width: '100%',
+          color: colors.text,
+          fontSize: renameInputFont,
+          fontWeight: '600',
+          textAlign: 'left',
           backgroundColor: colors.bg,
           textAlignVertical: 'center',
           borderRadius: 0,
-          borderColor: colors.border,
-          borderLeftWidth: 0,
-          borderRightWidth: 0,
-          borderTopWidth: 0,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-          paddingHorizontal: s(spacing.xs),
+          borderWidth: 1,
+          borderColor: '#b0b0b0',
+          paddingHorizontal: s(spacing.sm),
           margin: 0,
         },
         countOnCard: {
@@ -432,7 +433,7 @@ function TokenRowComponent({
         <View style={[styles.editToolBtn, styles.editNameRow]}>
           <TextInput
             testID={`rename-${token.id}`}
-            style={[styles.nameInput, styles.gridEditNameInput]}
+            style={styles.gridEditNameInput}
             {...(Platform.OS === 'web'
               ? { className: 'cfc-token-edit-name-input' as const }
               : undefined)}
