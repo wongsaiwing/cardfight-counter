@@ -337,7 +337,10 @@ export function TokensPanel() {
               return (
                 <View key={key} style={slotStyle} testID="token-card-slot">
                   {cell === 'add' ? (
-                    <TokenAddSlot onAdd={addTokenByName} />
+                    <TokenAddSlot
+                      onAdd={addTokenByName}
+                      cardHeight={cardHeight > 0 ? cardHeight : undefined}
+                    />
                   ) : (
                     <TokenRow
                       layout="grid"

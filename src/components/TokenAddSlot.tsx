@@ -3,15 +3,18 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
+import { TOKEN_CARD_HEIGHT } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
 
 interface TokenAddSlotProps {
   onAdd: (name: string) => void;
+  /** Measured card height (pt), for scaling type like token cards. */
+  cardHeight?: number;
 }
 
-export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
+export function TokenAddSlot({ onAdd, cardHeight }: TokenAddSlotProps) {
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
+  const { s } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
 
@@ -21,21 +24,22 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
         cell: {
           width: '100%',
           height: '100%',
+          flexDirection: 'column',
           borderRadius: s(radius.md),
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           borderStyle: 'dashed',
           backgroundColor: colors.surface,
-          alignItems: 'center',
+          alignItems: 'stretch',
           justifyContent: 'center',
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.sm),
           overflow: 'hidden',
         },
         cellEditing: {
-          alignItems: 'stretch',
           justifyContent: 'flex-start',
           borderStyle: 'solid',
+        },
+        cellIdle: {
+          alignItems: 'center',
         },
         plus: {
           color: colors.textDim,
@@ -43,53 +47,73 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           fontWeight: '300',
           lineHeight: s(36),
         },
-        editRow: {
-          flex: 1,
-          alignSelf: 'stretch',
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          gap: s(spacing.xs),
+        nameBody: {
+          flex: 4,
+          minHeight: 0,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: s(spacing.xs),
         },
         input: {
-          flex: 1,
+          width: '100%',
           minWidth: 0,
-          alignSelf: 'stretch',
           color: colors.text,
-          fontSize: s(16),
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 16) / TOKEN_CARD_HEIGHT))
+              : s(16),
+          lineHeight:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(14), Math.round((cardHeight * 20) / TOKEN_CARD_HEIGHT))
+              : s(20),
           fontWeight: '600',
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          borderRadius: s(radius.sm),
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.sm),
+          textAlign: 'center',
+          backgroundColor: 'transparent',
+          paddingHorizontal: s(spacing.xs),
+          paddingVertical: 0,
         },
-        btn: {
+        actionRow: {
+          flex: 1,
+          minHeight: 0,
+          flexDirection: 'row',
           alignSelf: 'stretch',
-          paddingHorizontal: s(spacing.sm),
-          borderRadius: s(radius.sm),
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: colors.border,
+          backgroundColor: colors.surfaceAlt,
+        },
+        halfBtn: {
+          flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
         },
-        btnPrimary: {
+        halfBtnLeft: {
+          borderBottomLeftRadius: s(radius.md),
           backgroundColor: colors.accent,
-          minWidth: s(52),
         },
-        btnGhost: {
+        halfBtnRight: {
+          borderBottomRightRadius: s(radius.md),
           backgroundColor: colors.surfaceAlt,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          minWidth: s(52),
         },
-        btnPrimaryText: {
+        vDivider: {
+          width: StyleSheet.hairlineWidth,
+          backgroundColor: colors.border,
+          alignSelf: 'stretch',
+        },
+        addText: {
           color: colors.bg,
           fontWeight: '800',
-          fontSize: s(14),
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
+              : s(14),
         },
-        btnGhostText: {
+        cancelText: {
           color: colors.text,
           fontWeight: '700',
-          fontSize: s(14),
+          fontSize:
+            cardHeight && cardHeight > 0
+              ? Math.max(s(12), Math.round((cardHeight * 14) / TOKEN_CARD_HEIGHT))
+              : s(14),
         },
         disabled: {
           opacity: 0.4,
@@ -98,7 +122,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           opacity: 0.65,
         },
       }),
-    [s, touch],
+    [cardHeight, s],
   );
 
   const reset = () => {
@@ -120,7 +144,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
   if (editing) {
     return (
       <View style={[styles.cell, styles.cellEditing]}>
-        <View style={styles.editRow}>
+        <View style={styles.nameBody}>
           <TextInput
             testID="token-name-input"
             style={styles.input}
@@ -133,6 +157,8 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
             onSubmitEditing={commit}
             maxLength={40}
           />
+        </View>
+        <View style={styles.actionRow}>
           <Pressable
             testID="submit-token"
             accessibilityRole="button"
@@ -140,22 +166,27 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
             disabled={!canSubmit}
             onPress={commit}
             style={({ pressed }) => [
-              styles.btn,
-              styles.btnPrimary,
+              styles.halfBtn,
+              styles.halfBtnLeft,
               !canSubmit && styles.disabled,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.btnPrimaryText}>{t('token.addSubmit')}</Text>
+            <Text style={styles.addText}>{t('token.addSubmit')}</Text>
           </Pressable>
+          <View style={styles.vDivider} />
           <Pressable
             testID="cancel-token-add"
             accessibilityRole="button"
             accessibilityLabel={t('token.addCancelA11y')}
             onPress={reset}
-            style={({ pressed }) => [styles.btn, styles.btnGhost, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.halfBtn,
+              styles.halfBtnRight,
+              pressed && styles.pressed,
+            ]}
           >
-            <Text style={styles.btnGhostText}>{t('token.addCancel')}</Text>
+            <Text style={styles.cancelText}>{t('token.addCancel')}</Text>
           </Pressable>
         </View>
       </View>
@@ -168,7 +199,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
       accessibilityRole="button"
       accessibilityLabel={t('token.addA11y')}
       onPress={() => setEditing(true)}
-      style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.cell, styles.cellIdle, pressed && styles.pressed]}
     >
       <Text style={styles.plus}>＋</Text>
     </Pressable>
