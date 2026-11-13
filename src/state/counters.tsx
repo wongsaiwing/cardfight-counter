@@ -149,15 +149,10 @@ export function CountersProvider({ children }: { children: ReactNode }) {
   const { tokenPresets, activeTokenPresetId } = presetState;
 
   const maxEnergyRef = useRef(settings.maxEnergy);
-  const activePresetRef = useRef(activeTokenPresetId);
 
   useEffect(() => {
     maxEnergyRef.current = settings.maxEnergy;
   }, [settings.maxEnergy]);
-
-  useEffect(() => {
-    activePresetRef.current = activeTokenPresetId;
-  }, [activeTokenPresetId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -206,7 +201,11 @@ export function CountersProvider({ children }: { children: ReactNode }) {
   const mutateActiveTokens = useCallback((updater: (prev: Token[]) => Token[]) => {
     setPresetState((prev) => ({
       ...prev,
-      tokenPresets: updateActivePresetTokens(prev.tokenPresets, activePresetRef.current, updater),
+      tokenPresets: updateActivePresetTokens(
+        prev.tokenPresets,
+        prev.activeTokenPresetId,
+        updater,
+      ),
     }));
   }, []);
 

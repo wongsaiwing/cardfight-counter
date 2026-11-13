@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Text } from 'react-native';
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 
 import { CountersProvider, useCountersActions, useTokenPresets } from '../src/state/counters';
 
@@ -74,6 +74,59 @@ describe('CountersProvider preset actions', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('active-name').props.children).toBe('對戰 B');
+    });
+  });
+
+  test('切換組合同步更新後唔會改寫另一組 token', async () => {
+    function SwitchAddProbe() {
+      const { createTokenPresetByName, switchTokenPresetById, addTokenByName } = useCountersActions();
+      const { tokenPresets } = useTokenPresets();
+      const ran = useRef(0);
+
+      useEffect(() => {
+        if (ran.current > 0) {
+          return;
+        }
+        ran.current = 1;
+        createTokenPresetByName('對戰 B');
+      }, [createTokenPresetByName]);
+
+      const firstId = tokenPresets[0]?.id;
+      const secondId = tokenPresets[1]?.id;
+
+      const runSwitchAdd = () => {
+        if (!secondId || !firstId) {
+          return;
+        }
+        switchTokenPresetById(firstId);
+        addTokenByName('Token A');
+        switchTokenPresetById(secondId);
+        addTokenByName('Token B');
+      };
+
+      return (
+        <>
+          <Text testID="preset-count">{String(tokenPresets.length)}</Text>
+          <Text testID="p0-tokens">{String(tokenPresets[0]?.tokens.length ?? -1)}</Text>
+          <Text testID="p1-tokens">{String(tokenPresets[1]?.tokens.length ?? -1)}</Text>
+          <Text testID="run" onPress={runSwitchAdd} />
+        </>
+      );
+    }
+
+    const screen = await render(
+      <CountersProvider>
+        <SwitchAddProbe />
+      </CountersProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('preset-count').props.children).toBe('2'));
+    await act(() => {
+      screen.getByTestId('run').props.onPress();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('p0-tokens').props.children).toBe('1');
+      expect(screen.getByTestId('p1-tokens').props.children).toBe('1');
     });
   });
 });
