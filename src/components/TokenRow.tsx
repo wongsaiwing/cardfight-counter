@@ -578,8 +578,8 @@ function TokenRowComponent({
                 setEditingName(true);
               }}
               delayLongPress={450}
-              accessibilityRole="button"
-              accessibilityLabel={t('token.uploadImageA11y')}
+              accessibilityRole="none"
+              accessible={false}
             >
               {faceBody}
             </Pressable>
