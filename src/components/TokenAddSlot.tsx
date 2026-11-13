@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
-import { tokenCardFitFontSize, tokenCardStripHeight } from '../screens/token-grid';
+import { tokenCardFitFontSize, tokenCardInnerFaceHeight } from '../screens/token-grid';
 import { colors, radius } from '../theme';
 
 interface TokenAddSlotProps {
@@ -18,7 +18,10 @@ export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddS
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
 
-  const stripHeight = cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
+  const frame = StyleSheet.hairlineWidth * 2;
+  const faceBox = cardWidth > 0 ? tokenCardInnerFaceHeight(cardWidth, frame) : 0;
+  const stripHeight =
+    cardHeight > 0 && faceBox > 0 ? Math.max(0, cardHeight - frame - faceBox) : s(32);
   const innerWidth = cardWidth > 0 ? cardWidth : s(59);
   const faceHeight = cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
   const inputFont = input(tokenCardFitFontSize(innerWidth, s(12), 10, faceHeight));

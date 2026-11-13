@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useUiScale } from '../layout/ui-scale';
@@ -10,16 +10,23 @@ export interface LeftTabItem {
   icon: string;
 }
 
+/** Controls drawn over the bottom quarter of one tab. */
+export interface LeftTabOverlay {
+  key: string;
+  content: ReactNode;
+}
+
 interface LeftTabBarProps {
   items: LeftTabItem[];
   activeKey: string;
   onChange: (key: string) => void;
+  tabOverlay?: LeftTabOverlay | null;
 }
 
 /**
  * 左欄上下各半。Counter／Token 字同圖示同一列，字喺嗰一列入面垂直置中。
  */
-export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
+export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: LeftTabBarProps) {
   const { s } = useUiScale();
   const line = s(22);
 
@@ -38,10 +45,28 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
           flexShrink: 0,
           flexBasis: 0,
           alignSelf: 'stretch',
+          minHeight: 0,
+          position: 'relative',
+          overflow: 'hidden',
+        },
+        halfFill: {
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
           justifyContent: 'center',
           alignItems: 'center',
-          minHeight: 0,
-          overflow: 'hidden',
+          zIndex: 1,
+        },
+        tabOverlay: {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '25%',
+          zIndex: 2,
+          flexDirection: 'column',
         },
         tabBlock: {
           alignSelf: 'stretch',
@@ -108,38 +133,47 @@ export function LeftTabBar({ items, activeKey, onChange }: LeftTabBarProps) {
       {items.map((item, index) => {
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
+        const overlay = tabOverlay?.key === item.key ? tabOverlay.content : null;
         return (
-          <Pressable
+          <View
             key={item.key}
             testID={`rail-tab-${item.key}`}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={item.label}
-            onPress={() => onChange(item.key)}
-            style={({ pressed }) => [
+            style={[
               styles.half,
               !isLast && styles.halfDivider,
               isActive ? styles.halfActive : styles.halfIdle,
-              pressed && styles.pressed,
             ]}
           >
-            <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
-              <Text
-                testID={`rail-tab-icon-${item.key}`}
-                style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
-              >
-                {item.icon}
-              </Text>
-              <Text
-                testID={`rail-tab-label-${item.key}`}
-                style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {item.label}
-              </Text>
-            </View>
-          </Pressable>
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              accessibilityLabel={item.label}
+              onPress={() => onChange(item.key)}
+              style={({ pressed }) => [styles.halfFill, pressed && styles.pressed]}
+            >
+              <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
+                <Text
+                  testID={`rail-tab-icon-${item.key}`}
+                  style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
+                >
+                  {item.icon}
+                </Text>
+                <Text
+                  testID={`rail-tab-label-${item.key}`}
+                  style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {item.label}
+                </Text>
+              </View>
+            </Pressable>
+            {overlay ? (
+              <View testID={`rail-tab-overlay-${item.key}`} style={styles.tabOverlay}>
+                {overlay}
+              </View>
+            ) : null}
+          </View>
         );
       })}
     </View>

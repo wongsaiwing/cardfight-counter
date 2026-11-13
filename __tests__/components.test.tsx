@@ -126,4 +126,30 @@ describe('<TokenRow />', () => {
     expect(screen.queryByTestId('decrement-t1')).toBeNull();
     Object.defineProperty(Platform, 'OS', { configurable: true, value: priorOs });
   });
+
+  test('a picture hides the name and shows only the count', async () => {
+    const screen = await render(
+      <I18nProvider>
+        <UiScaleProvider>
+          <TokenRow
+            layout="grid"
+            cardHeight={200}
+            cardWidth={120}
+            token={{
+              ...token,
+              count: 3,
+              imageDataUrl: 'data:image/jpeg;base64,abc',
+            }}
+            onIncrement={jest.fn()}
+            onDecrement={jest.fn()}
+            onRename={jest.fn()}
+          />
+        </UiScaleProvider>
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByText('愚者')).toBeNull();
+    expect(screen.getByTestId('image-t1')).toBeTruthy();
+    expect(screen.getByTestId('count-t1')).toHaveTextContent('3');
+  });
 });
