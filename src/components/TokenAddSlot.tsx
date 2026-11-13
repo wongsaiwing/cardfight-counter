@@ -3,17 +3,29 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
-import { colors, radius, spacing } from '../theme';
+import { tokenCardFitFontSize, tokenCardStripHeight } from '../screens/token-grid';
+import { colors, radius } from '../theme';
 
 interface TokenAddSlotProps {
   onAdd: (name: string) => void;
+  cardHeight?: number;
+  cardWidth?: number;
 }
 
-export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
+export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddSlotProps) {
   const { t } = useI18n();
-  const { s, touch, input } = useUiScale();
+  const { s, input } = useUiScale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+
+  const stripHeight = cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
+  const innerWidth = cardWidth > 0 ? cardWidth : s(59);
+  const faceHeight = cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
+  const inputFont = input(
+    Math.max(16, tokenCardFitFontSize(innerWidth, s(12), 10, faceHeight)),
+  );
+  const addFont = tokenCardFitFontSize(innerWidth / 2, s(11), 3, stripHeight);
+  const cancelFont = tokenCardFitFontSize(innerWidth / 2, s(11), 6, stripHeight);
 
   const styles = useMemo(
     () =>
@@ -21,21 +33,22 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
         cell: {
           width: '100%',
           height: '100%',
+          flexDirection: 'column',
           borderRadius: s(radius.md),
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
           borderStyle: 'dashed',
           backgroundColor: colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.sm),
+          alignItems: 'stretch',
+          justifyContent: 'flex-start',
           overflow: 'hidden',
         },
         cellEditing: {
-          alignItems: 'stretch',
-          justifyContent: 'flex-start',
           borderStyle: 'solid',
+        },
+        cellIdle: {
+          alignItems: 'center',
+          justifyContent: 'center',
         },
         plus: {
           color: colors.textDim,
@@ -43,53 +56,68 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           fontWeight: '300',
           lineHeight: s(36),
         },
-        editRow: {
+        nameBody: {
           flex: 1,
-          alignSelf: 'stretch',
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          gap: s(spacing.xs),
+          minHeight: 0,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: 2,
+          width: '100%',
         },
         input: {
+          width: '100%',
+          minWidth: 0,
+          color: colors.text,
+          fontSize: inputFont,
+          lineHeight: Math.round(inputFont * 1.2),
+          fontWeight: '600',
+          textAlign: 'center',
+          backgroundColor: 'transparent',
+          paddingHorizontal: 2,
+          paddingVertical: 0,
+        },
+        actionRow: {
+          height: stripHeight,
+          flexGrow: 0,
+          flexShrink: 0,
+          flexDirection: 'row',
+          alignSelf: 'stretch',
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: colors.border,
+          backgroundColor: colors.surfaceAlt,
+        },
+        halfBtn: {
           flex: 1,
           minWidth: 0,
-          alignSelf: 'stretch',
-          color: colors.text,
-          fontSize: input(16),
-          fontWeight: '600',
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          borderRadius: s(radius.sm),
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.sm),
-        },
-        btn: {
-          alignSelf: 'stretch',
-          paddingHorizontal: s(spacing.sm),
-          borderRadius: s(radius.sm),
           alignItems: 'center',
           justifyContent: 'center',
+          paddingHorizontal: 2,
+          overflow: 'hidden',
         },
-        btnPrimary: {
+        halfBtnLeft: {
+          borderBottomLeftRadius: s(radius.md),
           backgroundColor: colors.accent,
-          minWidth: s(52),
         },
-        btnGhost: {
+        halfBtnRight: {
+          borderBottomRightRadius: s(radius.md),
           backgroundColor: colors.surfaceAlt,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          minWidth: s(52),
         },
-        btnPrimaryText: {
+        vDivider: {
+          width: StyleSheet.hairlineWidth,
+          backgroundColor: colors.border,
+          alignSelf: 'stretch',
+        },
+        addText: {
           color: colors.bg,
           fontWeight: '800',
-          fontSize: s(14),
+          fontSize: addFont,
+          textAlign: 'center',
         },
-        btnGhostText: {
+        cancelText: {
           color: colors.text,
           fontWeight: '700',
-          fontSize: s(14),
+          fontSize: cancelFont,
+          textAlign: 'center',
         },
         disabled: {
           opacity: 0.4,
@@ -98,7 +126,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
           opacity: 0.65,
         },
       }),
-    [input, s, touch],
+    [addFont, cancelFont, inputFont, s, stripHeight],
   );
 
   const reset = () => {
@@ -120,7 +148,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
   if (editing) {
     return (
       <View style={[styles.cell, styles.cellEditing]}>
-        <View style={styles.editRow}>
+        <View style={styles.nameBody}>
           <TextInput
             testID="token-name-input"
             style={styles.input}
@@ -133,6 +161,8 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
             onSubmitEditing={commit}
             maxLength={40}
           />
+        </View>
+        <View style={styles.actionRow}>
           <Pressable
             testID="submit-token"
             accessibilityRole="button"
@@ -140,22 +170,41 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
             disabled={!canSubmit}
             onPress={commit}
             style={({ pressed }) => [
-              styles.btn,
-              styles.btnPrimary,
+              styles.halfBtn,
+              styles.halfBtnLeft,
               !canSubmit && styles.disabled,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.btnPrimaryText}>{t('token.addSubmit')}</Text>
+            <Text
+              style={styles.addText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.35}
+            >
+              {t('token.addSubmit')}
+            </Text>
           </Pressable>
+          <View style={styles.vDivider} />
           <Pressable
             testID="cancel-token-add"
             accessibilityRole="button"
             accessibilityLabel={t('token.addCancelA11y')}
             onPress={reset}
-            style={({ pressed }) => [styles.btn, styles.btnGhost, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.halfBtn,
+              styles.halfBtnRight,
+              pressed && styles.pressed,
+            ]}
           >
-            <Text style={styles.btnGhostText}>{t('token.addCancel')}</Text>
+            <Text
+              style={styles.cancelText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.35}
+            >
+              {t('token.addCancel')}
+            </Text>
           </Pressable>
         </View>
       </View>
@@ -168,7 +217,7 @@ export function TokenAddSlot({ onAdd }: TokenAddSlotProps) {
       accessibilityRole="button"
       accessibilityLabel={t('token.addA11y')}
       onPress={() => setEditing(true)}
-      style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.cell, styles.cellIdle, pressed && styles.pressed]}
     >
       <Text style={styles.plus}>＋</Text>
     </Pressable>
