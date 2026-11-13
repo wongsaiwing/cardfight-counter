@@ -146,13 +146,6 @@ export function TokensPanel() {
           alignItems: 'center',
           gap: s(spacing.sm),
         },
-        pageTitle: {
-          color: colors.textDim,
-          fontSize: s(14),
-          fontWeight: '800',
-          letterSpacing: s(6),
-          flexShrink: 0,
-        },
         presetChip: {
           flexDirection: 'row',
           alignItems: 'center',
@@ -278,9 +271,6 @@ export function TokensPanel() {
     <View style={styles.safe}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Text style={styles.pageTitle} numberOfLines={1}>
-            {t('tab.tokens')}
-          </Text>
           <Pressable
             testID="token-preset-chip"
             accessibilityRole="button"
