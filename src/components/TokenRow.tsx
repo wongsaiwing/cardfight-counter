@@ -358,6 +358,9 @@ function TokenRowComponent({
     setImagePanelOpen(false);
   }, [hasImage, onClearImage, token.id]);
 
+  const openImageTools =
+    canManageImages && !imagePanelOpen && !editingName;
+
   const nameBlock = editingName ? (
     <TextInput
       testID={`rename-${token.id}`}
@@ -371,24 +374,7 @@ function TokenRowComponent({
       maxLength={40}
     />
   ) : isGrid && !hasImage ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={
-        canManageImages
-          ? t('token.uploadImageA11y')
-          : t('tokenRow.actionsA11y', { name: token.name })
-      }
-      onLongPress={
-        canManageImages
-          ? () => {
-              setDraft(token.name);
-              setEditingName(true);
-            }
-          : showGridActions
-      }
-      delayLongPress={400}
-      style={({ pressed }) => [styles.facePressable, pressed && styles.pressed]}
-    >
+    openImageTools ? (
       <Text
         style={styles.name}
         numberOfLines={3}
@@ -397,22 +383,34 @@ function TokenRowComponent({
       >
         {token.name}
       </Text>
-    </Pressable>
+    ) : (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
+        onLongPress={showGridActions}
+        delayLongPress={400}
+        style={({ pressed }) => [styles.facePressable, pressed && styles.pressed]}
+      >
+        <Text
+          style={styles.name}
+          numberOfLines={3}
+          adjustsFontSizeToFit
+          minimumFontScale={0.55}
+        >
+          {token.name}
+        </Text>
+      </Pressable>
+    )
   ) : isGrid && hasImage ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
-      onLongPress={
-        canManageImages
-          ? () => {
-              setDraft(token.name);
-              setEditingName(true);
-            }
-          : showGridActions
-      }
-      delayLongPress={400}
-      style={({ pressed }) => [styles.facePressableFull, pressed && styles.pressed]}
-    />
+    openImageTools ? null : (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('tokenRow.actionsA11y', { name: token.name })}
+        onLongPress={showGridActions}
+        delayLongPress={400}
+        style={({ pressed }) => [styles.facePressableFull, pressed && styles.pressed]}
+      />
+    )
   ) : (
     <Pressable
       accessibilityRole="button"
@@ -565,9 +563,6 @@ function TokenRowComponent({
       {imagePanel}
     </>
   );
-
-  const openImageTools =
-    canManageImages && !imagePanelVisible && !editingName;
 
   return (
     <View style={styles.row}>
