@@ -33,6 +33,14 @@ textarea,
   -webkit-touch-callout: default;
 }
 
+/* Token edit face: obvious free-text field on web */
+.cfc-token-edit-name-input {
+  cursor: text;
+  caret-color: #ffffff;
+  box-shadow: inset 0 0 0 1px #5a5a5a;
+  border: none !important;
+}
+
 * {
   scrollbar-width: none;
   -ms-overflow-style: none;

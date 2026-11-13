@@ -149,11 +149,10 @@ function TokenRowComponent({
           backgroundColor: colors.surface,
           alignItems: 'stretch',
           justifyContent: 'center',
+          paddingHorizontal: 0,
         },
         editToolUpload: {
           backgroundColor: colors.accent,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: colors.border,
         },
         editToolDeleteImage: {
           backgroundColor: colors.surfaceAlt,
@@ -215,11 +214,16 @@ function TokenRowComponent({
           flex: 1,
           alignSelf: 'stretch',
           height: '100%',
-          backgroundColor: colors.surfaceAlt,
+          width: '100%',
+          backgroundColor: colors.bg,
           textAlignVertical: 'center',
           borderRadius: 0,
-          borderWidth: 0,
-          paddingHorizontal: 2,
+          borderColor: colors.border,
+          borderLeftWidth: 0,
+          borderRightWidth: 0,
+          borderTopWidth: 0,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          paddingHorizontal: s(spacing.xs),
           margin: 0,
         },
         countOnCard: {
@@ -429,6 +433,9 @@ function TokenRowComponent({
           <TextInput
             testID={`rename-${token.id}`}
             style={[styles.nameInput, styles.gridEditNameInput]}
+            {...(Platform.OS === 'web'
+              ? { className: 'cfc-token-edit-name-input' as const }
+              : undefined)}
             value={draft}
             onChangeText={setDraft}
             returnKeyType="done"
@@ -436,6 +443,7 @@ function TokenRowComponent({
             onBlur={commitRename}
             maxLength={40}
             accessibilityLabel={t('preset.renameA11y', { name: token.name })}
+            placeholderTextColor={colors.textDim}
           />
         </View>
         <Pressable
