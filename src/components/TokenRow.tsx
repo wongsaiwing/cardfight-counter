@@ -103,6 +103,11 @@ function TokenRowComponent({
           position: 'relative',
           width: '100%',
         },
+        nameBodyEditTools: {
+          paddingHorizontal: 0,
+          justifyContent: 'flex-start',
+          alignItems: 'stretch',
+        },
         cardImage: {
           ...StyleSheet.absoluteFillObject,
           width: '100%',
@@ -127,6 +132,7 @@ function TokenRowComponent({
           width: '100%',
           flexDirection: 'column',
           minHeight: 0,
+          gap: 0,
         },
         editToolBtn: {
           flex: 1,
@@ -135,6 +141,8 @@ function TokenRowComponent({
           justifyContent: 'center',
           width: '100%',
           paddingHorizontal: 2,
+          paddingVertical: 0,
+          margin: 0,
           overflow: 'hidden',
         },
         editNameRow: {
@@ -144,9 +152,13 @@ function TokenRowComponent({
         },
         editToolUpload: {
           backgroundColor: colors.accent,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: colors.border,
         },
         editToolDeleteImage: {
           backgroundColor: colors.surfaceAlt,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: colors.border,
         },
         editToolUploadText: {
           color: colors.bg,
@@ -205,6 +217,10 @@ function TokenRowComponent({
           height: '100%',
           backgroundColor: colors.surfaceAlt,
           textAlignVertical: 'center',
+          borderRadius: 0,
+          borderWidth: 0,
+          paddingHorizontal: 2,
+          margin: 0,
         },
         countOnCard: {
           color: colors.text,
@@ -422,7 +438,6 @@ function TokenRowComponent({
             accessibilityLabel={t('preset.renameA11y', { name: token.name })}
           />
         </View>
-        <View style={styles.hDivider} />
         <Pressable
           testID={`upload-image-${token.id}`}
           accessibilityRole="button"
@@ -443,7 +458,6 @@ function TokenRowComponent({
             {t('token.uploadImage')}
           </Text>
         </Pressable>
-        <View style={styles.hDivider} />
         <Pressable
           testID={`delete-image-${token.id}`}
           accessibilityRole="button"
@@ -564,7 +578,9 @@ function TokenRowComponent({
     <View style={styles.row}>
       {isGrid ? (
         <>
-          <View style={styles.nameBody}>{gridFace}</View>
+          <View style={[styles.nameBody, canManageImages && styles.nameBodyEditTools]}>
+            {gridFace}
+          </View>
           {bottomStrip}
         </>
       ) : (
