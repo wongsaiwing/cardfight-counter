@@ -1,6 +1,7 @@
 import type { Token } from '../src/domain/tokens';
 import {
   buildTokenCards,
+  tokenCardFitFontSize,
   tokenCardStripHeight,
   tokenCardWidthForHeight,
 } from '../src/screens/token-grid';
@@ -14,6 +15,14 @@ describe('tokenCardWidthForHeight', () => {
     expect(tokenCardWidthForHeight(86)).toBe(59);
     expect(tokenCardWidthForHeight(172)).toBe(118);
     expect(tokenCardWidthForHeight(0)).toBe(0);
+  });
+});
+
+describe('tokenCardFitFontSize', () => {
+  test('caps oversized height-based fonts on narrow cells', () => {
+    const tallCardLabel = Math.round((318 * 13) / 86);
+    expect(tokenCardFitFontSize(114, tallCardLabel, 6, 28)).toBeLessThanOrEqual(17);
+    expect(tokenCardFitFontSize(222, 12, 10, 254)).toBeLessThanOrEqual(12);
   });
 });
 

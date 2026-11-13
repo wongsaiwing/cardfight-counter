@@ -348,6 +348,7 @@ export function TokensPanel() {
                       layout="grid"
                       editMode={editMode}
                       cardHeight={cardHeight > 0 ? cardHeight : undefined}
+                      cardWidth={cardWidth > 0 ? cardWidth : undefined}
                       token={cell}
                       onIncrement={incrementToken}
                       onDecrement={decrementToken}

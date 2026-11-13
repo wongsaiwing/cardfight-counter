@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
-import { tokenCardFaceFontSize, tokenCardStripHeight } from '../screens/token-grid';
+import { tokenCardFitFontSize, tokenCardStripHeight } from '../screens/token-grid';
 import { colors, radius } from '../theme';
 
 interface TokenAddSlotProps {
@@ -19,8 +19,11 @@ export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddS
   const [draft, setDraft] = useState('');
 
   const stripHeight = cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
-  const inputFont = cardWidth > 0 ? tokenCardFaceFontSize(cardHeight, 14) : s(14);
-  const stripFont = cardHeight > 0 ? tokenCardFaceFontSize(cardHeight, 13) : s(13);
+  const innerWidth = cardWidth > 0 ? cardWidth : s(59);
+  const faceHeight = cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
+  const inputFont = tokenCardFitFontSize(innerWidth, s(12), 10, faceHeight);
+  const addFont = tokenCardFitFontSize(innerWidth / 2, s(11), 3, stripHeight);
+  const cancelFont = tokenCardFitFontSize(innerWidth / 2, s(11), 6, stripHeight);
 
   const styles = useMemo(
     () =>
@@ -105,13 +108,13 @@ export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddS
         addText: {
           color: colors.bg,
           fontWeight: '800',
-          fontSize: stripFont,
+          fontSize: addFont,
           textAlign: 'center',
         },
         cancelText: {
           color: colors.text,
           fontWeight: '700',
-          fontSize: stripFont,
+          fontSize: cancelFont,
           textAlign: 'center',
         },
         disabled: {
@@ -121,7 +124,7 @@ export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddS
           opacity: 0.65,
         },
       }),
-    [inputFont, s, stripFont, stripHeight],
+    [addFont, cancelFont, inputFont, s, stripHeight],
   );
 
   const reset = () => {
@@ -175,7 +178,7 @@ export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddS
               style={styles.addText}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.55}
+              minimumFontScale={0.35}
             >
               {t('token.addSubmit')}
             </Text>
@@ -196,7 +199,7 @@ export function TokenAddSlot({ onAdd, cardHeight = 0, cardWidth = 0 }: TokenAddS
               style={styles.cancelText}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.55}
+              minimumFontScale={0.35}
             >
               {t('token.addCancel')}
             </Text>

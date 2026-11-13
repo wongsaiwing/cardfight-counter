@@ -15,7 +15,7 @@ import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
 import {
   TOKEN_CARD_HEIGHT,
-  tokenCardFaceFontSize,
+  tokenCardFitFontSize,
   tokenCardStripHeight,
 } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
@@ -35,6 +35,8 @@ interface TokenRowProps {
   layout?: 'full' | 'grid';
   /** 量度到嘅卡片高度（pt），用嚟縮放字。 */
   cardHeight?: number;
+  /** 量度到嘅卡片闊度（pt），用嚟 fit 標籤字。 */
+  cardWidth?: number;
   /** Edit mode: bottom strip becomes Delete instead of +/−. */
   editMode?: boolean;
 }
@@ -49,6 +51,7 @@ function TokenRowComponent({
   onClearImage,
   layout = 'full',
   cardHeight,
+  cardWidth,
   editMode = false,
 }: TokenRowProps) {
   const { t } = useI18n();
@@ -61,8 +64,15 @@ function TokenRowComponent({
   const canManageImages = isGrid && editMode && Platform.OS === 'web';
   const stripHeight =
     isGrid && cardHeight && cardHeight > 0 ? tokenCardStripHeight(cardHeight) : s(32);
-  const stripLabelFont =
-    cardHeight && cardHeight > 0 ? tokenCardFaceFontSize(cardHeight, 13) : s(13);
+  const innerWidth = cardWidth && cardWidth > 0 ? cardWidth : s(59);
+  const faceHeight =
+    cardHeight && cardHeight > 0 ? Math.max(0, cardHeight - stripHeight) : 0;
+  const editRowHeight = faceHeight > 0 ? faceHeight / 3 : s(24);
+  const renameLabelFont = tokenCardFitFontSize(innerWidth, s(11), 6, editRowHeight);
+  const uploadLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
+  const deleteImageLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
+  const stripDeleteFont = tokenCardFitFontSize(innerWidth, s(11), 6, stripHeight);
+  const renameInputFont = tokenCardFitFontSize(innerWidth, s(12), 16, faceHeight);
 
   const styles = useMemo(
     () =>
@@ -140,19 +150,22 @@ function TokenRowComponent({
         editToolRenameText: {
           color: colors.text,
           fontWeight: '700',
-          fontSize: stripLabelFont,
+          fontSize: renameLabelFont,
+          lineHeight: Math.round(renameLabelFont * 1.15),
           textAlign: 'center',
         },
         editToolUploadText: {
           color: colors.bg,
           fontWeight: '800',
-          fontSize: stripLabelFont,
+          fontSize: uploadLabelFont,
+          lineHeight: Math.round(uploadLabelFont * 1.12),
           textAlign: 'center',
         },
         editToolDeleteImageText: {
           color: colors.text,
           fontWeight: '700',
-          fontSize: stripLabelFont,
+          fontSize: deleteImageLabelFont,
+          lineHeight: Math.round(deleteImageLabelFont * 1.12),
           textAlign: 'center',
         },
         editToolDeleteImageTextDisabled: {
@@ -187,7 +200,7 @@ function TokenRowComponent({
         },
         nameInput: {
           color: colors.text,
-          fontSize: s(isGrid ? 14 : 18),
+          fontSize: isGrid ? renameInputFont : s(18),
           fontWeight: '600',
           textAlign: isGrid ? 'center' : 'left',
           backgroundColor: colors.surfaceAlt,
@@ -247,7 +260,7 @@ function TokenRowComponent({
         deleteText: {
           color: '#ff6b6b',
           fontWeight: '800',
-          fontSize: stripLabelFont,
+          fontSize: stripDeleteFont,
           textAlign: 'center',
         },
         vDivider: {
@@ -302,7 +315,20 @@ function TokenRowComponent({
           zIndex: 1,
         },
       }),
-    [cardHeight, editingName, hasImage, isGrid, s, stripHeight, stripLabelFont, touch],
+    [
+      cardHeight,
+      deleteImageLabelFont,
+      editingName,
+      hasImage,
+      isGrid,
+      renameInputFont,
+      renameLabelFont,
+      s,
+      stripDeleteFont,
+      stripHeight,
+      touch,
+      uploadLabelFont,
+    ],
   );
 
   const countStyle = styles.countOnCard;
@@ -418,7 +444,7 @@ function TokenRowComponent({
             style={styles.editToolRenameText}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.55}
+            minimumFontScale={0.35}
           >
             {t('preset.rename')}
           </Text>
@@ -437,9 +463,9 @@ function TokenRowComponent({
         >
           <Text
             style={styles.editToolUploadText}
-            numberOfLines={1}
+            numberOfLines={2}
             adjustsFontSizeToFit
-            minimumFontScale={0.55}
+            minimumFontScale={0.35}
           >
             {t('token.uploadImage')}
           </Text>
@@ -462,9 +488,9 @@ function TokenRowComponent({
               styles.editToolDeleteImageText,
               !hasImage && styles.editToolDeleteImageTextDisabled,
             ]}
-            numberOfLines={1}
+            numberOfLines={2}
             adjustsFontSizeToFit
-            minimumFontScale={0.55}
+            minimumFontScale={0.35}
           >
             {t('token.deleteImage')}
           </Text>
@@ -519,7 +545,14 @@ function TokenRowComponent({
           onPress={() => onRemove(token.id)}
           style={({ pressed }) => [styles.deleteBtn, pressed && styles.pressed]}
         >
-          <Text style={styles.deleteText}>{t('preset.delete')}</Text>
+          <Text
+            style={styles.deleteText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.35}
+          >
+            {t('preset.delete')}
+          </Text>
         </Pressable>
       </View>
     ) : isGrid ? (
@@ -625,6 +658,7 @@ function tokenRowPropsEqual(prev: TokenRowProps, next: TokenRowProps): boolean {
     prev.onClearImage === next.onClearImage &&
     prev.layout === next.layout &&
     prev.cardHeight === next.cardHeight &&
+    prev.cardWidth === next.cardWidth &&
     prev.editMode === next.editMode
   );
 }
