@@ -169,9 +169,9 @@ export function TokensPanel() {
           minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
           gap: s(spacing.sm),
-          paddingLeft: gutter.textLeading,
+          paddingLeft: 0,
           paddingRight: gutter.headerActionsReserve,
         },
         presetWrap: {
@@ -304,7 +304,12 @@ export function TokensPanel() {
   }, [addTokenByName, hydrated, t, tokens.length]);
 
   const toggleEditMode = () => {
-    setEditMode((on) => !on);
+    setEditMode((on) => {
+      if (on) {
+        setPresetMenuOpen(false);
+      }
+      return !on;
+    });
   };
 
   return (
@@ -312,32 +317,34 @@ export function TokensPanel() {
       <View style={styles.inset}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <View style={styles.presetWrap}>
-            <Pressable
-              testID="token-preset-chip"
-              accessibilityRole="button"
-              accessibilityLabel={t('token.presetChipA11y', {
-              name: activePreset ? displayPresetName(activePreset.name, t) : '',
-            })}
-              accessibilityState={{ expanded: presetMenuOpen }}
-              onPress={() => setPresetMenuOpen((open) => !open)}
-              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
-            >
-              <Text style={styles.presetName} numberOfLines={1}>
-                {activePreset ? displayPresetName(activePreset.name, t) : '—'}
-              </Text>
-              <Text style={styles.presetCaret}>▼</Text>
-            </Pressable>
-            {presetMenuOpen ? (
-              <TokenPresetMenu
-                presets={tokenPresets}
-                activePresetId={activeTokenPresetId}
-                onClose={() => setPresetMenuOpen(false)}
-                onSelect={switchTokenPresetById}
-                onCreatePreset={createTokenPresetByName}
-              />
-            ) : null}
-          </View>
+          {editMode ? (
+            <View style={styles.presetWrap}>
+              <Pressable
+                testID="token-preset-chip"
+                accessibilityRole="button"
+                accessibilityLabel={t('token.presetChipA11y', {
+                  name: activePreset ? displayPresetName(activePreset.name, t) : '',
+                })}
+                accessibilityState={{ expanded: presetMenuOpen }}
+                onPress={() => setPresetMenuOpen((open) => !open)}
+                style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
+              >
+                <Text style={styles.presetName} numberOfLines={1}>
+                  {activePreset ? displayPresetName(activePreset.name, t) : '—'}
+                </Text>
+                <Text style={styles.presetCaret}>▼</Text>
+              </Pressable>
+              {presetMenuOpen ? (
+                <TokenPresetMenu
+                  presets={tokenPresets}
+                  activePresetId={activeTokenPresetId}
+                  onClose={() => setPresetMenuOpen(false)}
+                  onSelect={switchTokenPresetById}
+                  onCreatePreset={createTokenPresetByName}
+                />
+              ) : null}
+            </View>
+          ) : null}
         </View>
         <View style={styles.headerActions}>
           <CounterButton
