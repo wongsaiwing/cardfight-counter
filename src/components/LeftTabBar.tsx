@@ -66,8 +66,7 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
           bottom: 0,
           height: '25%',
           zIndex: 2,
-          justifyContent: 'flex-end',
-          alignItems: 'flex-start',
+          flexDirection: 'column',
         },
         tabBlock: {
           alignSelf: 'stretch',

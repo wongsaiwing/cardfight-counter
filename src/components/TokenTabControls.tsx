@@ -79,9 +79,11 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
     () =>
       StyleSheet.create({
         row: {
+          flex: 1,
+          alignSelf: 'stretch',
+          width: '100%',
           flexDirection: 'row',
-          alignItems: 'center',
-          alignSelf: 'flex-start',
+          alignItems: 'stretch',
           gap: s(spacing.xs),
           paddingTop: s(spacing.xs),
           paddingBottom: s(spacing.xs),
@@ -89,10 +91,11 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           paddingRight: s(spacing.xs),
         },
         button: {
-          width: s(44),
-          height: s(34),
-          minWidth: s(44),
+          flex: 1,
+          flexBasis: 0,
+          minWidth: 0,
           minHeight: 0,
+          height: '100%',
           paddingVertical: 0,
           paddingHorizontal: 0,
           borderRadius: s(radius.sm),
