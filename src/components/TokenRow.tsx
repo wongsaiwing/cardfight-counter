@@ -58,8 +58,14 @@ function TokenRowComponent({
   const { s, touch } = useUiScale();
   const [editingName, setEditingName] = useState(false);
   const [draft, setDraft] = useState(token.name);
-
+  const [nameBaseline, setNameBaseline] = useState(token.name);
   const isGrid = layout === 'grid';
+
+  if (nameBaseline !== token.name) {
+    setNameBaseline(token.name);
+    setDraft(token.name);
+  }
+
   const hasImage = Boolean(token.imageDataUrl);
   const canManageImages = isGrid && editMode && Platform.OS === 'web';
   const stripHeight =
@@ -219,11 +225,11 @@ function TokenRowComponent({
           fontSize: renameInputFont,
           fontWeight: '600',
           textAlign: 'left',
-          backgroundColor: colors.bg,
+          backgroundColor: colors.surfaceAlt,
           textAlignVertical: 'center',
           borderRadius: 0,
           borderWidth: 1,
-          borderColor: '#b0b0b0',
+          borderColor: '#c8c8c8',
           paddingHorizontal: s(spacing.sm),
           margin: 0,
         },
@@ -434,9 +440,6 @@ function TokenRowComponent({
           <TextInput
             testID={`rename-${token.id}`}
             style={styles.gridEditNameInput}
-            {...(Platform.OS === 'web'
-              ? { className: 'cfc-token-edit-name-input' as const }
-              : undefined)}
             value={draft}
             onChangeText={setDraft}
             returnKeyType="done"
