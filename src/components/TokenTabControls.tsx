@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '../i18n';
+import { displayPresetName } from '../i18n/preset-display-name';
 import { useUiScale } from '../layout/ui-scale';
-import { useCountersActions, useTokens } from '../state/counters';
+import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 import { CounterButton } from './CounterButton';
 import { TokenEditIcon } from './TokenEditIcon';
+import { TokenPresetMenu } from './TokenPresetMenu';
 import { toolbarGlyph } from './toolbar-glyphs';
 
 /** Second tap must land inside this window or the armed reset expires. */
@@ -21,23 +23,40 @@ export const TOKEN_RESET_ICON_COLOR = '#FFFFFF';
 interface TokenTabControlsProps {
   editMode: boolean;
   onToggleEdit: () => void;
+  presetMenuOpen: boolean;
+  onTogglePresetMenu: () => void;
+  onClosePresetMenu: () => void;
+  /** Height of the chip block sitting above the buttons, so the tab label can clear it. */
+  onChipBlockHeight?: (height: number) => void;
 }
 
 /**
  * Reset and edit, drawn over the bottom quarter of the Token tab.
- * Reset arms on the first tap and zeroes counts only on a second tap
- * inside {@link TOKEN_RESET_ARM_WINDOW_MS}. Any other tap is ignored.
+ * Outside edit mode, reset arms on the first tap and zeroes counts only on a
+ * second tap inside {@link TOKEN_RESET_ARM_WINDOW_MS}. In edit mode that
+ * button is Cancel: one tap leaves edit mode and does not change counts.
+ * The preset chip sits directly above the pair, and only while editing.
  */
-export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsProps) {
+export function TokenTabControls({
+  editMode,
+  onToggleEdit,
+  presetMenuOpen,
+  onTogglePresetMenu,
+  onClosePresetMenu,
+  onChipBlockHeight,
+}: TokenTabControlsProps) {
   const tokens = useTokens();
-  const { resetTokenCounts } = useCountersActions();
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
+  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+  const { resetTokenCounts, createTokenPresetByName, switchTokenPresetById } = useCountersActions();
   const { t } = useI18n();
-  const { s } = useUiScale();
+  const { s, touch } = useUiScale();
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
+  const showPresetMenu = editMode && presetMenuOpen;
 
   const disarm = useCallback(() => {
     if (timerRef.current !== null) {
@@ -58,6 +77,10 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
   }, []);
 
   const onResetPress = useCallback(() => {
+    if (editMode) {
+      onToggleEdit();
+      return;
+    }
     if (armedRef.current) {
       disarm();
       resetTokenCounts();
@@ -73,7 +96,7 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
       armedRef.current = false;
       setArmed(false);
     }, TOKEN_RESET_ARM_WINDOW_MS);
-  }, [countsAllZero, disarm, resetTokenCounts]);
+  }, [countsAllZero, disarm, editMode, onToggleEdit, resetTokenCounts]);
 
   const styles = useMemo(
     () =>
@@ -89,6 +112,45 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           paddingBottom: s(spacing.xs),
           paddingLeft: s(spacing.xs),
           paddingRight: s(spacing.xs),
+        },
+        chipAnchor: {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: '100%',
+          zIndex: 6,
+          alignItems: 'center',
+          paddingBottom: s(4),
+          paddingHorizontal: s(spacing.xs),
+        },
+        chipWrap: {
+          position: 'relative',
+          maxWidth: '100%',
+          zIndex: 6,
+        },
+        presetChip: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: s(4),
+          backgroundColor: colors.surfaceAlt,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.md),
+          paddingHorizontal: s(spacing.sm),
+          paddingVertical: s(spacing.xs),
+          minHeight: touch(36),
+          maxWidth: '100%',
+        },
+        presetName: {
+          color: colors.text,
+          fontSize: s(14),
+          fontWeight: '700',
+          flexShrink: 1,
+        },
+        presetCaret: {
+          color: colors.textDim,
+          fontSize: s(10),
         },
         button: {
           flex: 1,
@@ -112,24 +174,84 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           fontWeight: '700',
           lineHeight: s(20),
         },
+        cancelLabel: {
+          color: colors.text,
+          fontSize: s(13),
+          fontWeight: '800',
+          lineHeight: s(16),
+          textAlign: 'center',
+        },
         armed: {
           opacity: 1,
           backgroundColor: TOKEN_RESET_ARMED_COLOR,
           borderColor: TOKEN_RESET_ARMED_COLOR,
         },
+        pressed: {
+          opacity: 0.65,
+        },
       }),
-    [s],
+    [s, touch],
   );
+
+  const presetLabel = activePreset ? displayPresetName(activePreset.name, t) : '—';
 
   return (
     <View testID="token-tab-controls" style={styles.row}>
+      {editMode ? (
+        <View
+          testID="token-preset-anchor"
+          style={styles.chipAnchor}
+          onLayout={(event) => {
+            onChipBlockHeight?.(Math.round(event.nativeEvent.layout.height));
+          }}
+        >
+          <View style={styles.chipWrap}>
+            <Pressable
+              testID="token-preset-chip"
+              accessibilityRole="button"
+              accessibilityLabel={t('token.presetChipA11y', { name: presetLabel })}
+              accessibilityState={{ expanded: showPresetMenu }}
+              onPress={onTogglePresetMenu}
+              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
+            >
+              <Text style={styles.presetName} numberOfLines={1}>
+                {presetLabel}
+              </Text>
+              <Text style={styles.presetCaret}>▼</Text>
+            </Pressable>
+            {showPresetMenu ? (
+              <TokenPresetMenu
+                anchor="above"
+                presets={tokenPresets}
+                activePresetId={activeTokenPresetId}
+                onClose={onClosePresetMenu}
+                onSelect={switchTokenPresetById}
+                onCreatePreset={createTokenPresetByName}
+              />
+            ) : null}
+          </View>
+        </View>
+      ) : null}
       <CounterButton
-        icon={<Text style={styles.resetGlyph}>{toolbarGlyph.reset}</Text>}
+        icon={
+          editMode ? (
+            <Text
+              style={styles.cancelLabel}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
+            >
+              {t('common.cancel')}
+            </Text>
+          ) : (
+            <Text style={styles.resetGlyph}>{toolbarGlyph.reset}</Text>
+          )
+        }
         variant="secondary"
         testID="token-reset"
-        accessibilityLabel={t('token.resetA11y')}
+        accessibilityLabel={editMode ? t('common.cancel') : t('token.resetA11y')}
         onPress={onResetPress}
-        style={[styles.button, styles.resetFace, armed && styles.armed]}
+        style={[styles.button, styles.resetFace, armed && !editMode && styles.armed]}
         compact
       />
       <CounterButton

@@ -12,6 +12,8 @@ interface TokenPresetMenuProps {
   onClose: () => void;
   onSelect: (id: string) => void;
   onCreatePreset: (name: string) => void;
+  /** `above` opens up from a chip sitting at the bottom of the token tab. */
+  anchor?: 'below' | 'above';
 }
 
 /** Profile list anchored under the token-screen chip. Not a centered modal. */
@@ -21,6 +23,7 @@ export function TokenPresetMenu({
   onClose,
   onSelect,
   onCreatePreset,
+  anchor = 'below',
 }: TokenPresetMenuProps) {
   const { t } = useI18n();
   const { s, touch, input } = useUiScale();
@@ -31,9 +34,10 @@ export function TokenPresetMenu({
       StyleSheet.create({
         menu: {
           position: 'absolute',
-          top: '100%',
           left: 0,
-          marginTop: s(4),
+          ...(anchor === 'above'
+            ? { bottom: '100%' as const, marginBottom: s(4) }
+            : { top: '100%' as const, marginTop: s(4) }),
           width: s(240),
           maxWidth: s(280),
           backgroundColor: colors.surface,
@@ -116,7 +120,7 @@ export function TokenPresetMenu({
         disabled: { opacity: 0.4 },
         pressed: { opacity: 0.65 },
       }),
-    [input, s, touch],
+    [anchor, input, s, touch],
   );
 
   const pick = (id: string) => {

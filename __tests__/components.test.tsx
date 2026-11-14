@@ -118,7 +118,10 @@ describe('<TokenRow />', () => {
     );
 
     screen.getByTestId('edit-tools-t1');
-    expect(screen.getByTestId('rename-t1').props.value).toBe('愚者');
+    const rename = screen.getByTestId('rename-t1');
+    expect(rename.props.value).toBe('愚者');
+    expect(rename.props.maxLength).toBe(40);
+    expect(StyleSheet.flatten(rename.props.style).textAlign).toBe('center');
     screen.getByText('Upload image');
     screen.getByText('Delete image');
     screen.getByText('Delete');

@@ -21,12 +21,23 @@ interface LeftTabBarProps {
   activeKey: string;
   onChange: (key: string) => void;
   tabOverlay?: LeftTabOverlay | null;
+  /** Pulls the tab label up so it clears a control sitting above the overlay. */
+  labelBottomInset?: number;
+  /** Lets the overlay half paint past its box (preset menu). */
+  releaseOverflow?: boolean;
 }
 
 /**
  * 左欄上下各半。Counter／Token 字同圖示同一列，字喺嗰一列入面垂直置中。
  */
-export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: LeftTabBarProps) {
+export function LeftTabBar({
+  items,
+  activeKey,
+  onChange,
+  tabOverlay = null,
+  labelBottomInset = 0,
+  releaseOverflow = false,
+}: LeftTabBarProps) {
   const { s } = useUiScale();
   const line = s(22);
 
@@ -81,6 +92,10 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: colors.border,
+        },
+        halfOverflowVisible: {
+          overflow: 'visible',
+          zIndex: 3,
         },
         halfIdle: {
           backgroundColor: colors.surfaceAlt,
@@ -142,6 +157,7 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
               styles.half,
               !isLast && styles.halfDivider,
               isActive ? styles.halfActive : styles.halfIdle,
+              overlay && releaseOverflow ? styles.halfOverflowVisible : null,
             ]}
           >
             <Pressable
@@ -149,7 +165,11 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={item.label}
               onPress={() => onChange(item.key)}
-              style={({ pressed }) => [styles.halfFill, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.halfFill,
+                overlay && labelBottomInset > 0 ? { bottom: labelBottomInset } : null,
+                pressed && styles.pressed,
+              ]}
             >
               <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
                 <Text

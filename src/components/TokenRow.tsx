@@ -17,6 +17,7 @@ import {
   TOKEN_CARD_HEIGHT,
   tokenCardFitFontSize,
   tokenCardInnerFaceHeight,
+  tokenNameFieldFontSize,
 } from '../screens/token-grid';
 import { colors, radius, spacing } from '../theme';
 import { pickTokenImageWeb } from '../utils/pick-token-image';
@@ -89,7 +90,11 @@ function TokenRowComponent({
   const uploadLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const deleteImageLabelFont = tokenCardFitFontSize(innerWidth, s(10), 12, editRowHeight);
   const stripDeleteFont = tokenCardFitFontSize(innerWidth, s(11), 6, stripHeight);
-  const renameInputFont = tokenCardFitFontSize(innerWidth, s(12), 16, editRowHeight);
+  const renameChrome = 6;
+  const renameFitWidth = Math.max(0, innerWidth - renameChrome);
+  const renameChars = Math.max(draft.length, 1);
+  const renameInputFont = tokenNameFieldFontSize(renameFitWidth, s(16), renameChars, editRowHeight);
+  const renameLineHeight = Math.round(renameInputFont * 1.15);
 
   const styles = useMemo(
     () =>
@@ -213,7 +218,7 @@ function TokenRowComponent({
           color: colors.text,
           fontSize: isGrid ? input(renameInputFont) : input(18),
           fontWeight: '600',
-          textAlign: isGrid ? 'center' : 'left',
+          textAlign: 'center',
           backgroundColor: colors.surfaceAlt,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: colors.border,
@@ -230,14 +235,15 @@ function TokenRowComponent({
           width: '100%',
           color: colors.text,
           fontSize: renameInputFont,
+          lineHeight: renameLineHeight,
           fontWeight: '600',
-          textAlign: 'left',
+          textAlign: 'center',
           backgroundColor: colors.surfaceAlt,
           textAlignVertical: 'center',
           borderRadius: 0,
           borderWidth: 1,
           borderColor: '#c8c8c8',
-          paddingHorizontal: s(spacing.sm),
+          paddingHorizontal: 2,
           margin: 0,
         },
         countOnCard: {
@@ -353,6 +359,7 @@ function TokenRowComponent({
       input,
       isGrid,
       renameInputFont,
+      renameLineHeight,
       s,
       stripDeleteFont,
       stripHeight,

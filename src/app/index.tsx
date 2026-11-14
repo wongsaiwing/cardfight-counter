@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
 import { TokenTabControls } from '../components/TokenTabControls';
@@ -50,7 +50,13 @@ function ShellRow({
 }) {
   const gutter = useDisplayGutter();
   const { s } = useUiScale();
+  const { t } = useI18n();
   const [tokenEditMode, setTokenEditMode] = useState(false);
+  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
+  const [chipBlockHeight, setChipBlockHeight] = useState(0);
+  if ((!tokenEditMode || tab !== 'tokens') && presetMenuOpen) {
+    setPresetMenuOpen(false);
+  }
   const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
   const menuLayerStyle = useMemo(
     () => [
@@ -59,9 +65,11 @@ function ShellRow({
         flexBasis: '18%',
         minWidth: s(100),
         maxWidth: '24%',
+        overflow: presetMenuOpen ? ('visible' as const) : ('hidden' as const),
+        zIndex: presetMenuOpen ? 6 : 1,
       },
     ],
-    [s],
+    [presetMenuOpen, s],
   );
   const bodyLayerStyle = useMemo(
     () => [
@@ -76,27 +84,49 @@ function ShellRow({
   );
 
   const changeTab = (key: TabKey) => {
+    setPresetMenuOpen(false);
     if (key !== 'tokens') {
       setTokenEditMode(false);
     }
     setTab(key);
   };
 
+  const onChipBlockHeight = (height: number) => {
+    setChipBlockHeight((prev) => (prev === height ? prev : height));
+  };
+
   return (
     <View style={styles.row}>
+      {presetMenuOpen ? (
+        <Pressable
+          testID="preset-menu-dismiss"
+          accessibilityRole="button"
+          accessibilityLabel={t('common.cancel')}
+          style={styles.menuDismiss}
+          onPress={() => setPresetMenuOpen(false)}
+        />
+      ) : null}
       <View style={menuLayerStyle} testID="side-menu-layer">
         <LeftTabBar
           items={tabs}
           activeKey={tab}
           onChange={(key) => changeTab(key as TabKey)}
+          labelBottomInset={tab === 'tokens' && tokenEditMode ? chipBlockHeight : 0}
+          releaseOverflow={presetMenuOpen}
           tabOverlay={
             tab === 'tokens'
               ? {
                   key: 'tokens',
                   content: (
                     <TokenTabControls
+                      // Remount clears an armed reset when edit mode changes.
+                      key={tokenEditMode ? 'editing' : 'viewing'}
                       editMode={tokenEditMode}
                       onToggleEdit={() => setTokenEditMode((on) => !on)}
+                      presetMenuOpen={presetMenuOpen}
+                      onTogglePresetMenu={() => setPresetMenuOpen((open) => !open)}
+                      onClosePresetMenu={() => setPresetMenuOpen(false)}
+                      onChipBlockHeight={onChipBlockHeight}
                     />
                   ),
                 }
@@ -106,7 +136,14 @@ function ShellRow({
       </View>
       <View style={bodyLayerStyle} testID="body-layer">
         <View style={styles.bodyContent} testID="body-content">
-          {tab === 'energy' ? <EnergyScreen /> : <TokensPanel editMode={tokenEditMode} />}
+          {tab === 'energy' ? (
+            <EnergyScreen />
+          ) : (
+            <TokensPanel
+              editMode={tokenEditMode}
+              onEnterEditMode={() => setTokenEditMode(true)}
+            />
+          )}
         </View>
       </View>
     </View>
@@ -129,6 +166,10 @@ const styles = StyleSheet.create({
     minHeight: 0,
     minWidth: 0,
     overflow: 'hidden',
+  },
+  menuDismiss: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 4,
   },
   menuLayer: {
     flexGrow: 0,

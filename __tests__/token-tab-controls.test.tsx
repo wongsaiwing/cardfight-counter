@@ -144,30 +144,67 @@ describe('token tab controls', () => {
     expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
   }, 15000);
 
-  test('edit toggles edit mode and does not count as the second reset tap', async () => {
+  test('edit shows the preset chip in the token tab and turns reset into Cancel', async () => {
     const screen = await render(withAppProviders(<HomeShell />));
     const user = await openTokenTab(screen);
 
     expect(screen.queryByTestId('token-header')).toBeNull();
     expect(screen.queryByTestId('token-preset-chip')).toBeNull();
     await user.press(screen.getByLabelText('Token increase'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
 
     await user.press(screen.getByTestId('token-reset'));
+    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+
     await user.press(screen.getByTestId('token-edit'));
 
     expect(screen.queryByTestId('token-header')).toBeNull();
-    screen.getByTestId('token-preset-chip');
+    expect(within(screen.getByTestId('token-body')).queryByTestId('token-preset-chip')).toBeNull();
+    const tokenTab = screen.getByTestId('rail-tab-tokens');
+    within(tokenTab).getByTestId('token-preset-chip');
+    within(tokenTab).getByTestId('token-reset');
+    within(tokenTab).getByTestId('token-edit');
+    within(screen.getByTestId('token-reset')).getByText('Cancel');
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
-    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+    expect(resetButtonStyle(screen).backgroundColor).not.toBe(TOKEN_RESET_ARMED_COLOR);
+    expect(resetButtonStyle(screen).backgroundColor).toBe(colors.surfaceAlt);
+
+    await user.press(screen.getByTestId('token-preset-chip'));
+    screen.getByText('Choose preset');
+    screen.getByTestId('preset-name-input');
 
     await user.press(screen.getByLabelText('Token'));
-    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
-
-    await user.press(screen.getByTestId('token-edit'));
-    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.queryByText('Choose preset')).toBeNull();
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
 
     await user.press(screen.getByTestId('token-reset'));
+    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+    within(screen.getByTestId('token-reset')).getByText(toolbarGlyph.reset);
+
+    await user.press(screen.getByTestId('token-reset'));
+    expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
+    expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
+    await user.press(screen.getByTestId('token-reset'));
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('0');
+  }, 15000);
+
+  test('adding a token enters edit mode and skips the name composer', async () => {
+    const screen = await render(withAppProviders(<HomeShell />));
+    const user = await openTokenTab(screen);
+
+    await user.press(screen.getByTestId('token-add-slot'));
+
+    expect(screen.queryByTestId('token-name-input')).toBeNull();
+    expect(screen.queryByTestId('submit-token')).toBeNull();
+    expect(screen.queryByTestId('cancel-token-add')).toBeNull();
+    expect(screen.queryByText('Enter name')).toBeNull();
+    expect(within(screen.getByTestId('token-body')).queryByTestId('token-preset-chip')).toBeNull();
+    within(screen.getByTestId('rail-tab-tokens')).getByTestId('token-preset-chip');
+    within(screen.getByTestId('token-reset')).getByText('Cancel');
+    const counts = screen.getAllByTestId(/^count-/);
+    expect(counts).toHaveLength(2);
+    expect(counts[0]).toHaveTextContent('0');
+    expect(counts[1]).toHaveTextContent('0');
   }, 15000);
 });
