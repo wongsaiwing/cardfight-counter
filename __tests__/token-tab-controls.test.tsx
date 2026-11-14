@@ -43,7 +43,7 @@ describe('token tab controls', () => {
     jest.useRealTimers();
   });
 
-  test('token header has no reset or edit; overlay sits on the token tab only while it is active', async () => {
+  test('token screen has no header; overlay sits on the token tab only while it is active', async () => {
     const screen = await render(withAppProviders(<HomeShell />));
 
     screen.getByTestId('energy-reset');
@@ -54,9 +54,7 @@ describe('token tab controls', () => {
 
     await openTokenTab(screen);
 
-    const header = screen.getByTestId('token-header');
-    expect(within(header).queryByTestId('token-reset')).toBeNull();
-    expect(within(header).queryByTestId('token-edit')).toBeNull();
+    expect(screen.queryByTestId('token-header')).toBeNull();
     expect(within(screen.getByTestId('token-body')).queryByTestId('token-reset')).toBeNull();
     expect(within(screen.getByTestId('token-body')).queryByTestId('token-edit')).toBeNull();
 
@@ -150,12 +148,14 @@ describe('token tab controls', () => {
     const screen = await render(withAppProviders(<HomeShell />));
     const user = await openTokenTab(screen);
 
+    expect(screen.queryByTestId('token-header')).toBeNull();
     expect(screen.queryByTestId('token-preset-chip')).toBeNull();
     await user.press(screen.getByLabelText('Token increase'));
 
     await user.press(screen.getByTestId('token-reset'));
     await user.press(screen.getByTestId('token-edit'));
 
+    expect(screen.queryByTestId('token-header')).toBeNull();
     screen.getByTestId('token-preset-chip');
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
     expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);

@@ -46,6 +46,7 @@ describe('<TokensPanel />', () => {
     const user = userEvent.setup();
     const screen = await render(withAppProviders(<TokensPanel editMode={false} />));
 
+    expect(screen.queryByTestId('token-header')).toBeNull();
     expect(screen.queryAllByText('Token', { exact: true }).length).toBe(1);
     expect(screen.queryByTestId('token-preset-chip')).toBeNull();
     screen.getByLabelText('Token increase');
@@ -56,6 +57,7 @@ describe('<TokensPanel />', () => {
 
     await screen.rerender(withAppProviders(<TokensPanel editMode />));
 
+    expect(screen.queryByTestId('token-header')).toBeNull();
     screen.getByTestId('token-preset-chip');
 
     await user.press(screen.getByTestId('token-add-slot'));

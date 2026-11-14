@@ -148,35 +148,11 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
           minHeight: 0,
           minWidth: 0,
         },
-        header: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: s(spacing.sm),
-          paddingLeft: 0,
-          paddingRight: 0,
-          paddingTop: 0,
-          paddingBottom: s(spacing.xs),
-          minHeight: touch(52),
-          alignSelf: 'stretch',
-          width: '100%',
-          position: 'relative',
-          zIndex: 4,
-          overflow: 'visible',
-        },
-        titleRow: {
-          flex: 1,
-          minWidth: 0,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          gap: s(spacing.sm),
-          paddingLeft: 0,
-          paddingRight: gutter.headerActionsReserve,
-        },
         presetWrap: {
           position: 'relative',
-          flexShrink: 1,
+          flexGrow: 0,
+          flexShrink: 0,
+          alignSelf: 'flex-start',
           maxWidth: '55%',
           zIndex: 5,
         },
@@ -246,7 +222,7 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
           opacity: 0.65,
         },
       }),
-    [gutter.headerActionsReserve, gutter.textLeading, listPadY, s, touch],
+    [gutter.textLeading, listPadY, s, touch],
   );
 
   const listScrollStyle = useMemo(
@@ -296,38 +272,34 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
   return (
     <View style={styles.safe}>
       <View style={styles.inset}>
-      <View style={styles.header} testID="token-header">
-        <View style={styles.titleRow}>
-          {editMode ? (
-            <View style={styles.presetWrap}>
-              <Pressable
-                testID="token-preset-chip"
-                accessibilityRole="button"
-                accessibilityLabel={t('token.presetChipA11y', {
-                  name: activePreset ? displayPresetName(activePreset.name, t) : '',
-                })}
-                accessibilityState={{ expanded: showPresetMenu }}
-                onPress={() => setPresetMenuOpen((open) => !open)}
-                style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
-              >
-                <Text style={styles.presetName} numberOfLines={1}>
-                  {activePreset ? displayPresetName(activePreset.name, t) : '—'}
-                </Text>
-                <Text style={styles.presetCaret}>▼</Text>
-              </Pressable>
-              {showPresetMenu ? (
-                <TokenPresetMenu
-                  presets={tokenPresets}
-                  activePresetId={activeTokenPresetId}
-                  onClose={() => setPresetMenuOpen(false)}
-                  onSelect={switchTokenPresetById}
-                  onCreatePreset={createTokenPresetByName}
-                />
-              ) : null}
-            </View>
-          ) : null}
-        </View>
-      </View>
+        {editMode ? (
+          <View style={styles.presetWrap}>
+            <Pressable
+              testID="token-preset-chip"
+              accessibilityRole="button"
+              accessibilityLabel={t('token.presetChipA11y', {
+                name: activePreset ? displayPresetName(activePreset.name, t) : '',
+              })}
+              accessibilityState={{ expanded: showPresetMenu }}
+              onPress={() => setPresetMenuOpen((open) => !open)}
+              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
+            >
+              <Text style={styles.presetName} numberOfLines={1}>
+                {activePreset ? displayPresetName(activePreset.name, t) : '—'}
+              </Text>
+              <Text style={styles.presetCaret}>▼</Text>
+            </Pressable>
+            {showPresetMenu ? (
+              <TokenPresetMenu
+                presets={tokenPresets}
+                activePresetId={activeTokenPresetId}
+                onClose={() => setPresetMenuOpen(false)}
+                onSelect={switchTokenPresetById}
+                onCreatePreset={createTokenPresetByName}
+              />
+            ) : null}
+          </View>
+        ) : null}
 
       <View style={styles.body} testID="token-body">
         <View
