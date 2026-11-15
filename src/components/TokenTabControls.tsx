@@ -51,6 +51,7 @@ export function TokenTabControls({
   const { resetTokenCounts, createTokenPresetByName, switchTokenPresetById } = useCountersActions();
   const { t } = useI18n();
   const { s, touch } = useUiScale();
+  const [labelWidth, setLabelWidth] = useState(0);
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -156,11 +157,25 @@ export function TokenTabControls({
           color: colors.text,
           fontSize: s(14),
           fontWeight: '700',
-          flexShrink: 1,
+          flexShrink: 0,
         },
         presetCaret: {
           color: colors.textDim,
           fontSize: s(10),
+          flexShrink: 0,
+        },
+        labelMeasure: {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          opacity: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(4),
+        },
+        cancelGrow: {
+          flexGrow: 1,
+          flexShrink: 0,
         },
         button: {
           flexGrow: editMode ? 0 : 1,
@@ -213,10 +228,17 @@ export function TokenTabControls({
   );
 
   const presetLabel = activePreset ? displayPresetName(activePreset.name, t) : '—';
+  const chipOuterWidth =
+    labelWidth > 0 ? labelWidth + s(spacing.sm) * 2 + StyleSheet.hairlineWidth * 2 : 0;
 
   return (
     <View testID="token-tab-controls" style={styles.row}>
-      <View style={styles.cluster}>
+      <View
+        style={[
+          styles.cluster,
+          editMode && chipOuterWidth > 0 ? { minWidth: chipOuterWidth } : null,
+        ]}
+      >
       {editMode ? (
         <View
           testID="token-preset-anchor"
@@ -234,11 +256,20 @@ export function TokenTabControls({
               onPress={onTogglePresetMenu}
               style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
             >
-              <Text style={styles.presetName} numberOfLines={1}>
-                {presetLabel}
-              </Text>
+              <Text style={styles.presetName}>{presetLabel}</Text>
               <Text style={styles.presetCaret}>▼</Text>
             </Pressable>
+            <View
+              style={styles.labelMeasure}
+              pointerEvents="none"
+              onLayout={(event) => {
+                const next = Math.ceil(event.nativeEvent.layout.width);
+                setLabelWidth((prev) => (prev === next ? prev : next));
+              }}
+            >
+              <Text style={styles.presetName}>{presetLabel}</Text>
+              <Text style={styles.presetCaret}>▼</Text>
+            </View>
             {showPresetMenu ? (
               <TokenPresetMenu
                 anchor="above"
@@ -271,7 +302,12 @@ export function TokenTabControls({
         testID="token-reset"
         accessibilityLabel={editMode ? t('common.cancel') : t('token.resetA11y')}
         onPress={onResetPress}
-        style={[styles.button, styles.resetFace, armed && !editMode && styles.armed]}
+        style={[
+          styles.button,
+          styles.resetFace,
+          editMode ? styles.cancelGrow : null,
+          armed && !editMode && styles.armed,
+        ]}
         compact
       />
       <CounterButton
