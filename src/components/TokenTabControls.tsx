@@ -178,7 +178,9 @@ export function TokenTabControls({
           flexGrow: 0,
           flexShrink: 0,
           flexBasis: 'auto',
-          paddingHorizontal: s(spacing.xs),
+          paddingHorizontal: 0,
+          paddingVertical: 0,
+          borderWidth: 0,
         },
         resetFace: {
           opacity: 1,
@@ -273,7 +275,7 @@ export function TokenTabControls({
         compact
       />
       <CounterButton
-        icon={<TokenEditIcon done={editMode} onPrimary={editMode} />}
+        icon={<TokenEditIcon done={editMode} onPrimary={editMode} trimToInk={editMode} />}
         variant={editMode ? 'primary' : 'secondary'}
         testID="token-edit"
         accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}
