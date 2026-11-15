@@ -107,11 +107,20 @@ export function TokenTabControls({
           width: '100%',
           flexDirection: 'row',
           alignItems: 'stretch',
-          gap: s(spacing.xs),
+          justifyContent: 'flex-start',
           paddingTop: s(spacing.xs),
           paddingBottom: s(spacing.xs),
           paddingLeft: s(spacing.xs),
           paddingRight: s(spacing.xs),
+        },
+        cluster: {
+          position: 'relative',
+          height: '100%',
+          flexDirection: 'row',
+          alignItems: 'stretch',
+          gap: s(spacing.xs),
+          flexGrow: editMode ? 0 : 1,
+          flexShrink: editMode ? 0 : 1,
         },
         chipAnchor: {
           position: 'absolute',
@@ -121,7 +130,6 @@ export function TokenTabControls({
           zIndex: 6,
           alignItems: 'stretch',
           paddingBottom: s(4),
-          paddingHorizontal: s(spacing.xs),
         },
         chipWrap: {
           position: 'relative',
@@ -155,15 +163,22 @@ export function TokenTabControls({
           fontSize: s(10),
         },
         button: {
-          flex: 1,
-          flexBasis: 0,
+          flexGrow: editMode ? 0 : 1,
+          flexShrink: editMode ? 0 : 1,
+          flexBasis: editMode ? 'auto' : 0,
           minWidth: 0,
           minHeight: 0,
           height: '100%',
           paddingVertical: 0,
-          paddingHorizontal: 0,
+          paddingHorizontal: editMode ? s(spacing.sm) : 0,
           borderRadius: s(radius.sm),
           opacity: 1,
+        },
+        iconButton: {
+          flexGrow: 0,
+          flexShrink: 0,
+          flexBasis: 'auto',
+          paddingHorizontal: s(spacing.xs),
         },
         resetFace: {
           opacity: 1,
@@ -192,13 +207,14 @@ export function TokenTabControls({
           opacity: 0.65,
         },
       }),
-    [s, touch],
+    [editMode, s, touch],
   );
 
   const presetLabel = activePreset ? displayPresetName(activePreset.name, t) : '—';
 
   return (
     <View testID="token-tab-controls" style={styles.row}>
+      <View style={styles.cluster}>
       {editMode ? (
         <View
           testID="token-preset-anchor"
@@ -262,9 +278,10 @@ export function TokenTabControls({
         testID="token-edit"
         accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}
         onPress={onToggleEdit}
-        style={styles.button}
+        style={[styles.button, editMode ? styles.iconButton : null]}
         compact
       />
+      </View>
     </View>
   );
 }
