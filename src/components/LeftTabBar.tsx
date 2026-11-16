@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
@@ -21,12 +21,29 @@ interface LeftTabBarProps {
   activeKey: string;
   onChange: (key: string) => void;
   tabOverlay?: LeftTabOverlay | null;
+  /** When set, that tab's centered name is an inline editor instead of a menu. */
+  nameEditor?: {
+    key: string;
+    value: string;
+    onChangeText: (value: string) => void;
+    onCommit: (value: string) => void;
+    accessibilityLabel: string;
+  } | null;
+  /** Switch and add, only in the gap under the name and above the bottom buttons. */
+  profileList?: LeftTabOverlay | null;
 }
 
 /**
  * 左欄上下各半。Counter／Token 字同圖示同一列，字喺嗰一列入面垂直置中。
  */
-export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: LeftTabBarProps) {
+export function LeftTabBar({
+  items,
+  activeKey,
+  onChange,
+  tabOverlay = null,
+  nameEditor = null,
+  profileList = null,
+}: LeftTabBarProps) {
   const { s } = useUiScale();
   const line = s(22);
 
@@ -67,6 +84,39 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
           height: '25%',
           zIndex: 2,
           flexDirection: 'column',
+        },
+        profileList: {
+          position: 'absolute',
+          left: s(spacing.xs),
+          right: s(spacing.xs),
+          top: '50%',
+          marginTop: line / 2 + s(2),
+          bottom: '25%',
+          marginBottom: s(2),
+          zIndex: 3,
+          overflow: 'hidden',
+        },
+        editorRow: {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: '50%',
+          marginTop: -line / 2,
+          zIndex: 4,
+        },
+        nameInput: {
+          flex: 1,
+          flexShrink: 1,
+          minWidth: 0,
+          height: line,
+          margin: 0,
+          paddingVertical: 0,
+          paddingHorizontal: 0,
+          color: colors.bg,
+          fontSize: s(15),
+          fontWeight: '800',
+          lineHeight: line,
+          backgroundColor: 'transparent',
         },
         tabBlock: {
           alignSelf: 'stretch',
@@ -134,6 +184,8 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
         const overlay = tabOverlay?.key === item.key ? tabOverlay.content : null;
+        const editor = nameEditor?.key === item.key ? nameEditor : null;
+        const list = profileList?.key === item.key ? profileList.content : null;
         return (
           <View
             key={item.key}
@@ -151,23 +203,55 @@ export function LeftTabBar({ items, activeKey, onChange, tabOverlay = null }: Le
               onPress={() => onChange(item.key)}
               style={({ pressed }) => [styles.halfFill, pressed && styles.pressed]}
             >
-              <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
+              <View
+                style={[styles.tabBlock, editor ? { opacity: 0 } : null]}
+                testID={`rail-tab-stack-${item.key}`}
+                pointerEvents={editor ? 'none' : 'auto'}
+              >
+                <Text
+                  testID={editor ? undefined : `rail-tab-icon-${item.key}`}
+                  style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
+                >
+                  {item.icon}
+                </Text>
+                <Text
+                  testID={editor ? undefined : `rail-tab-label-${item.key}`}
+                  style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
+                >
+                  {item.label}
+                </Text>
+              </View>
+            </Pressable>
+            {editor ? (
+              <View style={[styles.tabBlock, styles.editorRow]} pointerEvents="box-none">
                 <Text
                   testID={`rail-tab-icon-${item.key}`}
                   style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
                 >
                   {item.icon}
                 </Text>
-                <Text
-                  testID={`rail-tab-label-${item.key}`}
-                  style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
+                <TextInput
+                  testID="profile-name-input"
+                  value={editor.value}
+                  onChangeText={editor.onChangeText}
+                  onEndEditing={(event) => editor.onCommit(event.nativeEvent.text)}
+                  onSubmitEditing={(event) => editor.onCommit(event.nativeEvent.text)}
+                  accessibilityLabel={editor.accessibilityLabel}
+                  style={styles.nameInput}
+                  maxLength={24}
+                  returnKeyType="done"
                   numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {item.label}
-                </Text>
+                />
               </View>
-            </Pressable>
+            ) : null}
+            {list ? (
+              <View testID="profile-action-list" style={styles.profileList}>
+                {list}
+              </View>
+            ) : null}
             {overlay ? (
               <View testID={`rail-tab-overlay-${item.key}`} style={styles.tabOverlay}>
                 {overlay}

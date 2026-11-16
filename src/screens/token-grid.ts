@@ -99,6 +99,30 @@ export function tokenCardFitFontSize(
   return Math.max(8, Math.min(scaledDesignPt, widthCap, heightCap));
 }
 
+/**
+ * Rename-field size that keeps the whole string inside the box.
+ * May go below 8px so a 40-character name is not clipped.
+ */
+export function tokenNameFieldFontSize(
+  innerWidth: number,
+  designPt: number,
+  labelChars: number,
+  innerHeight = 0,
+): number {
+  const chars = Math.max(labelChars, 1);
+  const fitted = tokenCardFitFontSize(innerWidth, designPt, chars, innerHeight);
+  if (innerWidth <= 0) {
+    return fitted;
+  }
+  // Wide glyphs (M, W) at weight 600 are about 1em. Size from that so a
+  // 40-character name stays inside the field instead of clipping.
+  const em = 1.05;
+  if (fitted * chars * em <= innerWidth) {
+    return fitted;
+  }
+  return Math.max(1, innerWidth / (chars * em));
+}
+
 export type TokenCardCell = Token | 'add';
 
 /** 左→右單列卡片；末尾永遠有 ＋，唔使開編輯先有。 */

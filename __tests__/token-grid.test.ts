@@ -8,6 +8,7 @@ import {
   layoutTokenCardColumn,
   tokenCardFaceHeight,
   tokenCardFitFontSize,
+  tokenNameFieldFontSize,
   tokenCardInnerFaceHeight,
   tokenCardStripHeight,
   tokenCardWidthForHeight,
@@ -58,6 +59,18 @@ describe('tokenCardFitFontSize', () => {
     const tallCardLabel = Math.round((318 * 13) / 86);
     expect(tokenCardFitFontSize(114, tallCardLabel, 6, 28)).toBeLessThanOrEqual(17);
     expect(tokenCardFitFontSize(222, 12, 10, 254)).toBeLessThanOrEqual(12);
+  });
+});
+
+describe('tokenNameFieldFontSize', () => {
+  test('shrinks a 40-character name so it fits the field', () => {
+    const size = tokenNameFieldFontSize(120, 16, 40, 48);
+    expect(size * 40 * 1.05).toBeLessThanOrEqual(120 + 0.01);
+    expect(size).toBeLessThan(16);
+  });
+
+  test('keeps a short name at the design size when it fits', () => {
+    expect(tokenNameFieldFontSize(140, 16, 5, 80)).toBe(16);
   });
 });
 

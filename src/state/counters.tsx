@@ -30,6 +30,7 @@ import {
 import {
   addToken,
   changeTokenCount,
+  makeId,
   removeToken,
   renameToken,
   resetTokenCounts as resetAllTokenCounts,
@@ -48,7 +49,7 @@ interface CountersActions {
   updateSettings: (next: AppSettings) => void;
   energyDispatch: (action: EnergyAction) => void;
   resetEnergy: () => void;
-  addTokenByName: (name: string) => void;
+  addTokenByName: (name: string, options?: { allowDuplicate?: boolean }) => void;
   renameTokenById: (id: string, name: string) => void;
   removeTokenById: (id: string) => void;
   setTokenImageById: (id: string, imageDataUrl: string | null) => void;
@@ -228,8 +229,8 @@ export function CountersProvider({ children }: { children: ReactNode }) {
   }, [energyDispatch]);
 
   const addTokenByName = useCallback(
-    (name: string) => {
-      mutateActiveTokens((prev) => addToken(prev, name));
+    (name: string, options?: { allowDuplicate?: boolean }) => {
+      mutateActiveTokens((prev) => addToken(prev, name, makeId(), options));
     },
     [mutateActiveTokens],
   );

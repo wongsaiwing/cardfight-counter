@@ -32,15 +32,22 @@ export function normalizeName(name: string): string {
   return name.trim().slice(0, MAX_NAME_LENGTH);
 }
 
-/** 加入新 token；空名或重複名（不分大小寫）會被忽略。 */
-export function addToken(tokens: Token[], name: string, id: string = makeId()): Token[] {
+/** 加入新 token。空名會被忽略；重複名預設忽略，快速新增可 allowDuplicate。 */
+export function addToken(
+  tokens: Token[],
+  name: string,
+  id: string = makeId(),
+  options?: { allowDuplicate?: boolean },
+): Token[] {
   const cleaned = normalizeName(name);
   if (cleaned === '') {
     return tokens;
   }
-  const isDuplicate = tokens.some((t) => t.name.toLowerCase() === cleaned.toLowerCase());
-  if (isDuplicate) {
-    return tokens;
+  if (!options?.allowDuplicate) {
+    const isDuplicate = tokens.some((t) => t.name.toLowerCase() === cleaned.toLowerCase());
+    if (isDuplicate) {
+      return tokens;
+    }
   }
   return [...tokens, { id, name: cleaned, count: 0 }];
 }

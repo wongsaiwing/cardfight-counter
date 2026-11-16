@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
-import { TokenTabControls } from '../components/TokenTabControls';
+import { TokenProfileList, TokenTabControls } from '../components/TokenTabControls';
 import { tabGlyph } from '../components/toolbar-glyphs';
 import { bodyShellInsets, useDisplayGutter } from '../layout/display-gutter';
 import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
@@ -10,7 +10,8 @@ import { spacing, colors } from '../theme';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useI18n } from '../i18n';
-import { useSettings } from '../state/counters';
+import { displayPresetName } from '../i18n/preset-display-name';
+import { useCountersActions, useSettings, useTokenPresets } from '../state/counters';
 
 type TabKey = 'energy' | 'tokens';
 
@@ -20,14 +21,19 @@ type TabKey = 'energy' | 'tokens';
 export default function HomeShell() {
   const [tab, setTab] = useState<TabKey>('energy');
   const settings = useSettings();
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
   const { t } = useI18n();
+  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+  const tokenTabLabel = activePreset
+    ? displayPresetName(activePreset.name, t)
+    : t('preset.defaultName');
 
   const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
     () => [
       { key: 'energy', label: settings.energyPageLabel, icon: tabGlyph.energy },
-      { key: 'tokens', label: t('tab.tokens'), icon: tabGlyph.tokens },
+      { key: 'tokens', label: tokenTabLabel, icon: tabGlyph.tokens },
     ],
-    [settings.energyPageLabel, t],
+    [settings.energyPageLabel, tokenTabLabel],
   );
 
   return (
@@ -50,6 +56,27 @@ function ShellRow({
 }) {
   const gutter = useDisplayGutter();
   const { s } = useUiScale();
+  const { t } = useI18n();
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
+  const { renameTokenPresetById } = useCountersActions();
+  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+  const profileName = activePreset
+    ? displayPresetName(activePreset.name, t)
+    : t('preset.defaultName');
+  const [nameDraft, setNameDraft] = useState(profileName);
+  const [seenProfileName, setSeenProfileName] = useState(profileName);
+  if (profileName !== seenProfileName) {
+    setSeenProfileName(profileName);
+    setNameDraft(profileName);
+  }
+  const commitProfileName = (value: string) => {
+    const trimmed = value.trim();
+    if (!activePreset || trimmed === '' || trimmed === activePreset.name) {
+      setNameDraft(profileName);
+      return;
+    }
+    renameTokenPresetById(activePreset.id, trimmed);
+  };
   const [tokenEditMode, setTokenEditMode] = useState(false);
   const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
   const menuLayerStyle = useMemo(
@@ -59,6 +86,8 @@ function ShellRow({
         flexBasis: '18%',
         minWidth: s(100),
         maxWidth: '24%',
+        overflow: 'hidden' as const,
+        zIndex: 1,
       },
     ],
     [s],
@@ -82,6 +111,8 @@ function ShellRow({
     setTab(key);
   };
 
+  const editingProfile = tab === 'tokens' && tokenEditMode;
+
   return (
     <View style={styles.row}>
       <View style={menuLayerStyle} testID="side-menu-layer">
@@ -89,12 +120,33 @@ function ShellRow({
           items={tabs}
           activeKey={tab}
           onChange={(key) => changeTab(key as TabKey)}
+          nameEditor={
+            editingProfile
+              ? {
+                  key: 'tokens',
+                  value: nameDraft,
+                  onChangeText: setNameDraft,
+                  onCommit: commitProfileName,
+                  accessibilityLabel: t('preset.renameA11y', { name: profileName }),
+                }
+              : null
+          }
+          profileList={
+            editingProfile
+              ? {
+                  key: 'tokens',
+                  content: <TokenProfileList />,
+                }
+              : null
+          }
           tabOverlay={
             tab === 'tokens'
               ? {
                   key: 'tokens',
                   content: (
                     <TokenTabControls
+                      // Remount clears an armed reset when edit mode changes.
+                      key={tokenEditMode ? 'editing' : 'viewing'}
                       editMode={tokenEditMode}
                       onToggleEdit={() => setTokenEditMode((on) => !on)}
                     />
@@ -106,7 +158,14 @@ function ShellRow({
       </View>
       <View style={bodyLayerStyle} testID="body-layer">
         <View style={styles.bodyContent} testID="body-content">
-          {tab === 'energy' ? <EnergyScreen /> : <TokensPanel editMode={tokenEditMode} />}
+          {tab === 'energy' ? (
+            <EnergyScreen />
+          ) : (
+            <TokensPanel
+              editMode={tokenEditMode}
+              onEnterEditMode={() => setTokenEditMode(true)}
+            />
+          )}
         </View>
       </View>
     </View>

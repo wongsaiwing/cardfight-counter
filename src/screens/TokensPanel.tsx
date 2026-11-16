@@ -1,21 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { HiddenScrollView } from '../components/HiddenScrollView';
 import { TokenAddSlot } from '../components/TokenAddSlot';
-import { TokenPresetMenu } from '../components/TokenPresetMenu';
 import { TokenRow } from '../components/TokenRow';
 import { useI18n } from '../i18n';
-import { displayPresetName } from '../i18n/preset-display-name';
 import { useDisplayGutter } from '../layout/display-gutter';
 import { useUiScale } from '../layout/ui-scale';
-import {
-  useCountersActions,
-  useCountersHydrated,
-  useTokenPresets,
-  useTokens,
-} from '../state/counters';
-import { colors, radius, spacing } from '../theme';
+import { useCountersActions, useCountersHydrated, useTokens } from '../state/counters';
+import { colors, spacing } from '../theme';
 import {
   buildTokenCards,
   TOKEN_CARD_SLOT_ASPECT,
@@ -25,13 +18,13 @@ import {
 
 interface TokensPanelProps {
   editMode: boolean;
+  /** Global edit flag lives on the shell. Adding a token turns it on. */
+  onEnterEditMode?: () => void;
 }
 
 /** Token 列表：一屏內可拖曳捲動，唔顯示卷軸。 */
-export function TokensPanel({ editMode }: TokensPanelProps) {
+export function TokensPanel({ editMode, onEnterEditMode }: TokensPanelProps) {
   const tokens = useTokens();
-  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
-  const activePreset = tokenPresets.find((p) => p.id === activeTokenPresetId);
   const {
     addTokenByName,
     renameTokenById,
@@ -39,21 +32,14 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
     setTokenImageById,
     incrementToken,
     decrementToken,
-    createTokenPresetByName,
-    switchTokenPresetById,
   } = useCountersActions();
   const { t } = useI18n();
   const hydrated = useCountersHydrated();
   const { s, touch } = useUiScale();
   const gutter = useDisplayGutter();
-  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
   const listMeasureRef = useRef<View>(null);
   const didSeedStarterTokenRef = useRef(false);
-  const showPresetMenu = editMode && presetMenuOpen;
-  if (!editMode && presetMenuOpen) {
-    setPresetMenuOpen(false);
-  }
 
   const listPadY = 0;
   const listPadTotal = listPadY * 2;
@@ -148,37 +134,6 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
           minHeight: 0,
           minWidth: 0,
         },
-        presetWrap: {
-          position: 'relative',
-          flexGrow: 0,
-          flexShrink: 0,
-          alignSelf: 'flex-start',
-          maxWidth: '55%',
-          zIndex: 5,
-        },
-        presetChip: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s(4),
-          flexShrink: 1,
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          borderRadius: s(radius.md),
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.xs),
-          minHeight: touch(36),
-        },
-        presetName: {
-          color: colors.text,
-          fontSize: s(14),
-          fontWeight: '700',
-          flexShrink: 1,
-        },
-        presetCaret: {
-          color: colors.textDim,
-          fontSize: s(10),
-        },
         body: {
           flex: 1,
           alignSelf: 'stretch',
@@ -187,10 +142,6 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
           paddingLeft: gutter.textLeading,
           paddingRight: gutter.textLeading / 2,
           overflow: 'hidden',
-        },
-        menuDismiss: {
-          ...StyleSheet.absoluteFill,
-          zIndex: 3,
         },
         listMeasure: {
           flex: 1,
@@ -218,11 +169,8 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
           aspectRatio: TOKEN_CARD_SLOT_ASPECT,
           maxHeight: '100%',
         },
-        pressed: {
-          opacity: 0.65,
-        },
       }),
-    [gutter.textLeading, listPadY, s, touch],
+    [gutter.textLeading, listPadY, s],
   );
 
   const listScrollStyle = useMemo(
@@ -269,38 +217,14 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
     addTokenByName(t('token.starterName'));
   }, [addTokenByName, hydrated, t, tokens.length]);
 
+  const addNewToken = useCallback(() => {
+    addTokenByName(t('token.starterName'), { allowDuplicate: true });
+    onEnterEditMode?.();
+  }, [addTokenByName, onEnterEditMode, t]);
+
   return (
     <View style={styles.safe}>
       <View style={styles.inset}>
-        {editMode ? (
-          <View style={styles.presetWrap}>
-            <Pressable
-              testID="token-preset-chip"
-              accessibilityRole="button"
-              accessibilityLabel={t('token.presetChipA11y', {
-                name: activePreset ? displayPresetName(activePreset.name, t) : '',
-              })}
-              accessibilityState={{ expanded: showPresetMenu }}
-              onPress={() => setPresetMenuOpen((open) => !open)}
-              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
-            >
-              <Text style={styles.presetName} numberOfLines={1}>
-                {activePreset ? displayPresetName(activePreset.name, t) : '—'}
-              </Text>
-              <Text style={styles.presetCaret}>▼</Text>
-            </Pressable>
-            {showPresetMenu ? (
-              <TokenPresetMenu
-                presets={tokenPresets}
-                activePresetId={activeTokenPresetId}
-                onClose={() => setPresetMenuOpen(false)}
-                onSelect={switchTokenPresetById}
-                onCreatePreset={createTokenPresetByName}
-              />
-            ) : null}
-          </View>
-        ) : null}
-
       <View style={styles.body} testID="token-body">
         <View
           ref={(node) => {
@@ -322,11 +246,7 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
               return (
                 <View key={key} style={slotStyle} testID="token-card-slot">
                   {cell === 'add' ? (
-                    <TokenAddSlot
-                      onAdd={addTokenByName}
-                      cardHeight={cardHeight > 0 ? cardHeight : undefined}
-                      cardWidth={cardWidth > 0 ? cardWidth : undefined}
-                    />
+                    <TokenAddSlot onAdd={addNewToken} />
                   ) : (
                     <TokenRow
                       layout="grid"
@@ -348,15 +268,6 @@ export function TokensPanel({ editMode }: TokensPanelProps) {
           </HiddenScrollView>
         </View>
       </View>
-        {showPresetMenu ? (
-          <Pressable
-            testID="preset-menu-dismiss"
-            accessibilityRole="button"
-            accessibilityLabel={t('common.cancel')}
-            style={styles.menuDismiss}
-            onPress={() => setPresetMenuOpen(false)}
-          />
-        ) : null}
       </View>
     </View>
   );

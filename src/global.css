@@ -60,11 +60,13 @@ textarea,
 
 /*
  * Token edit face: RN Web TextInput does not forward className, so target test ids.
+ * Name is centered. Do not ellipsize; the field font shrinks so the text fits.
  */
 [data-testid^='edit-tools-'] input[data-testid^='rename-'] {
   cursor: text;
   caret-color: #ffffff;
-  text-align: left !important;
+  text-align: center !important;
+  text-overflow: clip;
   border-radius: 0 !important;
   -webkit-appearance: none;
   appearance: none;

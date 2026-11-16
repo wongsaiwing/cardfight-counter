@@ -34,6 +34,12 @@ describe('addToken', () => {
     expect(addToken(seed, '愚者')).toBe(seed);
     expect(addToken(seed, '死神')).toBe(seed);
   });
+
+  test('allowDuplicate 仍會新增同名 token，數量為 0', () => {
+    const tokens = addToken(seed, '愚者', 'c', { allowDuplicate: true });
+    expect(tokens).toHaveLength(3);
+    expect(tokens[2]).toEqual({ id: 'c', name: '愚者', count: 0 });
+  });
 });
 
 describe('removeToken', () => {

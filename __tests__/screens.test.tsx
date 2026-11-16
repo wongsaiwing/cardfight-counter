@@ -42,9 +42,12 @@ describe('<TokensPanel />', () => {
     jest.useRealTimers();
   });
 
-  test('編輯模式才顯示 ＋；組合晶片切換；唔再開設定視窗', async () => {
+  test('＋ 立即新增 Token，唔再顯示輸入名稱列', async () => {
     const user = userEvent.setup();
-    const screen = await render(withAppProviders(<TokensPanel editMode={false} />));
+    const onEnterEditMode = jest.fn();
+    const screen = await render(
+      withAppProviders(<TokensPanel editMode={false} onEnterEditMode={onEnterEditMode} />),
+    );
 
     expect(screen.queryByTestId('token-header')).toBeNull();
     expect(screen.queryAllByText('Token', { exact: true }).length).toBe(1);
@@ -55,19 +58,18 @@ describe('<TokensPanel />', () => {
     screen.getByTestId('token-add-slot');
     expect(screen.queryByTestId('token-settings')).toBeNull();
 
-    await screen.rerender(withAppProviders(<TokensPanel editMode />));
-
-    expect(screen.queryByTestId('token-header')).toBeNull();
-    screen.getByTestId('token-preset-chip');
-
     await user.press(screen.getByTestId('token-add-slot'));
-    const nameInput = screen.getByTestId('token-name-input');
-    await user.type(nameInput, 'Fool');
-    await user.press(screen.getByTestId('submit-token'));
-    screen.getByText('Fool');
 
-    await user.press(screen.getByTestId('token-preset-chip'));
-    screen.getByText('Choose preset');
-    screen.getByTestId('preset-name-input');
+    expect(onEnterEditMode).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('token-name-input')).toBeNull();
+    expect(screen.queryByTestId('submit-token')).toBeNull();
+    expect(screen.queryByTestId('cancel-token-add')).toBeNull();
+    expect(screen.queryByText('Enter name')).toBeNull();
+    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.getAllByText('Token', { exact: true })).toHaveLength(2);
+    const counts = screen.getAllByTestId(/^count-/);
+    expect(counts).toHaveLength(2);
+    expect(counts[0]).toHaveTextContent('0');
+    expect(counts[1]).toHaveTextContent('0');
   }, 15000);
 });
