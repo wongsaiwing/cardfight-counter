@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
-import { TokenTabControls } from '../components/TokenTabControls';
+import { TokenProfileMenu, TokenTabControls } from '../components/TokenTabControls';
 import { tabGlyph } from '../components/toolbar-glyphs';
 import { bodyShellInsets, useDisplayGutter } from '../layout/display-gutter';
 import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
@@ -89,6 +89,10 @@ function ShellRow({
   );
 
   const changeTab = (key: TabKey) => {
+    if (key === 'tokens' && tab === 'tokens' && tokenEditMode) {
+      setPresetMenuOpen((open) => !open);
+      return;
+    }
     setPresetMenuOpen(false);
     if (key !== 'tokens') {
       setTokenEditMode(false);
@@ -113,6 +117,14 @@ function ShellRow({
           activeKey={tab}
           onChange={(key) => changeTab(key as TabKey)}
           releaseOverflow={presetMenuOpen}
+          labelMenu={
+            tab === 'tokens' && tokenEditMode && presetMenuOpen
+              ? {
+                  key: 'tokens',
+                  content: <TokenProfileMenu onClose={() => setPresetMenuOpen(false)} />,
+                }
+              : null
+          }
           tabOverlay={
             tab === 'tokens'
               ? {
@@ -123,9 +135,6 @@ function ShellRow({
                       key={tokenEditMode ? 'editing' : 'viewing'}
                       editMode={tokenEditMode}
                       onToggleEdit={() => setTokenEditMode((on) => !on)}
-                      presetMenuOpen={presetMenuOpen}
-                      onTogglePresetMenu={() => setPresetMenuOpen((open) => !open)}
-                      onClosePresetMenu={() => setPresetMenuOpen(false)}
                     />
                   ),
                 }

@@ -150,7 +150,7 @@ describe('token tab controls', () => {
     expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
   }, 15000);
 
-  test('edit shows the preset chip in the token tab and turns reset into Cancel', async () => {
+  test('edit turns reset into Cancel and opens profiles from the tab name', async () => {
     const screen = await render(withAppProviders(<HomeShell />));
     const user = await openTokenTab(screen);
 
@@ -165,9 +165,8 @@ describe('token tab controls', () => {
     await user.press(screen.getByTestId('token-edit'));
 
     expect(screen.queryByTestId('token-header')).toBeNull();
-    expect(within(screen.getByTestId('token-body')).queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
     const tokenTab = screen.getByTestId('rail-tab-tokens');
-    within(tokenTab).getByTestId('token-preset-chip');
     within(tokenTab).getByTestId('token-reset');
     within(tokenTab).getByTestId('token-edit');
     within(screen.getByTestId('token-reset')).getByText('Cancel');
@@ -175,9 +174,10 @@ describe('token tab controls', () => {
     expect(resetButtonStyle(screen).backgroundColor).not.toBe(TOKEN_RESET_ARMED_COLOR);
     expect(resetButtonStyle(screen).backgroundColor).toBe(colors.surfaceAlt);
 
-    await user.press(screen.getByTestId('token-preset-chip'));
+    await user.press(screen.getByLabelText('Default'));
     screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
+    screen.getByTestId('rename-active-preset');
 
     await user.press(screen.getByLabelText('Default'));
     expect(screen.queryByText('Choose preset')).toBeNull();
@@ -185,6 +185,7 @@ describe('token tab controls', () => {
 
     await user.press(screen.getByTestId('token-reset'));
     expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.queryByText('Choose preset')).toBeNull();
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
     within(screen.getByTestId('token-reset')).getByText(toolbarGlyph.reset);
 
@@ -201,7 +202,7 @@ describe('token tab controls', () => {
 
     expect(screen.getByTestId('rail-tab-label-tokens')).toHaveTextContent('Default');
     await user.press(screen.getByTestId('token-edit'));
-    await user.press(screen.getByTestId('token-preset-chip'));
+    await user.press(screen.getByLabelText('Default'));
     const input = screen.getByTestId('rename-active-preset');
     await user.clear(input);
     await user.type(input, 'Arena');
@@ -221,8 +222,7 @@ describe('token tab controls', () => {
     expect(screen.queryByTestId('submit-token')).toBeNull();
     expect(screen.queryByTestId('cancel-token-add')).toBeNull();
     expect(screen.queryByText('Enter name')).toBeNull();
-    expect(within(screen.getByTestId('token-body')).queryByTestId('token-preset-chip')).toBeNull();
-    within(screen.getByTestId('rail-tab-tokens')).getByTestId('token-preset-chip');
+    expect(screen.queryByTestId('token-preset-chip')).toBeNull();
     within(screen.getByTestId('token-reset')).getByText('Cancel');
     const counts = screen.getAllByTestId(/^count-/);
     expect(counts).toHaveLength(2);

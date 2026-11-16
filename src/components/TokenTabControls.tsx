@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '../i18n';
-import { displayPresetName } from '../i18n/preset-display-name';
 import { useUiScale } from '../layout/ui-scale';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
@@ -23,9 +22,6 @@ export const TOKEN_RESET_ICON_COLOR = '#FFFFFF';
 interface TokenTabControlsProps {
   editMode: boolean;
   onToggleEdit: () => void;
-  presetMenuOpen: boolean;
-  onTogglePresetMenu: () => void;
-  onClosePresetMenu: () => void;
 }
 
 /**
@@ -33,29 +29,17 @@ interface TokenTabControlsProps {
  * Outside edit mode, reset arms on the first tap and zeroes counts only on a
  * second tap inside {@link TOKEN_RESET_ARM_WINDOW_MS}. In edit mode that
  * button is Cancel: one tap leaves edit mode and does not change counts.
- * The preset chip sits directly above the pair, and only while editing.
  */
-export function TokenTabControls({
-  editMode,
-  onToggleEdit,
-  presetMenuOpen,
-  onTogglePresetMenu,
-  onClosePresetMenu,
-}: TokenTabControlsProps) {
+export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsProps) {
   const tokens = useTokens();
-  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
-  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
-  const { resetTokenCounts, createTokenPresetByName, switchTokenPresetById, renameTokenPresetById } =
-    useCountersActions();
+  const { resetTokenCounts } = useCountersActions();
   const { t } = useI18n();
-  const { s, touch } = useUiScale();
-  const [labelWidth, setLabelWidth] = useState(0);
+  const { s } = useUiScale();
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const countsAllZero = tokens.length === 0 || tokens.every((tok) => tok.count === 0);
-  const showPresetMenu = editMode && presetMenuOpen;
 
   const disarm = useCallback(() => {
     if (timerRef.current !== null) {
@@ -121,60 +105,6 @@ export function TokenTabControls({
           flexGrow: editMode ? 0 : 1,
           flexShrink: editMode ? 0 : 1,
         },
-        chipAnchor: {
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: '100%',
-          zIndex: 6,
-          alignItems: 'stretch',
-          paddingBottom: s(4),
-        },
-        chipWrap: {
-          position: 'relative',
-          width: '100%',
-          alignSelf: 'stretch',
-          zIndex: 6,
-        },
-        presetChip: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          alignSelf: 'stretch',
-          width: '100%',
-          gap: s(4),
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
-          borderRadius: s(radius.md),
-          paddingHorizontal: s(spacing.sm),
-          paddingVertical: s(spacing.xs),
-          minHeight: touch(36),
-        },
-        presetName: {
-          color: colors.text,
-          fontSize: s(14),
-          fontWeight: '700',
-          flexShrink: 0,
-        },
-        presetCaret: {
-          color: colors.textDim,
-          fontSize: s(10),
-          flexShrink: 0,
-        },
-        labelMeasure: {
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          opacity: 0,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: s(4),
-        },
-        cancelGrow: {
-          flexGrow: 1,
-          flexShrink: 0,
-        },
         button: {
           flexGrow: editMode ? 0 : 1,
           flexShrink: editMode ? 0 : 1,
@@ -218,68 +148,13 @@ export function TokenTabControls({
           backgroundColor: TOKEN_RESET_ARMED_COLOR,
           borderColor: TOKEN_RESET_ARMED_COLOR,
         },
-        pressed: {
-          opacity: 0.65,
-        },
       }),
-    [editMode, s, touch],
+    [editMode, s],
   );
-
-  const presetLabel = activePreset ? displayPresetName(activePreset.name, t) : '—';
-  const chipOuterWidth =
-    labelWidth > 0 ? labelWidth + s(spacing.sm) * 2 + StyleSheet.hairlineWidth * 2 : 0;
 
   return (
     <View testID="token-tab-controls" style={styles.row}>
-      <View
-        style={[
-          styles.cluster,
-          editMode && chipOuterWidth > 0 ? { minWidth: chipOuterWidth } : null,
-        ]}
-      >
-      {editMode ? (
-        <View
-          testID="token-preset-anchor"
-          style={styles.chipAnchor}
-        >
-          <View style={styles.chipWrap}>
-            <Pressable
-              testID="token-preset-chip"
-              accessibilityRole="button"
-              accessibilityLabel={t('token.presetChipA11y', { name: presetLabel })}
-              accessibilityState={{ expanded: showPresetMenu }}
-              onPress={onTogglePresetMenu}
-              style={({ pressed }) => [styles.presetChip, pressed && styles.pressed]}
-            >
-              <Text style={styles.presetName}>{presetLabel}</Text>
-              <Text style={styles.presetCaret}>▼</Text>
-            </Pressable>
-            <View
-              style={styles.labelMeasure}
-              pointerEvents="none"
-              onLayout={(event) => {
-                const next = Math.ceil(event.nativeEvent.layout.width);
-                setLabelWidth((prev) => (prev === next ? prev : next));
-              }}
-            >
-              <Text style={styles.presetName}>{presetLabel}</Text>
-              <Text style={styles.presetCaret}>▼</Text>
-            </View>
-            {showPresetMenu ? (
-              <TokenPresetMenu
-                anchor="above"
-                presets={tokenPresets}
-                activePresetId={activeTokenPresetId}
-                activeName={activePreset?.name ?? ''}
-                onClose={onClosePresetMenu}
-                onSelect={switchTokenPresetById}
-                onCreatePreset={createTokenPresetByName}
-                onRenameActive={(name) => renameTokenPresetById(activeTokenPresetId, name)}
-              />
-            ) : null}
-          </View>
-        </View>
-      ) : null}
+      <View style={styles.cluster}>
       <CounterButton
         icon={
           editMode ? (
@@ -302,7 +177,6 @@ export function TokenTabControls({
         style={[
           styles.button,
           styles.resetFace,
-          editMode ? styles.cancelGrow : null,
           armed && !editMode && styles.armed,
         ]}
         compact
@@ -318,5 +192,26 @@ export function TokenTabControls({
       />
       </View>
     </View>
+  );
+}
+
+/** Profile switch, rename, and add. Opened from the Token tab name while editing. */
+export function TokenProfileMenu({ onClose }: { onClose: () => void }) {
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
+  const { createTokenPresetByName, switchTokenPresetById, renameTokenPresetById } =
+    useCountersActions();
+  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+
+  return (
+    <TokenPresetMenu
+      anchor="above"
+      presets={tokenPresets}
+      activePresetId={activeTokenPresetId}
+      activeName={activePreset?.name ?? ''}
+      onClose={onClose}
+      onSelect={switchTokenPresetById}
+      onCreatePreset={createTokenPresetByName}
+      onRenameActive={(name) => renameTokenPresetById(activeTokenPresetId, name)}
+    />
   );
 }

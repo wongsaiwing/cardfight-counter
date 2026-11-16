@@ -21,6 +21,8 @@ interface LeftTabBarProps {
   activeKey: string;
   onChange: (key: string) => void;
   tabOverlay?: LeftTabOverlay | null;
+  /** Profile options anchored under one tab's centered label. */
+  labelMenu?: LeftTabOverlay | null;
   /** Lets the overlay half paint past its box (preset menu). */
   releaseOverflow?: boolean;
 }
@@ -33,6 +35,7 @@ export function LeftTabBar({
   activeKey,
   onChange,
   tabOverlay = null,
+  labelMenu = null,
   releaseOverflow = false,
 }: LeftTabBarProps) {
   const { s } = useUiScale();
@@ -75,6 +78,13 @@ export function LeftTabBar({
           height: '25%',
           zIndex: 2,
           flexDirection: 'column',
+        },
+        labelMenu: {
+          position: 'absolute',
+          left: s(spacing.sm),
+          top: '50%',
+          marginTop: -(line / 2),
+          zIndex: 6,
         },
         tabBlock: {
           alignSelf: 'stretch',
@@ -182,6 +192,11 @@ export function LeftTabBar({
                 </Text>
               </View>
             </Pressable>
+            {labelMenu?.key === item.key ? (
+              <View testID="profile-menu-anchor" style={styles.labelMenu} pointerEvents="box-none">
+                {labelMenu.content}
+              </View>
+            ) : null}
             {overlay ? (
               <View testID={`rail-tab-overlay-${item.key}`} style={styles.tabOverlay}>
                 {overlay}
