@@ -15,7 +15,7 @@ import { withAppProviders } from '../src/test-utils/with-app-providers';
 
 async function openTokenTab(screen: Awaited<ReturnType<typeof render>>) {
   const user = userEvent.setup();
-  await user.press(screen.getByLabelText('Default'));
+  await user.press(screen.getByTestId('rail-tab-label-tokens'));
   screen.getByLabelText('Token increase');
   return user;
 }
@@ -166,18 +166,18 @@ describe('token tab controls', () => {
 
     expect(screen.queryByTestId('token-header')).toBeNull();
     expect(screen.queryByTestId('token-preset-chip')).toBeNull();
+    expect(screen.queryByText('Choose preset')).toBeNull();
     const tokenTab = screen.getByTestId('rail-tab-tokens');
     within(tokenTab).getByTestId('token-reset');
     within(tokenTab).getByTestId('token-edit');
     within(screen.getByTestId('token-reset')).getByText('Cancel');
+    expect(within(screen.getByTestId('token-edit')).getByText('✓')).toBeTruthy();
+    expect(screen.getByTestId('profile-name-input').props.value).toBe('Default');
+    screen.getByTestId('profile-action-list');
+    screen.getByTestId('profile-add-input');
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
     expect(resetButtonStyle(screen).backgroundColor).not.toBe(TOKEN_RESET_ARMED_COLOR);
     expect(resetButtonStyle(screen).backgroundColor).toBe(colors.surfaceAlt);
-
-    await user.press(screen.getByLabelText('Default'));
-    screen.getByText('Choose preset');
-    screen.getByTestId('preset-name-input');
-    screen.getByTestId('rename-active-preset');
 
     await user.press(screen.getByLabelText('Default'));
     expect(screen.queryByText('Choose preset')).toBeNull();
@@ -202,10 +202,12 @@ describe('token tab controls', () => {
 
     expect(screen.getByTestId('rail-tab-label-tokens')).toHaveTextContent('Default');
     await user.press(screen.getByTestId('token-edit'));
-    await user.press(screen.getByLabelText('Default'));
-    const input = screen.getByTestId('rename-active-preset');
-    await user.clear(input);
-    await user.type(input, 'Arena');
+    const input = screen.getByTestId('profile-name-input');
+    await act(async () => {
+      input.props.onChangeText('Arena');
+      input.props.onEndEditing({ nativeEvent: { text: 'Arena' } });
+    });
+    expect(screen.getByTestId('profile-name-input').props.value).toBe('Arena');
     await user.press(screen.getByTestId('token-edit'));
 
     expect(screen.getByTestId('rail-tab-label-tokens')).toHaveTextContent('Arena');

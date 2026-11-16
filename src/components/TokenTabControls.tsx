@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useI18n } from '../i18n';
 import { useUiScale } from '../layout/ui-scale';
+import { displayPresetName } from '../i18n/preset-display-name';
 import { useCountersActions, useTokenPresets, useTokens } from '../state/counters';
 import { colors, radius, spacing } from '../theme';
 import { CounterButton } from './CounterButton';
 import { TokenEditIcon } from './TokenEditIcon';
-import { TokenPresetMenu } from './TokenPresetMenu';
 import { toolbarGlyph } from './toolbar-glyphs';
 
 /** Second tap must land inside this window or the armed reset expires. */
@@ -117,14 +117,6 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           borderRadius: s(radius.sm),
           opacity: 1,
         },
-        iconButton: {
-          flexGrow: 0,
-          flexShrink: 0,
-          flexBasis: 'auto',
-          paddingHorizontal: 0,
-          paddingVertical: 0,
-          borderWidth: 0,
-        },
         resetFace: {
           opacity: 1,
           backgroundColor: colors.surfaceAlt,
@@ -138,6 +130,13 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
         },
         cancelLabel: {
           color: colors.text,
+          fontSize: s(13),
+          fontWeight: '800',
+          lineHeight: s(16),
+          textAlign: 'center',
+        },
+        confirmCheck: {
+          color: colors.bg,
           fontSize: s(13),
           fontWeight: '800',
           lineHeight: s(16),
@@ -182,12 +181,18 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
         compact
       />
       <CounterButton
-        icon={<TokenEditIcon done={editMode} onPrimary={editMode} trimToInk={editMode} />}
+        icon={
+          editMode ? (
+            <Text style={styles.confirmCheck}>{toolbarGlyph.done}</Text>
+          ) : (
+            <TokenEditIcon done={false} />
+          )
+        }
         variant={editMode ? 'primary' : 'secondary'}
         testID="token-edit"
         accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}
         onPress={onToggleEdit}
-        style={[styles.button, editMode ? styles.iconButton : null]}
+        style={styles.button}
         compact
       />
       </View>
@@ -195,23 +200,112 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
   );
 }
 
-/** Profile switch, rename, and add. Opened from the Token tab name while editing. */
-export function TokenProfileMenu({ onClose }: { onClose: () => void }) {
+/** Switch and add, in the gap under the centered name. Not a popup. */
+export function TokenProfileList() {
   const { tokenPresets, activeTokenPresetId } = useTokenPresets();
-  const { createTokenPresetByName, switchTokenPresetById, renameTokenPresetById } =
-    useCountersActions();
-  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+  const { createTokenPresetByName, switchTokenPresetById } = useCountersActions();
+  const { t } = useI18n();
+  const { s } = useUiScale();
+  const [draft, setDraft] = useState('');
+  const others = tokenPresets.filter((preset) => preset.id !== activeTokenPresetId);
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        list: {
+          flex: 1,
+          minHeight: 0,
+          backgroundColor: colors.surface,
+          borderRadius: s(radius.sm),
+          padding: s(spacing.xs),
+        },
+        row: {
+          paddingVertical: s(2),
+          paddingHorizontal: s(spacing.xs),
+        },
+        name: {
+          color: colors.text,
+          fontSize: s(12),
+          fontWeight: '700',
+        },
+        addRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: s(spacing.xs),
+        },
+        input: {
+          flex: 1,
+          minWidth: 0,
+          color: colors.text,
+          fontSize: s(12),
+          fontWeight: '700',
+          paddingVertical: s(2),
+          paddingHorizontal: s(spacing.xs),
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          borderRadius: s(radius.sm),
+        },
+        add: {
+          paddingHorizontal: s(spacing.xs),
+          paddingVertical: s(2),
+        },
+        addText: {
+          color: colors.text,
+          fontSize: s(12),
+          fontWeight: '800',
+        },
+      }),
+    [s],
+  );
+
+  const add = () => {
+    const trimmed = draft.trim();
+    if (trimmed === '') {
+      return;
+    }
+    createTokenPresetByName(trimmed);
+    setDraft('');
+  };
 
   return (
-    <TokenPresetMenu
-      anchor="above"
-      presets={tokenPresets}
-      activePresetId={activeTokenPresetId}
-      activeName={activePreset?.name ?? ''}
-      onClose={onClose}
-      onSelect={switchTokenPresetById}
-      onCreatePreset={createTokenPresetByName}
-      onRenameActive={(name) => renameTokenPresetById(activeTokenPresetId, name)}
-    />
+    <View style={styles.list}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
+        {others.map((preset) => (
+          <Pressable
+            key={preset.id}
+            testID={`profile-switch-${preset.id}`}
+            accessibilityRole="button"
+            onPress={() => switchTokenPresetById(preset.id)}
+            style={styles.row}
+          >
+            <Text style={styles.name} numberOfLines={1}>
+              {displayPresetName(preset.name, t)}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.addRow}>
+        <TextInput
+          testID="profile-add-input"
+          value={draft}
+          onChangeText={setDraft}
+          onSubmitEditing={add}
+          placeholder={t('token.newPresetPlaceholder')}
+          placeholderTextColor={colors.textDim}
+          style={styles.input}
+          maxLength={24}
+          returnKeyType="done"
+        />
+        <Pressable
+          testID="profile-add-submit"
+          accessibilityRole="button"
+          accessibilityLabel={t('token.addPresetA11y')}
+          onPress={add}
+          style={styles.add}
+        >
+          <Text style={styles.addText}>{t('token.addPreset')}</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }

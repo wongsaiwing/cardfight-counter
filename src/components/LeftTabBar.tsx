@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useUiScale } from '../layout/ui-scale';
 import { colors, spacing } from '../theme';
@@ -21,10 +21,14 @@ interface LeftTabBarProps {
   activeKey: string;
   onChange: (key: string) => void;
   tabOverlay?: LeftTabOverlay | null;
-  /** Profile options anchored under one tab's centered label. */
-  labelMenu?: LeftTabOverlay | null;
-  /** Lets the overlay half paint past its box (preset menu). */
-  releaseOverflow?: boolean;
+  /** When set, that tab's centered name is an inline editor instead of a menu. */
+  nameEditor?: {
+    key: string;
+    value: string;
+    onChangeText: (value: string) => void;
+    onCommit: (value: string) => void;
+    accessibilityLabel: string;
+  } | null;
 }
 
 /**
@@ -35,8 +39,7 @@ export function LeftTabBar({
   activeKey,
   onChange,
   tabOverlay = null,
-  labelMenu = null,
-  releaseOverflow = false,
+  nameEditor = null,
 }: LeftTabBarProps) {
   const { s } = useUiScale();
   const line = s(22);
@@ -79,12 +82,27 @@ export function LeftTabBar({
           zIndex: 2,
           flexDirection: 'column',
         },
-        labelMenu: {
+        editorRow: {
           position: 'absolute',
-          left: s(spacing.sm),
+          left: 0,
+          right: 0,
           top: '50%',
-          marginTop: -(line / 2),
-          zIndex: 6,
+          marginTop: -line / 2,
+          zIndex: 4,
+        },
+        nameInput: {
+          flex: 1,
+          flexShrink: 1,
+          minWidth: 0,
+          height: line,
+          margin: 0,
+          paddingVertical: 0,
+          paddingHorizontal: 0,
+          color: colors.bg,
+          fontSize: s(15),
+          fontWeight: '800',
+          lineHeight: line,
+          backgroundColor: 'transparent',
         },
         tabBlock: {
           alignSelf: 'stretch',
@@ -99,10 +117,6 @@ export function LeftTabBar({
         halfDivider: {
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: colors.border,
-        },
-        halfOverflowVisible: {
-          overflow: 'visible',
-          zIndex: 3,
         },
         halfIdle: {
           backgroundColor: colors.surfaceAlt,
@@ -156,6 +170,7 @@ export function LeftTabBar({
         const isActive = item.key === activeKey;
         const isLast = index === items.length - 1;
         const overlay = tabOverlay?.key === item.key ? tabOverlay.content : null;
+        const editor = nameEditor?.key === item.key ? nameEditor : null;
         return (
           <View
             key={item.key}
@@ -164,7 +179,6 @@ export function LeftTabBar({
               styles.half,
               !isLast && styles.halfDivider,
               isActive ? styles.halfActive : styles.halfIdle,
-              overlay && releaseOverflow ? styles.halfOverflowVisible : null,
             ]}
           >
             <Pressable
@@ -174,15 +188,19 @@ export function LeftTabBar({
               onPress={() => onChange(item.key)}
               style={({ pressed }) => [styles.halfFill, pressed && styles.pressed]}
             >
-              <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
+              <View
+                style={[styles.tabBlock, editor ? { opacity: 0 } : null]}
+                testID={`rail-tab-stack-${item.key}`}
+                pointerEvents={editor ? 'none' : 'auto'}
+              >
                 <Text
-                  testID={`rail-tab-icon-${item.key}`}
+                  testID={editor ? undefined : `rail-tab-icon-${item.key}`}
                   style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
                 >
                   {item.icon}
                 </Text>
                 <Text
-                  testID={`rail-tab-label-${item.key}`}
+                  testID={editor ? undefined : `rail-tab-label-${item.key}`}
                   style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
@@ -192,9 +210,26 @@ export function LeftTabBar({
                 </Text>
               </View>
             </Pressable>
-            {labelMenu?.key === item.key ? (
-              <View testID="profile-menu-anchor" style={styles.labelMenu} pointerEvents="box-none">
-                {labelMenu.content}
+            {editor ? (
+              <View style={[styles.tabBlock, styles.editorRow]} pointerEvents="box-none">
+                <Text
+                  testID={`rail-tab-icon-${item.key}`}
+                  style={[styles.icon, isActive ? styles.iconActive : styles.iconIdle]}
+                >
+                  {item.icon}
+                </Text>
+                <TextInput
+                  testID="profile-name-input"
+                  value={editor.value}
+                  onChangeText={editor.onChangeText}
+                  onEndEditing={(event) => editor.onCommit(event.nativeEvent.text)}
+                  onSubmitEditing={(event) => editor.onCommit(event.nativeEvent.text)}
+                  accessibilityLabel={editor.accessibilityLabel}
+                  style={styles.nameInput}
+                  maxLength={24}
+                  returnKeyType="done"
+                  numberOfLines={1}
+                />
               </View>
             ) : null}
             {overlay ? (

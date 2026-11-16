@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { LeftTabBar, type LeftTabItem } from '../components/LeftTabBar';
-import { TokenProfileMenu, TokenTabControls } from '../components/TokenTabControls';
+import { TokenProfileList, TokenTabControls } from '../components/TokenTabControls';
 import { tabGlyph } from '../components/toolbar-glyphs';
 import { bodyShellInsets, useDisplayGutter } from '../layout/display-gutter';
 import { UiScaleProvider, useUiScale } from '../layout/ui-scale';
@@ -11,7 +11,7 @@ import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useI18n } from '../i18n';
 import { displayPresetName } from '../i18n/preset-display-name';
-import { useSettings, useTokenPresets } from '../state/counters';
+import { useCountersActions, useSettings, useTokenPresets } from '../state/counters';
 
 type TabKey = 'energy' | 'tokens';
 
@@ -57,11 +57,27 @@ function ShellRow({
   const gutter = useDisplayGutter();
   const { s } = useUiScale();
   const { t } = useI18n();
-  const [tokenEditMode, setTokenEditMode] = useState(false);
-  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
-  if ((!tokenEditMode || tab !== 'tokens') && presetMenuOpen) {
-    setPresetMenuOpen(false);
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
+  const { renameTokenPresetById } = useCountersActions();
+  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+  const profileName = activePreset
+    ? displayPresetName(activePreset.name, t)
+    : t('preset.defaultName');
+  const [nameDraft, setNameDraft] = useState(profileName);
+  const [seenProfileName, setSeenProfileName] = useState(profileName);
+  if (profileName !== seenProfileName) {
+    setSeenProfileName(profileName);
+    setNameDraft(profileName);
   }
+  const commitProfileName = (value: string) => {
+    const trimmed = value.trim();
+    if (!activePreset || trimmed === '' || trimmed === activePreset.name) {
+      setNameDraft(profileName);
+      return;
+    }
+    renameTokenPresetById(activePreset.id, trimmed);
+  };
+  const [tokenEditMode, setTokenEditMode] = useState(false);
   const bodyShell = useMemo(() => bodyShellInsets(gutter, s(spacing.sm)), [gutter, s]);
   const menuLayerStyle = useMemo(
     () => [
@@ -70,11 +86,11 @@ function ShellRow({
         flexBasis: '18%',
         minWidth: s(100),
         maxWidth: '24%',
-        overflow: presetMenuOpen ? ('visible' as const) : ('hidden' as const),
-        zIndex: presetMenuOpen ? 6 : 1,
+        overflow: 'hidden' as const,
+        zIndex: 1,
       },
     ],
-    [presetMenuOpen, s],
+    [s],
   );
   const bodyLayerStyle = useMemo(
     () => [
@@ -89,39 +105,29 @@ function ShellRow({
   );
 
   const changeTab = (key: TabKey) => {
-    if (key === 'tokens' && tab === 'tokens' && tokenEditMode) {
-      setPresetMenuOpen((open) => !open);
-      return;
-    }
-    setPresetMenuOpen(false);
     if (key !== 'tokens') {
       setTokenEditMode(false);
     }
     setTab(key);
   };
 
+  const editingProfile = tab === 'tokens' && tokenEditMode;
+
   return (
     <View style={styles.row}>
-      {presetMenuOpen ? (
-        <Pressable
-          testID="preset-menu-dismiss"
-          accessibilityRole="button"
-          accessibilityLabel={t('common.cancel')}
-          style={styles.menuDismiss}
-          onPress={() => setPresetMenuOpen(false)}
-        />
-      ) : null}
       <View style={menuLayerStyle} testID="side-menu-layer">
         <LeftTabBar
           items={tabs}
           activeKey={tab}
           onChange={(key) => changeTab(key as TabKey)}
-          releaseOverflow={presetMenuOpen}
-          labelMenu={
-            tab === 'tokens' && tokenEditMode && presetMenuOpen
+          nameEditor={
+            editingProfile
               ? {
                   key: 'tokens',
-                  content: <TokenProfileMenu onClose={() => setPresetMenuOpen(false)} />,
+                  value: nameDraft,
+                  onChangeText: setNameDraft,
+                  onCommit: commitProfileName,
+                  accessibilityLabel: t('preset.renameA11y', { name: profileName }),
                 }
               : null
           }
@@ -143,6 +149,23 @@ function ShellRow({
         />
       </View>
       <View style={bodyLayerStyle} testID="body-layer">
+        {editingProfile ? (
+          <View
+            testID="profile-action-list"
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: '56%',
+              width: s(168),
+              maxHeight: '40%',
+              zIndex: 4,
+              paddingLeft: s(spacing.xs),
+              paddingRight: s(spacing.sm),
+            }}
+          >
+            <TokenProfileList />
+          </View>
+        ) : null}
         <View style={styles.bodyContent} testID="body-content">
           {tab === 'energy' ? (
             <EnergyScreen />
@@ -174,10 +197,6 @@ const styles = StyleSheet.create({
     minHeight: 0,
     minWidth: 0,
     overflow: 'hidden',
-  },
-  menuDismiss: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 4,
   },
   menuLayer: {
     flexGrow: 0,
