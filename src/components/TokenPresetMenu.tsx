@@ -12,6 +12,9 @@ interface TokenPresetMenuProps {
   onClose: () => void;
   onSelect: (id: string) => void;
   onCreatePreset: (name: string) => void;
+  /** Stored name of the active profile. Editing it renames that profile. */
+  activeName?: string;
+  onRenameActive?: (name: string) => void;
   /** `above` opens up from a chip sitting at the bottom of the token tab. */
   anchor?: 'below' | 'above';
 }
@@ -23,11 +26,19 @@ export function TokenPresetMenu({
   onClose,
   onSelect,
   onCreatePreset,
+  activeName = '',
+  onRenameActive,
   anchor = 'below',
 }: TokenPresetMenuProps) {
   const { t } = useI18n();
   const { s, touch, input } = useUiScale();
   const [draft, setDraft] = useState('');
+  const [renameDraft, setRenameDraft] = useState(activeName);
+  const [seenActiveName, setSeenActiveName] = useState(activeName);
+  if (activeName !== seenActiveName) {
+    setSeenActiveName(activeName);
+    setRenameDraft(activeName);
+  }
 
   const styles = useMemo(
     () =>
@@ -137,9 +148,33 @@ export function TokenPresetMenu({
     setDraft('');
   };
 
+  const commitRename = () => {
+    const trimmed = renameDraft.trim();
+    if (trimmed === '' || !onRenameActive) {
+      return;
+    }
+    onRenameActive(trimmed);
+  };
+
   return (
     <View testID="preset-dropdown-menu" accessibilityRole="menu" style={styles.menu}>
       <Text style={styles.title}>{t('token.choosePreset')}</Text>
+      {onRenameActive ? (
+        <View style={styles.addRow}>
+          <TextInput
+            testID="rename-active-preset"
+            value={renameDraft}
+            onChangeText={setRenameDraft}
+            style={styles.input}
+            placeholder={t('preset.rename')}
+            placeholderTextColor={colors.textDim}
+            maxLength={24}
+            returnKeyType="done"
+            onSubmitEditing={commitRename}
+            onBlur={commitRename}
+          />
+        </View>
+      ) : null}
       <ScrollView style={styles.options} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
         {presets.map((preset) => {
           const selected = preset.id === activePresetId;

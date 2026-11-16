@@ -21,8 +21,6 @@ interface LeftTabBarProps {
   activeKey: string;
   onChange: (key: string) => void;
   tabOverlay?: LeftTabOverlay | null;
-  /** Pulls the tab label up so it clears a control sitting above the overlay. */
-  labelBottomInset?: number;
   /** Lets the overlay half paint past its box (preset menu). */
   releaseOverflow?: boolean;
 }
@@ -35,7 +33,6 @@ export function LeftTabBar({
   activeKey,
   onChange,
   tabOverlay = null,
-  labelBottomInset = 0,
   releaseOverflow = false,
 }: LeftTabBarProps) {
   const { s } = useUiScale();
@@ -165,11 +162,7 @@ export function LeftTabBar({
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={item.label}
               onPress={() => onChange(item.key)}
-              style={({ pressed }) => [
-                styles.halfFill,
-                overlay && labelBottomInset > 0 ? { bottom: labelBottomInset } : null,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.halfFill, pressed && styles.pressed]}
             >
               <View style={styles.tabBlock} testID={`rail-tab-stack-${item.key}`}>
                 <Text
@@ -182,7 +175,8 @@ export function LeftTabBar({
                   testID={`rail-tab-label-${item.key}`}
                   style={[styles.label, isActive ? styles.labelActive : styles.labelIdle]}
                   numberOfLines={1}
-                  ellipsizeMode="tail"
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
                 >
                   {item.label}
                 </Text>

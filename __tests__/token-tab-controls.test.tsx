@@ -15,7 +15,7 @@ import { withAppProviders } from '../src/test-utils/with-app-providers';
 
 async function openTokenTab(screen: Awaited<ReturnType<typeof render>>) {
   const user = userEvent.setup();
-  await user.press(screen.getByLabelText('Token'));
+  await user.press(screen.getByLabelText('Default'));
   screen.getByLabelText('Token increase');
   return user;
 }
@@ -59,13 +59,19 @@ describe('token tab controls', () => {
     expect(within(screen.getByTestId('token-body')).queryByTestId('token-edit')).toBeNull();
 
     const tokenTab = screen.getByTestId('rail-tab-tokens');
-    expect(StyleSheet.flatten(screen.getByLabelText('Token').props.style)).toMatchObject({
+    const centeredHalf = {
       position: 'absolute',
       top: 0,
       right: 0,
       bottom: 0,
       left: 0,
-    });
+    };
+    expect(StyleSheet.flatten(screen.getByLabelText('Default').props.style)).toMatchObject(
+      centeredHalf,
+    );
+    expect(StyleSheet.flatten(screen.getByLabelText('Counter').props.style)).toMatchObject(
+      centeredHalf,
+    );
     const overlay = within(tokenTab).getByTestId('rail-tab-overlay-tokens');
     expect(StyleSheet.flatten(overlay.props.style)).toMatchObject({
       position: 'absolute',
@@ -173,7 +179,7 @@ describe('token tab controls', () => {
     screen.getByText('Choose preset');
     screen.getByTestId('preset-name-input');
 
-    await user.press(screen.getByLabelText('Token'));
+    await user.press(screen.getByLabelText('Default'));
     expect(screen.queryByText('Choose preset')).toBeNull();
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('1');
 
@@ -187,6 +193,22 @@ describe('token tab controls', () => {
     expect(resetButtonStyle(screen).backgroundColor).toBe(TOKEN_RESET_ARMED_COLOR);
     await user.press(screen.getByTestId('token-reset'));
     expect(screen.getByTestId(/^count-/)).toHaveTextContent('0');
+  }, 15000);
+
+  test('renaming the active profile updates the tab label', async () => {
+    const screen = await render(withAppProviders(<HomeShell />));
+    const user = await openTokenTab(screen);
+
+    expect(screen.getByTestId('rail-tab-label-tokens')).toHaveTextContent('Default');
+    await user.press(screen.getByTestId('token-edit'));
+    await user.press(screen.getByTestId('token-preset-chip'));
+    const input = screen.getByTestId('rename-active-preset');
+    await user.clear(input);
+    await user.type(input, 'Arena');
+    await user.press(screen.getByTestId('token-edit'));
+
+    expect(screen.getByTestId('rail-tab-label-tokens')).toHaveTextContent('Arena');
+    expect(screen.getByLabelText('Arena')).toBeTruthy();
   }, 15000);
 
   test('adding a token enters edit mode and skips the name composer', async () => {

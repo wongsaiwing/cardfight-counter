@@ -10,7 +10,8 @@ import { spacing, colors } from '../theme';
 import { EnergyScreen } from '../screens/EnergyScreen';
 import { TokensPanel } from '../screens/TokensPanel';
 import { useI18n } from '../i18n';
-import { useSettings } from '../state/counters';
+import { displayPresetName } from '../i18n/preset-display-name';
+import { useSettings, useTokenPresets } from '../state/counters';
 
 type TabKey = 'energy' | 'tokens';
 
@@ -20,14 +21,19 @@ type TabKey = 'energy' | 'tokens';
 export default function HomeShell() {
   const [tab, setTab] = useState<TabKey>('energy');
   const settings = useSettings();
+  const { tokenPresets, activeTokenPresetId } = useTokenPresets();
   const { t } = useI18n();
+  const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
+  const tokenTabLabel = activePreset
+    ? displayPresetName(activePreset.name, t)
+    : t('preset.defaultName');
 
   const tabs = useMemo<(LeftTabItem & { key: TabKey })[]>(
     () => [
       { key: 'energy', label: settings.energyPageLabel, icon: tabGlyph.energy },
-      { key: 'tokens', label: t('tab.tokens'), icon: tabGlyph.tokens },
+      { key: 'tokens', label: tokenTabLabel, icon: tabGlyph.tokens },
     ],
-    [settings.energyPageLabel, t],
+    [settings.energyPageLabel, tokenTabLabel],
   );
 
   return (
@@ -53,7 +59,6 @@ function ShellRow({
   const { t } = useI18n();
   const [tokenEditMode, setTokenEditMode] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
-  const [chipBlockHeight, setChipBlockHeight] = useState(0);
   if ((!tokenEditMode || tab !== 'tokens') && presetMenuOpen) {
     setPresetMenuOpen(false);
   }
@@ -91,10 +96,6 @@ function ShellRow({
     setTab(key);
   };
 
-  const onChipBlockHeight = (height: number) => {
-    setChipBlockHeight((prev) => (prev === height ? prev : height));
-  };
-
   return (
     <View style={styles.row}>
       {presetMenuOpen ? (
@@ -111,7 +112,6 @@ function ShellRow({
           items={tabs}
           activeKey={tab}
           onChange={(key) => changeTab(key as TabKey)}
-          labelBottomInset={tab === 'tokens' && tokenEditMode ? chipBlockHeight : 0}
           releaseOverflow={presetMenuOpen}
           tabOverlay={
             tab === 'tokens'
@@ -126,7 +126,6 @@ function ShellRow({
                       presetMenuOpen={presetMenuOpen}
                       onTogglePresetMenu={() => setPresetMenuOpen((open) => !open)}
                       onClosePresetMenu={() => setPresetMenuOpen(false)}
-                      onChipBlockHeight={onChipBlockHeight}
                     />
                   ),
                 }

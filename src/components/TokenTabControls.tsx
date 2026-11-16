@@ -26,8 +26,6 @@ interface TokenTabControlsProps {
   presetMenuOpen: boolean;
   onTogglePresetMenu: () => void;
   onClosePresetMenu: () => void;
-  /** Height of the chip block sitting above the buttons, so the tab label can clear it. */
-  onChipBlockHeight?: (height: number) => void;
 }
 
 /**
@@ -43,12 +41,12 @@ export function TokenTabControls({
   presetMenuOpen,
   onTogglePresetMenu,
   onClosePresetMenu,
-  onChipBlockHeight,
 }: TokenTabControlsProps) {
   const tokens = useTokens();
   const { tokenPresets, activeTokenPresetId } = useTokenPresets();
   const activePreset = tokenPresets.find((preset) => preset.id === activeTokenPresetId);
-  const { resetTokenCounts, createTokenPresetByName, switchTokenPresetById } = useCountersActions();
+  const { resetTokenCounts, createTokenPresetByName, switchTokenPresetById, renameTokenPresetById } =
+    useCountersActions();
   const { t } = useI18n();
   const { s, touch } = useUiScale();
   const [labelWidth, setLabelWidth] = useState(0);
@@ -243,9 +241,6 @@ export function TokenTabControls({
         <View
           testID="token-preset-anchor"
           style={styles.chipAnchor}
-          onLayout={(event) => {
-            onChipBlockHeight?.(Math.round(event.nativeEvent.layout.height));
-          }}
         >
           <View style={styles.chipWrap}>
             <Pressable
@@ -275,9 +270,11 @@ export function TokenTabControls({
                 anchor="above"
                 presets={tokenPresets}
                 activePresetId={activeTokenPresetId}
+                activeName={activePreset?.name ?? ''}
                 onClose={onClosePresetMenu}
                 onSelect={switchTokenPresetById}
                 onCreatePreset={createTokenPresetByName}
+                onRenameActive={(name) => renameTokenPresetById(activeTokenPresetId, name)}
               />
             ) : null}
           </View>
