@@ -102,13 +102,13 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           flexDirection: 'row',
           alignItems: 'stretch',
           gap: s(spacing.xs),
-          flexGrow: editMode ? 0 : 1,
-          flexShrink: editMode ? 0 : 1,
+          flexGrow: 1,
+          flexShrink: 1,
         },
         button: {
-          flexGrow: editMode ? 0 : 1,
-          flexShrink: editMode ? 0 : 1,
-          flexBasis: editMode ? 'auto' : 0,
+          flexGrow: 1,
+          flexShrink: 1,
+          flexBasis: 0,
           minWidth: 0,
           minHeight: 0,
           height: '100%',
@@ -136,7 +136,7 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
           textAlign: 'center',
         },
         confirmCheck: {
-          color: colors.bg,
+          color: colors.text,
           fontSize: s(13),
           fontWeight: '800',
           lineHeight: s(16),
@@ -192,7 +192,7 @@ export function TokenTabControls({ editMode, onToggleEdit }: TokenTabControlsPro
         testID="token-edit"
         accessibilityLabel={editMode ? t('token.doneEditA11y') : t('token.editA11y')}
         onPress={onToggleEdit}
-        style={styles.button}
+        style={[styles.button, editMode ? styles.resetFace : null]}
         compact
       />
       </View>
@@ -215,34 +215,42 @@ export function TokenProfileList() {
         list: {
           flex: 1,
           minHeight: 0,
-          backgroundColor: colors.surface,
-          borderRadius: s(radius.sm),
-          padding: s(spacing.xs),
+          overflow: 'hidden',
+        },
+        names: {
+          flexGrow: 0,
+          flexShrink: 1,
+          maxHeight: s(16),
         },
         row: {
-          paddingVertical: s(2),
-          paddingHorizontal: s(spacing.xs),
+          height: s(16),
+          justifyContent: 'center',
+          paddingHorizontal: s(2),
         },
         name: {
-          color: colors.text,
-          fontSize: s(12),
+          color: colors.bg,
+          fontSize: s(11),
           fontWeight: '700',
+          lineHeight: s(14),
         },
         addRow: {
           flexDirection: 'row',
           alignItems: 'center',
-          gap: s(spacing.xs),
+          flexShrink: 0,
+          height: s(16),
+          gap: s(2),
         },
         input: {
           flex: 1,
           minWidth: 0,
-          color: colors.text,
-          fontSize: s(12),
+          height: s(16),
+          color: colors.bg,
+          fontSize: s(11),
           fontWeight: '700',
-          paddingVertical: s(2),
-          paddingHorizontal: s(spacing.xs),
+          paddingVertical: 0,
+          paddingHorizontal: s(2),
           borderWidth: StyleSheet.hairlineWidth,
-          borderColor: colors.border,
+          borderColor: colors.bg,
           borderRadius: s(radius.sm),
         },
         add: {
@@ -250,8 +258,8 @@ export function TokenProfileList() {
           paddingVertical: s(2),
         },
         addText: {
-          color: colors.text,
-          fontSize: s(12),
+          color: colors.bg,
+          fontSize: s(11),
           fontWeight: '800',
         },
       }),
@@ -269,7 +277,7 @@ export function TokenProfileList() {
 
   return (
     <View style={styles.list}>
-      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={styles.names}>
         {others.map((preset) => (
           <Pressable
             key={preset.id}

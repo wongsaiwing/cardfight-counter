@@ -131,6 +131,14 @@ function ShellRow({
                 }
               : null
           }
+          profileList={
+            editingProfile
+              ? {
+                  key: 'tokens',
+                  content: <TokenProfileList />,
+                }
+              : null
+          }
           tabOverlay={
             tab === 'tokens'
               ? {
@@ -149,23 +157,6 @@ function ShellRow({
         />
       </View>
       <View style={bodyLayerStyle} testID="body-layer">
-        {editingProfile ? (
-          <View
-            testID="profile-action-list"
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: '56%',
-              width: s(168),
-              maxHeight: '40%',
-              zIndex: 4,
-              paddingLeft: s(spacing.xs),
-              paddingRight: s(spacing.sm),
-            }}
-          >
-            <TokenProfileList />
-          </View>
-        ) : null}
         <View style={styles.bodyContent} testID="body-content">
           {tab === 'energy' ? (
             <EnergyScreen />

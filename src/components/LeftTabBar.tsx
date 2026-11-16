@@ -29,6 +29,8 @@ interface LeftTabBarProps {
     onCommit: (value: string) => void;
     accessibilityLabel: string;
   } | null;
+  /** Switch and add, only in the gap under the name and above the bottom buttons. */
+  profileList?: LeftTabOverlay | null;
 }
 
 /**
@@ -40,6 +42,7 @@ export function LeftTabBar({
   onChange,
   tabOverlay = null,
   nameEditor = null,
+  profileList = null,
 }: LeftTabBarProps) {
   const { s } = useUiScale();
   const line = s(22);
@@ -81,6 +84,17 @@ export function LeftTabBar({
           height: '25%',
           zIndex: 2,
           flexDirection: 'column',
+        },
+        profileList: {
+          position: 'absolute',
+          left: s(spacing.xs),
+          right: s(spacing.xs),
+          top: '50%',
+          marginTop: line / 2 + s(2),
+          bottom: '25%',
+          marginBottom: s(2),
+          zIndex: 3,
+          overflow: 'hidden',
         },
         editorRow: {
           position: 'absolute',
@@ -171,6 +185,7 @@ export function LeftTabBar({
         const isLast = index === items.length - 1;
         const overlay = tabOverlay?.key === item.key ? tabOverlay.content : null;
         const editor = nameEditor?.key === item.key ? nameEditor : null;
+        const list = profileList?.key === item.key ? profileList.content : null;
         return (
           <View
             key={item.key}
@@ -230,6 +245,11 @@ export function LeftTabBar({
                   returnKeyType="done"
                   numberOfLines={1}
                 />
+              </View>
+            ) : null}
+            {list ? (
+              <View testID="profile-action-list" style={styles.profileList}>
+                {list}
               </View>
             ) : null}
             {overlay ? (
